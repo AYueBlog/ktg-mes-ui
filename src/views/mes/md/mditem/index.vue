@@ -269,7 +269,7 @@
           </el-col>
         </el-row>
         <el-row>
-          <el-col :span="12">
+          <el-col :span="8">
             <el-form-item label="是否启用">
                 <el-radio-group v-model="form.enableFlag" disabled v-if="optType=='view'">
                 <el-radio
@@ -287,7 +287,18 @@
               </el-radio-group>
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :span="8">
+            <el-form-item label="批次管理">
+              <el-switch
+                v-model="form.batchFlag"
+                active-text="是"
+                inactive-text="否"
+                active-value="Y"
+                inactive-value="N"
+              ></el-switch>
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
             <el-form-item label="安全库存">
               <el-radio-group v-model="form.safeStockFlag" disabled v-if="optType=='view'">
                 <el-radio
@@ -334,7 +345,7 @@
         <el-tab-pane label="BOM组成">
           <ItemBom :optType="optType" :itemId="form.itemId"></ItemBom>          
         </el-tab-pane>
-        <el-tab-pane label="供应商"></el-tab-pane>
+        <el-tab-pane v-if="form.batchFlag =='Y'" label="批次属性"></el-tab-pane>
         <el-tab-pane label="替代品"></el-tab-pane>
         <el-tab-pane label="SIP">
           <SIPTab :itemId="form.itemId" :optType="optType"></SIPTab>
@@ -560,6 +571,8 @@ export default {
         itemOrProduct: undefined,
         enableFlag: 'Y',
         safeStockFlag: 'N',
+        highValue: 'N',
+        batchFlag: 'Y',
         barcodeUrl: null,
         minStock: 0,
         maxStock: 0,

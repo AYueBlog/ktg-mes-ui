@@ -295,8 +295,8 @@
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="本次检测数量" prop="quantityCheck">
-              <el-input :min="1" v-model="form.quantityCheck" placeholder="请输入本次检测数量" />
+            <el-form-item label="合格品数量" prop="quantityQualified">
+              <el-input :min="0" v-model="form.quantityQualified" placeholder="请输入合格品数量" />
             </el-form-item>
           </el-col>
           <el-col :span="8">
@@ -347,7 +347,7 @@
           </el-col>
         </el-row>
         <el-collapse accordion>
-          <el-collapse-item title="结果统计">
+          <el-collapse-item title="缺陷情况">
             <el-row>
               <el-col :span="8">
                 <el-form-item label="致命缺陷率" prop="crRate">
@@ -457,6 +457,7 @@ export default {
         quantityMaxUnqualified: null,
         quantityRecived: null,
         quantityCheck: null,
+        quantityQualified: null,
         quantityUnqualified: null,
         crRate: null,
         majRate: null,
@@ -466,7 +467,7 @@ export default {
         minQuantity: null,
         checkResult: null,
         reciveDate: null,
-        inspectDate: null,
+        inspectDate: new Date(),
         inspector: null,
         status: null,
       },
@@ -489,9 +490,6 @@ export default {
         ],
         quantityRecived: [
           { required: true, message: "本次接收数量不能为空", trigger: "blur" }
-        ],
-        quantityCheck: [
-          { required: true, message: "本次检测数量不能为空", trigger: "blur" }
         ],
         reciveDate:[
           { required: true, message: "清选择来料日期", trigger: "blur" }
