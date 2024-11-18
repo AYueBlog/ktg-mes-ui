@@ -111,14 +111,14 @@
         <el-table v-loading="loading" :data="itemList" @selection-change="handleSelectionChange">
           <el-table-column type="selection" width="50" align="center" />
           <el-table-column label="物料编码" width = "120" align="center" key="itemCode" prop="itemCode" v-if="columns[0].visible" >
-              <template slot-scope="scope">
-                <el-button
-                  size="mini"
-                  type="text"
-                  @click="handleView(scope.row)"
-                  v-hasPermi="['mes:md:mditem:query']"
-                >{{scope.row.itemCode}}</el-button>
-              </template>
+            <template slot-scope="scope">
+              <el-button
+                size="mini"
+                type="text"
+                @click="handleView(scope.row)"
+                v-hasPermi="['mes:md:mditem:query']"
+              >{{scope.row.itemCode}}</el-button>
+            </template>
           </el-table-column>
           <el-table-column label="物料名称" min-width="120" align="left" key="itemName" prop="itemName" v-if="columns[1].visible" :show-overflow-tooltip="true" />
           <el-table-column label="规格型号" align="left" key="specification" prop="specification" v-if="columns[2].visible" :show-overflow-tooltip="true" />
@@ -133,7 +133,7 @@
           <el-table-column label="所属分类" align="center" key="itemTypeName" prop="itemTypeName" v-if="columns[5].visible" width="120" />
           <el-table-column label="是否启用" align="center" key="enableFlag" v-if="columns[6].visible">
             <template slot-scope="scope">
-                <dict-tag :options="dict.type.sys_yes_no" :value="scope.row.enableFlag"/>
+              <dict-tag :options="dict.type.sys_yes_no" :value="scope.row.enableFlag"/>
             </template>
           </el-table-column>
           <el-table-column label="设置安全库存" align="center" key="safeStockFlag" v-if="columns[7].visible">
@@ -166,7 +166,7 @@
                 icon="el-icon-delete"
                 @click="handleDelete(scope.row)"
                 v-hasPermi="['mes:md:mditem:remove']"
-              >删除</el-button>              
+              >删除</el-button>
             </template>
           </el-table-column>
         </el-table>
@@ -196,9 +196,9 @@
               <el-col :span="8">
                 <el-form-item  label-width="80">
                   <el-switch v-model="autoGenFlag"
-                      active-color="#13ce66"
-                      active-text="自动生成"
-                      @change="handleAutoGenChange(autoGenFlag)" v-if="optType != 'view'">               
+                             active-color="#13ce66"
+                             active-text="自动生成"
+                             @change="handleAutoGenChange(autoGenFlag)" v-if="optType != 'view'">
                   </el-switch>
                 </el-form-item>
               </el-col>
@@ -221,25 +221,25 @@
             </el-row>
             <el-row>
               <el-col :span="24">
-                <el-form-item label="单位" prop="unitOfMeasure">    
+                <el-form-item label="单位" prop="unitOfMeasure">
                   <el-select v-model="form.unitOfMeasure" disabled v-if="optType=='view'">
                     <el-option
-                        v-for="item in measureOptions"
-                        :key="item.measureCode"
-                        :label="item.measureName"
-                        :value="item.measureCode"
-                        :disabled="item.enableFlag == 'N'"
-                      ></el-option>
+                      v-for="item in measureOptions"
+                      :key="item.measureCode"
+                      :label="item.measureName"
+                      :value="item.measureCode"
+                      :disabled="item.enableFlag == 'N'"
+                    ></el-option>
                   </el-select>
 
                   <el-select v-model="form.unitOfMeasure" placeholder="请选择单位" v-else>
                     <el-option
-                        v-for="item in measureOptions"
-                        :key="item.measureCode"
-                        :label="item.measureName"
-                        :value="item.measureCode"
-                        :disabled="item.enableFlag == 'N'"
-                      ></el-option>
+                      v-for="item in measureOptions"
+                      :key="item.measureCode"
+                      :label="item.measureName"
+                      :value="item.measureCode"
+                      :disabled="item.enableFlag == 'N'"
+                    ></el-option>
                   </el-select>
                 </el-form-item>
               </el-col>
@@ -252,8 +252,8 @@
                   <i class="el-icon-picture-outline"></i>
                 </div>
               </el-image>
-            </div>            
-          </el-col> 
+            </div>
+          </el-col>
         </el-row>
         <el-row>
           <el-col :span="14">
@@ -265,13 +265,13 @@
           <el-col :span="10">
             <el-form-item  label="高价值/易被盗物品" label-width="150px" prop="highValue">
               <el-checkbox v-model="form.highValue" :true-value="'Y'" :false-value="'N'"></el-checkbox>
-            </el-form-item>            
+            </el-form-item>
           </el-col>
         </el-row>
         <el-row>
           <el-col :span="8">
             <el-form-item label="是否启用">
-                <el-radio-group v-model="form.enableFlag" disabled v-if="optType=='view'">
+              <el-radio-group v-model="form.enableFlag" disabled v-if="optType=='view'">
                 <el-radio
                   v-for="dict in dict.type.sys_yes_no"
                   :key="dict.value"
@@ -341,9 +341,9 @@
           </el-col>
         </el-row>
       </el-form>
-      <el-tabs type="border-card" v-if="form.itemId != null">        
+      <el-tabs type="border-card" v-if="form.itemId != null">
         <el-tab-pane label="BOM组成">
-          <ItemBom :optType="optType" :itemId="form.itemId"></ItemBom>          
+          <ItemBom :optType="optType" :itemId="form.itemId"></ItemBom>
         </el-tab-pane>
         <el-tab-pane v-if="form.batchFlag =='Y'" label="批次属性"></el-tab-pane>
         <el-tab-pane label="替代品"></el-tab-pane>
@@ -577,7 +577,7 @@ export default {
         minStock: 0,
         maxStock: 0,
         optType: undefined,
-        remark: undefined        
+        remark: undefined
       };
       this.autoGenFlag = false;
       this.resetForm("form");
@@ -698,14 +698,14 @@ export default {
     submitFileForm() {
       this.$refs.upload.submit();
     },
-   //获取二维码地址
+    //获取二维码地址
     getBarcodeUrl(){
       this.barcodeParams.bussinessId = this.form.itemId;
       this.barcodeParams.bussinessCode = this.form.itemCode;
-      getBarcodeUrl(this.barcodeParams).then( response =>{      
+      getBarcodeUrl(this.barcodeParams).then( response =>{
         if(response.data != null){
           this.$set(this.form,'barcodeUrl',response.data.barcodeUrl);//强制刷新DOM
-        }            
+        }
       });
     },
     //自动生成物料编码
@@ -723,17 +723,17 @@ export default {
 };
 </script>
 <style scoped>
-  .barcodeClass {
-    width: 200px;
-    height: 200px;
-    border: 1px dashed;
-    position: relative;
-    display: inline-block;
-  }
+.barcodeClass {
+  width: 200px;
+  height: 200px;
+  border: 1px dashed;
+  position: relative;
+  display: inline-block;
+}
 
-  .flex-container{
-    display: flex;
-    justify-content: center; /* 水平居中 */
-    align-items: center; /* 垂直居中 */
-  }
+.flex-container{
+  display: flex;
+  justify-content: center; /* 水平居中 */
+  align-items: center; /* 垂直居中 */
+}
 </style>
