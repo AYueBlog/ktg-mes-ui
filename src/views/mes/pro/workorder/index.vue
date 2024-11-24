@@ -214,7 +214,6 @@
               size="mini"
               type="text"
               icon="el-icon-printer"
-              v-if="scope.row.parentId =='0'"
               @click="handlePreview(scope.row)"
           >预览</el-button>
         </template>
