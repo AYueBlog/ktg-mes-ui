@@ -546,7 +546,7 @@ export default {
       listWorkorder().then(response => {
         this.workorderOptions = [];
         const data = { workorderId: 0, workorderName: '顶级节点', children: [] };
-        data.children = this.handleTree(response.data, "workorderId", "parentId");
+        data.children = this.handleTree(response.rows, "workorderId", "parentId");
         this.workorderOptions.push(data);
       });
     },
