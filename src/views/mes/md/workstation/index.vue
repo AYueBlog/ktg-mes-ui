@@ -553,7 +553,7 @@ export default {
       getWorkstation(workstationId).then(response => {
         this.form = response.data;
         this.open = true;
-        this.title = "查看车间信息";
+        this.title = "查看工作站信息";
         this.optType = "view";
         this.getBarcodeUrl();
       });
