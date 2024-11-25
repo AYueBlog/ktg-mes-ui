@@ -154,7 +154,7 @@
                 icon="el-icon-delete"
                 @click="handleDelete(scope.row)"
                 v-hasPermi="['mes:dv:machinery:remove']"
-              >删除</el-button>              
+              >删除</el-button>
             </template>
           </el-table-column>
         </el-table>
@@ -231,13 +231,7 @@
             </el-row>
           </el-col>
           <el-col :span="10">
-            <div class="flex-container">
-              <el-image class="barcodeClass" fit="scale-down" :src="form.barcodeUrl?form.barcodeUrl.toString():''">
-                <div slot="error" class="image-slot">
-                  <i class="el-icon-picture-outline"></i>
-                </div>
-              </el-image>
-            </div>
+            <BarcodeImg ref="barcodeImg" :bussinessId="form.machineryId" :bussinessCode="form.machineryCode" barcodeType="MACHINERY"></BarcodeImg>
           </el-col>
         </el-row>
         <el-row>
@@ -304,12 +298,13 @@ import {genCode} from "@/api/system/autocode/rule"
 import { getToken } from "@/utils/auth";
 import Treeselect from "@riophae/vue-treeselect";
 import "@riophae/vue-treeselect/dist/vue-treeselect.css";
+import BarcodeImg from "@/components/barcodeImg/index.vue"
 import {getBarcodeUrl} from "@/api/mes/wm/barcode";
 
 export default {
   name: "Machinery",
   dicts: ['sys_yes_no','mes_machinery_status'],
-  components: { Treeselect },
+  components: { Treeselect,BarcodeImg },
   data() {
     return {
       //自动生成编码
@@ -484,7 +479,7 @@ export default {
         createBy: null,
         createTime: null,
         updateBy: null,
-        updateTime: null       
+        updateTime: null
       };
       this.autoGenFlag = false;
       this.resetForm("form");
@@ -516,7 +511,9 @@ export default {
         this.open = true;
         this.title = "查看设备信息";
         this.optType = "view";
-        this.getBarcodeUrl();
+        this.$nextTick(()=>{
+          this.$refs.barcodeImg.getBarcode();
+        })
       });
     },
     /** 新增按钮操作 */
@@ -543,19 +540,12 @@ export default {
         this.open = true;
         this.title = "修改设备";
         this.optType = "edit";
-        this.getBarcodeUrl();
+        this.$nextTick(()=>{
+          this.$refs.barcodeImg.getBarcode();
+        })
       });
     },
-    //获取二维码地址
-    getBarcodeUrl(){
-      this.barcodeParams.bussinessId = this.form.machineryId;
-      this.barcodeParams.bussinessCode = this.form.machineryCode;
-      getBarcodeUrl(this.barcodeParams).then( response =>{
-        if(response.data != null){
-          this.$set(this.form,'barcodeUrl',response.data.barcodeUrl);//强制刷新DOM
-        }
-      });
-    },
+
     /** 提交按钮 */
     submitForm: function() {
       this.$refs["form"].validate(valid => {

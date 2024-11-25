@@ -246,13 +246,7 @@
             </el-row>
           </el-col>
           <el-col :span="10">
-            <div class="flex-container">
-              <el-image class="barcodeClass" fit="scale-down" :src="form.barcodeUrl">
-                <div slot="error" class="image-slot">
-                  <i class="el-icon-picture-outline"></i>
-                </div>
-              </el-image>
-            </div>
+            <BarcodeImg ref="barcodeImg" :bussinessId="form.itemId" :bussinessCode="form.itemCode" barcodeType="ITEM"></BarcodeImg>
           </el-col>
         </el-row>
         <el-row>
@@ -406,11 +400,11 @@ import { treeselect } from "@/api/mes/md/itemtype";
 import Treeselect from "@riophae/vue-treeselect";
 import { getBarcodeUrl } from "@/api/mes/wm/barcode";
 import "@riophae/vue-treeselect/dist/vue-treeselect.css";
-
+import BarcodeImg from "@/components/barcodeImg/index.vue"
 export default {
   name: "MdItem",
   dicts: ['sys_yes_no','mes_item_product'],
-  components: { Treeselect,ItemBom,SOPTab,SIPTab },
+  components: { Treeselect,ItemBom,SOPTab,SIPTab,BarcodeImg },
   data() {
     return {
       // 遮罩层
@@ -608,7 +602,9 @@ export default {
         this.open = true;
         this.title = "查看物料/产品";
         this.optType = "view";
-        this.getBarcodeUrl();
+        this.$nextTick(()=>{
+          this.$refs.barcodeImg.getBarcode();
+        })
       });
     },
     /** 新增按钮操作 */
@@ -632,7 +628,9 @@ export default {
         this.open = true;
         this.optType = "edit";
         this.title = "修改物料/产品";
-        this.getBarcodeUrl();
+        this.$nextTick(()=>{
+          this.$refs.barcodeImg.getBarcode();
+        })
       });
     },
     /** 提交按钮 */

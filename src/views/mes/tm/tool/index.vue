@@ -176,7 +176,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -237,13 +237,7 @@
             </el-row>
           </el-col>
           <el-col :span="10">
-            <div class="flex-container">
-              <el-image class="barcodeClass" fit="scale-down" :src="form.barcodeUrl?form.barcodeUrl.toString():''">
-                <div slot="error" class="image-slot">
-                  <i class="el-icon-picture-outline"></i>
-                </div>
-              </el-image>
-            </div>
+            <BarcodeImg ref="barcodeImg" :bussinessId="form.toolId" :bussinessCode="form.toolCode" barcodeType="TOOL"></BarcodeImg>
           </el-col>
         </el-row>
         <el-row>
@@ -326,8 +320,10 @@ import { listTool, getTool, delTool, addTool, updateTool } from "@/api/mes/tm/to
 import { listAllTooltype } from "@/api/mes/tm/tooltype"
 import {genCode} from "@/api/system/autocode/rule"
 import {getBarcodeUrl} from "@/api/mes/wm/barcode";
+import BarcodeImg from "@/components/barcodeImg/index.vue";
 export default {
   name: "Tool",
+  components: {BarcodeImg},
   dicts: ['mes_tool_status', 'mes_mainten_type'],
   data() {
     return {
@@ -491,11 +487,13 @@ export default {
       this.reset();
       const toolId = row.toolId || this.ids;
       getTool(toolId).then(response => {
-        this.form = response.data;        
+        this.form = response.data;
         this.open = true;
         this.title = "查看工装夹具信息";
         this.optType = "view";
-        this.getBarcodeUrl();
+        this.$nextTick(()=>{
+          this.$refs.barcodeImg.getBarcode();
+        })
       });
     },
     /** 修改按钮操作 */
@@ -507,7 +505,9 @@ export default {
         this.open = true;
         this.title = "修改工装夹具清单";
         this.optType = "edit";
-        this.getBarcodeUrl();
+        this.$nextTick(()=>{
+          this.$refs.barcodeImg.getBarcode();
+        })
       });
     },
     //获取二维码地址

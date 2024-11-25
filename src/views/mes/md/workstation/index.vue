@@ -143,7 +143,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -168,7 +168,7 @@
                   <el-switch v-model="autoGenFlag"
                       active-color="#13ce66"
                       active-text="自动生成"
-                      @change="handleAutoGenChange(autoGenFlag)" v-if="optType != 'view'">               
+                      @change="handleAutoGenChange(autoGenFlag)" v-if="optType != 'view'">
                   </el-switch>
                 </el-form-item>
               </el-col>
@@ -203,15 +203,9 @@
             </el-row>
           </el-col>
           <el-col :span="10">
-            <div class="flex-container">
-              <el-image class="barcodeClass" fit="scale-down" :src="form.barcodeUrl">
-                <div slot="error" class="image-slot">
-                  <i class="el-icon-picture-outline"></i>
-                </div>
-              </el-image>
-            </div>            
-          </el-col> 
-        </el-row>       
+            <BarcodeImg ref="barcodeImg" :bussinessId="form.workstationId" :bussinessCode="form.workstationCode" barcodeType="WORKSTATION"></BarcodeImg>
+          </el-col>
+        </el-row>
         <el-row>
           <el-col :span="8">
             <el-form-item label="所属工序" prop="processId">
@@ -224,7 +218,7 @@
                 ></el-option>
               </el-select>
             </el-form-item>
-          </el-col>        
+          </el-col>
           <el-col :span="8">
             <el-form-item label="是否启用" prop="enableFlag">
               <el-radio-group v-model="form.enableFlag" disabled v-if="optType=='view'">
@@ -263,7 +257,7 @@
                   <span>设备资源</span>
                   <el-button style="float:right; padding: 3px 0" @click="handleMachineryAdd" v-if="optType !='view'" type="text">新增</el-button>
                 </div>
-                <WorkStationMachine ref="machineryList" :optType="optType" :workstationId="form.workstationId" style="align:center"></WorkStationMachine>                
+                <WorkStationMachine ref="machineryList" :optType="optType" :workstationId="form.workstationId" style="align:center"></WorkStationMachine>
               </el-card>
             </el-carousel-item>
             <el-carousel-item>
@@ -312,10 +306,11 @@ import {listAllProcess} from "@/api/mes/pro/process";
 import {genCode} from "@/api/system/autocode/rule";
 import { listAllWorkshop } from "@/api/mes/md/workshop";
 import { getBarcodeUrl } from "@/api/mes/wm/barcode";
+import BarcodeImg from "@/components/barcodeImg/index.vue";
 export default {
   name: "Workstation",
   dicts: ['sys_yes_no'],
-  components: {WorkStationMachine,MachinerySelectSingle,Workstationworker,WorkStationTool},
+  components: {WorkStationMachine,MachinerySelectSingle,Workstationworker,WorkStationTool,BarcodeImg},
   data() {
     return {
       //自动生成编码
@@ -414,7 +409,7 @@ export default {
         ],
         processId: [
           { required: true, message: "请选择所属工序", trigger: "blur" }
-        ]        
+        ]
       }
     };
   },
@@ -436,7 +431,7 @@ export default {
     },
     //查询车间信息
     getWorkshops(){
-      listAllWorkshop().then( response => {        
+      listAllWorkshop().then( response => {
         this.workshopOptions = response.data;
       });
     },
@@ -448,16 +443,16 @@ export default {
     },
     //获取仓库
     getWarehouseList(){
-      getTreeList().then( response =>{        
+      getTreeList().then( response =>{
         this.warehouseOptions = response.data;
         this.warehouseOptions.map(w =>{
           w.children.map(l =>{
-                  let lstr =JSON.stringify(l.children).replace(/locationId/g,'lId').replace(/areaId/g, 'pId').replace(/areaName/g,'pName');                  
+                  let lstr =JSON.stringify(l.children).replace(/locationId/g,'lId').replace(/areaId/g, 'pId').replace(/areaName/g,'pName');
                   l.children = JSON.parse(lstr);
           });
-            
-          let wstr = JSON.stringify(w.children).replace(/warehouseId/g,'wId').replace(/locationId/g, 'pId').replace(/locationName/g,'pName');  
-          w.children =  JSON.parse(wstr); 
+
+          let wstr = JSON.stringify(w.children).replace(/warehouseId/g,'wId').replace(/locationId/g, 'pId').replace(/locationName/g,'pName');
+          w.children =  JSON.parse(wstr);
 
         });
         let ostr=JSON.stringify(this.warehouseOptions).replace(/warehouseId/g,'pId').replace(/warehouseName/g, 'pName');
@@ -555,7 +550,9 @@ export default {
         this.open = true;
         this.title = "查看工作站信息";
         this.optType = "view";
-        this.getBarcodeUrl();
+        this.$nextTick(()=>{
+          this.$refs.barcodeImg.getBarcode();
+        })
       });
     },
     /** 修改按钮操作 */
@@ -568,7 +565,9 @@ export default {
         this.open = true;
         this.title = "修改工作站";
         this.optType = "edit";
-        this.getBarcodeUrl();
+        this.$nextTick(()=>{
+          this.$refs.barcodeImg.getBarcode();
+        })
       });
     },
     /** 提交按钮 */
@@ -643,10 +642,10 @@ export default {
     getBarcodeUrl(){
       this.barcodeParams.bussinessId = this.form.workstationId;
       this.barcodeParams.bussinessCode = this.form.workstationCode;
-      getBarcodeUrl(this.barcodeParams).then( response =>{      
+      getBarcodeUrl(this.barcodeParams).then( response =>{
         if(response.data != null){
           this.$set(this.form,'barcodeUrl',response.data.barcodeUrl);//强制刷新DOM
-        }            
+        }
       });
     },
   }
