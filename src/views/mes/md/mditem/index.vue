@@ -167,6 +167,7 @@
                 @click="handleDelete(scope.row)"
                 v-hasPermi="['mes:md:mditem:remove']"
               >删除</el-button>
+              <printLabel :businessId="scope.row.itemId" :businessCode="scope.row.itemCode" labelText="标签打印" businessType = "ITEM"></printLabel>
             </template>
           </el-table-column>
         </el-table>
@@ -401,10 +402,11 @@ import Treeselect from "@riophae/vue-treeselect";
 import { getBarcodeUrl } from "@/api/mes/wm/barcode";
 import "@riophae/vue-treeselect/dist/vue-treeselect.css";
 import BarcodeImg from "@/components/barcodeImg/index.vue"
+import printLabel from "@/components/printerLabel/index.vue"
 export default {
   name: "MdItem",
   dicts: ['sys_yes_no','mes_item_product'],
-  components: { Treeselect,ItemBom,SOPTab,SIPTab,BarcodeImg },
+  components: { Treeselect,ItemBom,SOPTab,SIPTab,BarcodeImg,printLabel },
   data() {
     return {
       // 遮罩层
