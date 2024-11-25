@@ -97,13 +97,7 @@
             @click="handleDefault(scope.row)"
             v-hasPermi="['print:printerconfig:list']"
           >设置为默认</el-button>
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-video-play"
-            @click="handleTest(scope.row)"
-            v-hasPermi="['print:printerconfig:list']"
-          >设置为默认</el-button>
+          <printLabel :printerCode="scope.row.printerCode" labelText="测试" businessType = "PRINTTEST"></printLabel>
         </template>
       </el-table-column>
     </el-table>
@@ -265,10 +259,11 @@
 
 <script>
 import { listPrinterconfig, getPrinterconfig, delPrinterconfig, addPrinterconfig, updatePrinterconfig } from "@/api/print/printerconfig";
-
+import printLabel from "@/components/printerLabel/index.vue"
 export default {
   name: "Printerconfig",
   dicts: ['mes_printer_status', 'mes_printer_type', 'mes_conn_type','sys_yes_no'],
+  components: { printLabel },
   data() {
     return {
       //自动生成编码
