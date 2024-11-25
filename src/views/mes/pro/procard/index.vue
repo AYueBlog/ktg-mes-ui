@@ -93,13 +93,7 @@
       <el-table-column label="流转数量" align="center" prop="quantityTransfered" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-print"
-            @click="handlePrint(scope.row)"
-            v-hasPermi="['mes:pro:procard:query']"
-          >打印</el-button>
+            <printLabel :businessId = "scope.row.cardId" :businessCode = "scope.row.cardCode" businessType = "PROCARD"></printLabel>
         </template>
       </el-table-column>
     </el-table>
@@ -196,13 +190,13 @@
 <script>
 import { listProcard, getProcard, delProcard, addProcard, updateProcard } from "@/api/mes/pro/procard";
 import { printBarcodeLabel } from "@/api/print/print";
+import printLabel from "@/components/printerLabel/index.vue"
 import BarcodeImg from "@/components/barcodeImg/index.vue"
 import Procardprocess from "./process.vue"
 import WorkorderSelect from "@/components/workorderSelect/single.vue"
-import { getToken } from "@/utils/auth";
 export default {
   name: "Procard",
-  components: {BarcodeImg,Procardprocess,WorkorderSelect},
+  components: {BarcodeImg,Procardprocess,WorkorderSelect,printLabel},
   data() {
     return {
       optType: null,
@@ -301,20 +295,6 @@ export default {
         this.title = "查看工序流转卡";
         this.optType = 'view';
       });
-    },
-    //跳转到报表展示界面
-    handlePrint(row){
-      //先检查是否有配置默认的打印机
-      const key = 'defaultPrinter';
-      const printer = localStorage.getItem(key);
-      if(value !=null){
-        const param = { bussinessId: this.form.cardId , bussinessCode: this.form.cardCode, printerCode: printer.printerCode };
-        printBarcodeLabel(param);
-      }else{
-        this.$modal.msgError("请在打印管理-打印机配置功能中指定默认打印机！");
-      }
-      //var reportName = "pro_card";
-      //window.open(`${this.website.reportUrl}/preview?_u=mysql:`+reportName+`&&cardId=`+row.cardId);
     },
     /** 提交按钮 */
     submitForm() {
