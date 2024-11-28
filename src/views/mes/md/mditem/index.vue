@@ -259,7 +259,7 @@
           </el-col>
           <el-col :span="10">
             <el-form-item  label="高价值/易被盗物品" label-width="150px" prop="highValue">
-              <el-checkbox v-model="form.highValue" :true-value="'Y'" :false-value="'N'"></el-checkbox>
+              <el-checkbox v-model="form.highValue" :true-label="'Y'" :false-label="'N'"></el-checkbox>
             </el-form-item>
           </el-col>
         </el-row>
