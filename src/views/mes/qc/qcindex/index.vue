@@ -166,7 +166,7 @@
           </el-col>
         </el-row>
         <el-row>
-          <el-col :span="8">
+          <el-col :span="12">
             <el-form-item label="检测值类型" prop="qcResultType">
               <el-select v-model="form.qcResultType" placeholder="请选择检测值类型">
                 <el-option
@@ -178,12 +178,14 @@
               </el-select>
             </el-form-item>
           </el-col>
-          <el-col :span="16">
-            <el-form-item label="值属性" v-if="form.qcResultType == 'FILE' " prop="qcResultSpc">
-              <el-input v-model="form.qcResultSpc" placeholder="请输入文件格式" />
+          <el-col :span="12">
+            <el-form-item label="类型" v-if="form.qcResultType == 'FILE' " prop="qcResultSpc">
+              <el-radio-group v-model="form.qcResultSpc" placeholder="请选择文件属性">
+                <el-radio label="IMG">图片/照片</el-radio>
+                <el-radio label="FILE">文件</el-radio>
+              </el-radio-group>              
             </el-form-item>
-
-            <el-form-item label="值属性" v-else-if="form.qcResultType == 'DICT' " prop="qcResultSpc">
+            <el-form-item label="字典项" v-else-if="form.qcResultType == 'DICT' " prop="qcResultSpc">
               <el-input v-model="form.qcResultSpc" readonly placeholder="请选择字典" >
                 <el-button slot="append" @click="handleSelectDict" icon="el-icon-search"></el-button>
               </el-input>
@@ -263,7 +265,20 @@ export default {
         ],
         qcResultType: [
           { required: true, message: "请选择检测项值类型", trigger: "change" }
-        ]
+        ],
+        qcResultSpc: [
+          { required: true, message: "请选择检测项值类型", trigger: "blur", 
+            validator: (rule, value, callback) => {
+              if (this.form.qcResultType === 'FILE' && !value) {
+                callback(new Error('文件类型不能为空'));
+              } else if (this.form.qcResultType === 'DICT' && !value) {
+                callback(new Error('字典项不能为空'));
+              } else {
+                callback();
+              }
+            }
+          }
+        ],
       }
     };
   },
@@ -293,6 +308,8 @@ export default {
         indexName: null,
         indexType: null,
         qcTool: null,
+        qcResultType: null,
+        qcResultSpc: null,
         remark: null,
         attr1: null,
         attr2: null,
