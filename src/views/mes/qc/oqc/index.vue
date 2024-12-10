@@ -667,7 +667,7 @@ export default {
     //自动生成编码
     handleAutoGenChange(autoGenFlag){
       if(autoGenFlag){
-        genCode('OQC_CODE').then(response =>{
+        genCode('QC_OQC_CODE').then(response =>{
           this.form.oqcCode = response;
         });
       }else{

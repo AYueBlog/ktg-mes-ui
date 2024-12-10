@@ -259,6 +259,7 @@
 
 <script>
 import { listPrinterconfig, getPrinterconfig, delPrinterconfig, addPrinterconfig, updatePrinterconfig } from "@/api/print/printerconfig";
+import {genCode} from "@/api/system/autocode/rule"
 import printLabel from "@/components/printerLabel/index.vue"
 export default {
   name: "Printerconfig",
