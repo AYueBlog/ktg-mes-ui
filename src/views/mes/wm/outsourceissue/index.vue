@@ -98,7 +98,7 @@
         <template slot-scope="scope">
           <dict-tag :options="dict.type.mes_order_status" :value="scope.row.status"/>
         </template>
-      </el-table-column>  
+      </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -128,7 +128,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -151,7 +151,7 @@
               <el-switch v-model="autoGenFlag"
                   active-color="#13ce66"
                   active-text="自动生成"
-                  @change="handleAutoGenChange(autoGenFlag)" v-if="optType != 'view' && form.status =='PREPARE'">               
+                  @change="handleAutoGenChange(autoGenFlag)" v-if="optType != 'view' && form.status =='PREPARE'">
               </el-switch>
             </el-form-item>
           </el-col>
@@ -178,7 +178,7 @@
                 :options="warehouseOptions"
                 :props="warehouseProps"
                 @change="handleWarehouseChanged"
-              >                  
+              >
               </el-cascader>
             </el-form-item>
           </el-col>
@@ -194,7 +194,7 @@
               </el-select>
             </el-form-item>
           </el-col>
-        </el-row>        
+        </el-row>
         <el-row>
           <el-col :span="8">
             <el-form-item label="外协工单" prop="workorderCode">
@@ -212,11 +212,11 @@
           </el-col>
           <el-col :span="8">
             <el-form-item label="供应商名称" >
-              <el-input v-model="form.vendorName" placeholder="请选择外协工单" >               
+              <el-input v-model="form.vendorName" placeholder="请选择外协工单" >
               </el-input>
             </el-form-item>
           </el-col>
-        </el-row>        
+        </el-row>
         <el-row>
           <el-col :span="24">
             <el-form-item label="备注" prop="remark">
@@ -225,13 +225,13 @@
           </el-col>
         </el-row>
       </el-form>
-      <el-divider v-if="form.issueId !=null" content-position="center">物料信息</el-divider> 
+      <el-divider v-if="form.issueId !=null" content-position="center">物料信息</el-divider>
       <el-card shadow="always" v-if="form.issueId !=null" class="box-card">
-        <Issueline ref="line" :issueId="form.issueId" :warehouseId="form.warehouseId" :locationId="form.locationId" :areaId="form.areaId" :optType="optType"></Issueline>    
+        <Issueline ref="line" :issueId="form.issueId" :warehouseId="form.warehouseId" :locationId="form.locationId" :areaId="form.areaId" :optType="optType"></Issueline>
       </el-card>
       <div slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="cancel" v-if="optType =='view' || form.status !='PREPARE' ">返回</el-button>     
-        <el-button type="primary" @click="submitForm" v-if="form.status =='PREPARE' && optType !='view' ">保 存</el-button>           
+        <el-button type="primary" @click="cancel" v-if="optType =='view' || form.status !='PREPARE' ">返回</el-button>
+        <el-button type="primary" @click="submitForm" v-if="form.status =='PREPARE' && optType !='view' ">保 存</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
@@ -283,9 +283,9 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        issueCode: null,        
-        issueName: null,        
-        workorderId: null,        
+        issueCode: null,
+        issueName: null,
+        workorderId: null,
         workorderCode: null,        vendorId: null,        vendorCode: null,        vendorName: null,        vendorNick: null,        warehouseId: null,        warehouseCode: null,        warehouseName: null,        locationId: null,        locationCode: null,        locationName: null,        areaId: null,        areaCode: null,        areaName: null,        issueDate: null,        status: null,      },
       // 表单参数
       form: {},
@@ -293,12 +293,15 @@ export default {
       rules: {
         issueCode: [
           { required: true, message: "发料单编号不能为空", trigger: "blur" }
-        ],        
+        ],
         issueName: [
           { required: true, message: "发料单名称不能为空", trigger: "blur" }
         ],
         workorderCode: [
           { required: true, message: "请选择外协工单", trigger: "blur" }
+        ],
+        remark: [
+          { max: 250, message: '长度必须小于250个字符', trigger: 'blur' }
         ]
       }
     };
@@ -318,7 +321,7 @@ export default {
       });
     },
     getWarehouseList(){
-      getTreeList().then( response =>{        
+      getTreeList().then( response =>{
         if(response.data){
           this.warehouseOptions = response.data.filter((el) =>{
               return el.warehouseCode.indexOf('VIR') == -1;
@@ -326,12 +329,12 @@ export default {
         }
         this.warehouseOptions.map(w =>{
           w.children.map(l =>{
-                  let lstr =JSON.stringify(l.children).replace(/locationId/g,'lId').replace(/areaId/g, 'pId').replace(/areaName/g,'pName');                  
+                  let lstr =JSON.stringify(l.children).replace(/locationId/g,'lId').replace(/areaId/g, 'pId').replace(/areaName/g,'pName');
                   l.children = JSON.parse(lstr);
           });
-            
-          let wstr = JSON.stringify(w.children).replace(/warehouseId/g,'wId').replace(/locationId/g, 'pId').replace(/locationName/g,'pName');  
-          w.children =  JSON.parse(wstr); 
+
+          let wstr = JSON.stringify(w.children).replace(/warehouseId/g,'wId').replace(/locationId/g, 'pId').replace(/locationName/g,'pName');
+          w.children =  JSON.parse(wstr);
 
         });
         let ostr=JSON.stringify(this.warehouseOptions).replace(/warehouseId/g,'pId').replace(/warehouseName/g, 'pName');
@@ -346,37 +349,37 @@ export default {
     // 表单重置
     reset() {
       this.form = {
-        issueId: null,        
-        issueCode: null,        
-        issueName: null,        
-        workorderId: null,        
-        workorderCode: null,        
-        vendorId: null,        
-        vendorCode: null,        
-        vendorName: null,        
-        vendorNick: null,        
-        warehouseId: null,        
-        warehouseCode: null,        
-        warehouseName: null,        
-        locationId: null,        
-        locationCode: null,        
-        locationName: null,        
-        areaId: null,        
-        areaCode: null,        
-        areaName: null,        
-        issueDate: new Date(),        
-        status: "PREPARE",        
-        remark: null,        
-        attr1: null,        
-        attr2: null,        
-        attr3: null,        
-        attr4: null,        
-        createBy: null,        
-        createTime: null,        
-        updateBy: null,        
-        updateTime: null      
+        issueId: null,
+        issueCode: null,
+        issueName: null,
+        workorderId: null,
+        workorderCode: null,
+        vendorId: null,
+        vendorCode: null,
+        vendorName: null,
+        vendorNick: null,
+        warehouseId: null,
+        warehouseCode: null,
+        warehouseName: null,
+        locationId: null,
+        locationCode: null,
+        locationName: null,
+        areaId: null,
+        areaCode: null,
+        areaName: null,
+        issueDate: new Date(),
+        status: "PREPARE",
+        remark: null,
+        attr1: null,
+        attr2: null,
+        attr3: null,
+        attr4: null,
+        createBy: null,
+        createTime: null,
+        updateBy: null,
+        updateTime: null
       };
-      this.autoGenFlag = false;  
+      this.autoGenFlag = false;
       this.resetForm("form");
     },
     /** 搜索按钮操作 */
@@ -449,9 +452,9 @@ export default {
       const issueIds = row.issueId
       getOutsourceissue(issueIds).then(response => {
         this.form = response.data;
-        this.warehouseInfo[0] = response.data.warehouseId;    
-        this.warehouseInfo[1] = response.data.locationId;    
-        this.warehouseInfo[2] = response.data.areaId; 
+        this.warehouseInfo[0] = response.data.warehouseId;
+        this.warehouseInfo[1] = response.data.locationId;
+        this.warehouseInfo[2] = response.data.areaId;
         this.open = true;
         this.title = "查看外协发料单信息";
         this.optType = "view";

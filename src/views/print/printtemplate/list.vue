@@ -45,7 +45,7 @@
     </el-form>
 
     <el-row>
-      <el-col 
+      <el-col
         :span="6"
         style="margin-bottom: 10px"
         :offset="1"
@@ -106,7 +106,7 @@
               <el-switch v-model="autoGenFlag"
                   active-color="#13ce66"
                   active-text="自动生成"
-                  @change="handleAutoGenChange(autoGenFlag)" v-if="optType != 'view'">               
+                  @change="handleAutoGenChange(autoGenFlag)" v-if="optType != 'view'">
               </el-switch>
             </el-form-item>
           </el-col>
@@ -225,14 +225,18 @@ export default {
       rules: {
         templateCode: [
           { required: true, message: "模板编号不能为空", trigger: "blur" }
-        ], 
+        ],
         templateName: [
           { required: true, message: "模板名称不能为空", trigger: "blur" }
         ],        templateType: [
           { required: true, message: "模板类型不能为空", trigger: "change" }
         ],      paperType: [
           { required: true, message: "请选择纸张类型", trigger: "change" }
-        ]}
+        ],
+        remark: [
+          { max: 250, message: '长度必须小于250个字符', trigger: 'blur' }
+        ]
+      }
     };
   },
   created() {

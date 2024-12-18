@@ -74,7 +74,7 @@
     </el-row>
 
     <el-table v-loading="loading" :data="procardList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />      
+      <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="流转卡编号" align="center" prop="cardCode" >
         <template slot-scope="scope">
           <el-button
@@ -97,7 +97,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -107,8 +107,8 @@
     />
 
     <!-- 添加或修改工序流转卡对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="960px" append-to-body>      
-      <el-form ref="form" :model="form" label-width="100px">
+    <el-dialog :title="title" :visible.sync="open" width="960px" append-to-body>
+      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row>
           <el-col :span="16">
             <el-row>
@@ -175,7 +175,7 @@
           </el-col>
         </el-row>
       </el-form>
-      <el-divider v-if="form.cardId !=null" content-position="center">工序</el-divider> 
+      <el-divider v-if="form.cardId !=null" content-position="center">工序</el-divider>
         <el-card shadow="always" v-if="form.cardId !=null" class="box-card">
           <Procardprocess :cardId="form.cardId" :optType="optType"></Procardprocess>
         </el-card>
@@ -225,6 +225,12 @@ export default {
         cardCode: null,        workorderId: null,        workorderCode: null,        workorderName: null,        batchCode: null,        itemId: null,        itemCode: null,        itemName: null,        specification: null,        unitOfMeasure: null,        barcodeUrl: null,        quantityTransfered: null,        status: null,        attr1: null,        attr2: null,        attr3: null,        attr4: null,      },
       // 表单参数
       form: {},
+      // 表单校验
+      rules: {
+        remark: [
+          { max: 250, message: '长度必须小于250个字符', trigger: 'blur' }
+        ]
+      }
     };
   },
   created() {
@@ -337,7 +343,7 @@ export default {
       this.$refs.woSelect.showFlag = true;
     },
     onWorkorderSelected(row){
-      if(row != undefined && row != null){        
+      if(row != undefined && row != null){
         this.form.workorderId = row.workorderId;
         this.form.workorderCode = row.workorderCode;
         this.form.workorderName = row.workorderName;

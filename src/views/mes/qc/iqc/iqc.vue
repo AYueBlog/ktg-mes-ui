@@ -197,7 +197,7 @@
             size="mini"
             type="text"
             icon="el-icon-delete"
-            
+
             @click="viewReport"
           >
           查看报表
@@ -205,7 +205,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -228,7 +228,7 @@
               <el-switch v-model="autoGenFlag"
                   active-color="#13ce66"
                   active-text="自动生成"
-                  @change="handleAutoGenChange(autoGenFlag)" v-if="optType != 'view' && form.status =='PREPARE'" >               
+                  @change="handleAutoGenChange(autoGenFlag)" v-if="optType != 'view' && form.status =='PREPARE'" >
               </el-switch>
             </el-form-item>
           </el-col>
@@ -251,7 +251,7 @@
                 <el-button slot="append" @click="handleSelectProduct" icon="el-icon-search"></el-button>
               </el-input>
               <!--如果已经保存过，则产品不允许再修改，需要修改就删除重做-->
-              <el-input v-else v-model="form.itemCode">                
+              <el-input v-else v-model="form.itemCode">
               </el-input>
             </el-form-item>
             <ItemSelect ref="itemSelect" @onSelected="onItemSelected" > </ItemSelect>
@@ -383,7 +383,7 @@
               </el-col>
             </el-row>
           </el-collapse-item>
-        </el-collapse>       
+        </el-collapse>
         <el-tabs type="border-card" v-if="form.iqcId != null">
         <el-tab-pane label="检测项">
           <IqcLine ref=line :iqcId="form.iqcId" :optType="optType"></IqcLine>
@@ -486,7 +486,7 @@ export default {
         iqcName: [
           { required: true, message: "来料检验单名称不能为空", trigger: "blur" }
         ],
- 
+
         vendorCode: [
           { required: true, message: "供应商不能为空", trigger: "blur" }
         ],
@@ -501,6 +501,9 @@ export default {
         ],
         inspectDate:[
           { required: true, message: "清选择检验日期", trigger: "blur" }
+        ],
+        remark: [
+          { max: 250, message: '长度必须小于250个字符', trigger: 'blur' }
         ]
       }
     };
@@ -680,7 +683,7 @@ export default {
           this.form.itemCode = obj.itemCode;
           this.form.itemName = obj.itemName;
           this.form.specification = obj.specification;
-          this.form.unitOfMeasure = obj.unitOfMeasure;  
+          this.form.unitOfMeasure = obj.unitOfMeasure;
         }
     },
     handleSelectVendor(){
@@ -710,7 +713,7 @@ export default {
       var reportName = "Test";
       getReport2(reportName).then(res=>{
         debugger;
-        let blob = new Blob([res],{type:'application/pdf'});        
+        let blob = new Blob([res],{type:'application/pdf'});
         let href = URL.createObjectURL(blob);
         console.log(href);
         window.open(`/pdf/web/viewer.html?file=${encodeURIComponent(href)}`);

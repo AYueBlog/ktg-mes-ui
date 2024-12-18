@@ -85,10 +85,10 @@
     </el-row>
 
     <el-table v-loading="loading" :data="calplanList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />      
+      <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="计划编号" align="center" prop="planCode" >
           <template slot-scope="scope">
-                <el-button              
+                <el-button
                   type="text"
                   @click="handleView(scope.row)"
                   v-hasPermi="['mes:cal:calplan:query']"
@@ -147,7 +147,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -170,7 +170,7 @@
               <el-switch v-model="autoGenFlag"
                   active-color="#13ce66"
                   active-text="自动生成"
-                  @change="handleAutoGenChange(autoGenFlag)" v-if="optType != 'view'" >               
+                  @change="handleAutoGenChange(autoGenFlag)" v-if="optType != 'view'" >
               </el-switch>
             </el-form-item>
           </el-col>
@@ -335,6 +335,9 @@ export default {
         endDate: [
           { required: true, message: "结束日期不能为空", trigger: "blur" }
         ],
+        remark: [
+          { max: 250, message: '长度必须小于250个字符', trigger: 'blur' }
+        ]
       }
     };
   },
@@ -427,7 +430,7 @@ export default {
       });
     },
     /** 提交按钮 */
-    submitForm() {      
+    submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
           if (this.form.planId != null) {

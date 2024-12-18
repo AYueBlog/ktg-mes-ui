@@ -99,7 +99,7 @@
             v-hasPermi="['mes:dv:checkplan:query']"
           >{{scope.row.planCode}}</el-button>
         </template>
-      </el-table-column>      
+      </el-table-column>
       <el-table-column label="计划名称" align="center" width="200px" prop="planName" />
       <el-table-column label="计划类型" align="center" width="120px" prop="planType">
         <template slot-scope="scope">
@@ -116,12 +116,12 @@
           <span>{{ parseTime(scope.row.endDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="频率" align="center" prop="cycleType">        
+      <el-table-column label="频率" align="center" prop="cycleType">
         <template slot-scope="scope">
           {{scope.row.cycleCount}}
           <dict-tag :options="dict.type.mes_cycle_type" :value="scope.row.cycleType"/>
         </template>
-      </el-table-column>      
+      </el-table-column>
       <el-table-column label="状态" align="center" prop="status">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.mes_order_status" :value="scope.row.status"/>
@@ -156,7 +156,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -179,7 +179,7 @@
               <el-switch v-model="autoGenFlag"
                   active-color="#13ce66"
                   active-text="自动生成"
-                  @change="handleAutoGenChange(autoGenFlag)" v-if="optType != 'view'">               
+                  @change="handleAutoGenChange(autoGenFlag)" v-if="optType != 'view'">
               </el-switch>
             </el-form-item>
           </el-col>
@@ -262,9 +262,9 @@
           </el-col>
         </el-row>
       </el-form>
-      <el-tabs type="border-card" v-if="form.planId != null">        
-        <el-tab-pane label="设备清单"> 
-          <Checkmachinery ref="machinerylist" :optType="optType" :planId="form.planId" ></Checkmachinery>        
+      <el-tabs type="border-card" v-if="form.planId != null">
+        <el-tab-pane label="设备清单">
+          <Checkmachinery ref="machinerylist" :optType="optType" :planId="form.planId" ></Checkmachinery>
         </el-tab-pane>
         <el-tab-pane :label="form.planType=='CHECK'?'点检项目':'保养项目'">
           <Checksubject ref="subjectlist" :optType="optType" :planId="form.planId" ></Checksubject>
@@ -319,7 +319,7 @@ export default {
         planCode: null,
         planName: null,
         startDate: null,
-        endDate: null,        
+        endDate: null,
         cycleType: null,
         cycleCount: null,
         status: null
@@ -343,6 +343,9 @@ export default {
         cycleCount: [
           { required: true, message: "请输入点检次数", trigger: "blur" }
         ],
+        remark: [
+          { max: 250, message: '长度必须小于250个字符', trigger: 'blur' }
+        ]
       }
     };
   },
@@ -457,7 +460,7 @@ export default {
     handleFinish(){
       if(this.form.planId != null && this.form.status =='PREPARE'){
         this.form.status='FINISHED';
-        updateCheckplan(this.form).then(response => {                
+        updateCheckplan(this.form).then(response => {
                 this.$modal.msgSuccess("已启用");
                 this.open = false;
                 this.getList();
@@ -469,7 +472,7 @@ export default {
     handleDeFinish(){
       if(this.form.planId != null && this.form.status =='FINISHED'){
         this.form.status='PREPARE';
-        updateCheckplan(this.form).then(response => {                
+        updateCheckplan(this.form).then(response => {
                 this.$modal.msgSuccess("已停用");
                 this.open = false;
                 this.getList();

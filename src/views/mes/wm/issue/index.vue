@@ -106,10 +106,10 @@
           >{{scope.row.issueCode}}</el-button>
         </template>
       </el-table-column>
-      <el-table-column label="领料单名称" align="center" prop="issueName" :show-overflow-tooltip="true"/>    
-      <el-table-column label="生产工单" align="center" prop="workorderCode" />    
-      <el-table-column label="工作站" align="center" prop="workstationName" />    
-      <el-table-column label="客户编号" align="center" prop="clientCode" />     
+      <el-table-column label="领料单名称" align="center" prop="issueName" :show-overflow-tooltip="true"/>
+      <el-table-column label="生产工单" align="center" prop="workorderCode" />
+      <el-table-column label="工作站" align="center" prop="workstationName" />
+      <el-table-column label="客户编号" align="center" prop="clientCode" />
       <el-table-column label="客户名称" align="center" prop="clientName" />
       <el-table-column label="领料日期" align="center" prop="issueDate" width="180">
         <template slot-scope="scope">
@@ -120,7 +120,7 @@
         <template slot-scope="scope">
           <dict-tag :options="dict.type.mes_order_status" :value="scope.row.status"/>
         </template>
-      </el-table-column>      
+      </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -150,7 +150,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -173,7 +173,7 @@
               <el-switch v-model="autoGenFlag"
                   active-color="#13ce66"
                   active-text="自动生成"
-                  @change="handleAutoGenChange(autoGenFlag)" v-if="optType != 'view' && form.status =='PREPARE'">               
+                  @change="handleAutoGenChange(autoGenFlag)" v-if="optType != 'view' && form.status =='PREPARE'">
               </el-switch>
             </el-form-item>
           </el-col>
@@ -211,27 +211,27 @@
             </el-form-item>
             <WorkstationSelect ref="wsSelect" @onSelected="onWorkstationSelected"> </WorkstationSelect>
           </el-col>
-        </el-row>        
+        </el-row>
         <el-row>
           <el-col :span="8">
             <el-form-item label="工作站名称" prop="workstationName">
-              <el-input v-model="form.workstationName" readonly placeholder="请选择工作站" >               
+              <el-input v-model="form.workstationName" readonly placeholder="请选择工作站" >
               </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="8">
             <el-form-item label="客户编号" >
-              <el-input v-model="form.clientCode" placeholder="请选择生产工单" >               
+              <el-input v-model="form.clientCode" placeholder="请选择生产工单" >
               </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="8">
             <el-form-item label="客户名称" >
-              <el-input v-model="form.clientName" placeholder="请选择生产工单" >               
+              <el-input v-model="form.clientName" placeholder="请选择生产工单" >
               </el-input>
             </el-form-item>
           </el-col>
-        </el-row>        
+        </el-row>
         <el-row>
           <el-col :span="24">
             <el-form-item label="备注" prop="remark">
@@ -240,13 +240,13 @@
           </el-col>
         </el-row>
       </el-form>
-      <el-divider v-if="form.issueId !=null" content-position="center">物料信息</el-divider> 
+      <el-divider v-if="form.issueId !=null" content-position="center">物料信息</el-divider>
       <el-card shadow="always" v-if="form.issueId !=null" class="box-card">
-        <Issueline ref="line" :issueId="form.issueId" :warehouseId="form.warehouseId" :locationId="form.locationId" :areaId="form.areaId" :optType="optType"></Issueline>    
+        <Issueline ref="line" :issueId="form.issueId" :warehouseId="form.warehouseId" :locationId="form.locationId" :areaId="form.areaId" :optType="optType"></Issueline>
       </el-card>
       <div slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="cancel" v-if="optType =='view' || form.status !='PREPARE' ">返回</el-button>     
-        <el-button type="primary" @click="submitForm" v-if="form.status =='PREPARE' && optType !='view' ">确 定</el-button>           
+        <el-button type="primary" @click="cancel" v-if="optType =='view' || form.status !='PREPARE' ">返回</el-button>
+        <el-button type="primary" @click="submitForm" v-if="form.status =='PREPARE' && optType !='view' ">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
@@ -332,6 +332,9 @@ export default {
         ],
         workorderCode: [
         { required: true, message: "请指定生产工单", trigger: "blur" }
+        ],
+        remark: [
+          { max: 250, message: '长度必须小于250个字符', trigger: 'blur' }
         ]
       }
     };
@@ -351,7 +354,7 @@ export default {
       });
     },
     getWarehouseList(){
-      getTreeList().then( response =>{        
+      getTreeList().then( response =>{
         if(response.data){
           this.warehouseOptions = response.data.filter((el) =>{
               return el.warehouseCode.indexOf('VIR') == -1;
@@ -359,12 +362,12 @@ export default {
         }
         this.warehouseOptions.map(w =>{
           w.children.map(l =>{
-                  let lstr =JSON.stringify(l.children).replace(/locationId/g,'lId').replace(/areaId/g, 'pId').replace(/areaName/g,'pName');                  
+                  let lstr =JSON.stringify(l.children).replace(/locationId/g,'lId').replace(/areaId/g, 'pId').replace(/areaName/g,'pName');
                   l.children = JSON.parse(lstr);
           });
-            
-          let wstr = JSON.stringify(w.children).replace(/warehouseId/g,'wId').replace(/locationId/g, 'pId').replace(/locationName/g,'pName');  
-          w.children =  JSON.parse(wstr); 
+
+          let wstr = JSON.stringify(w.children).replace(/warehouseId/g,'wId').replace(/locationId/g, 'pId').replace(/locationName/g,'pName');
+          w.children =  JSON.parse(wstr);
 
         });
         let ostr=JSON.stringify(this.warehouseOptions).replace(/warehouseId/g,'pId').replace(/warehouseName/g, 'pName');
@@ -414,7 +417,7 @@ export default {
         updateBy: null,
         updateTime: null
       };
-      this.autoGenFlag = false;  
+      this.autoGenFlag = false;
       this.resetForm("form");
     },
     /** 搜索按钮操作 */
@@ -447,9 +450,9 @@ export default {
       getIssueheader(issueId).then(response => {
         debugger;
         this.form = response.data;
-        this.warehouseInfo[0] = response.data.warehouseId;    
-        this.warehouseInfo[1] = response.data.locationId;    
-        this.warehouseInfo[2] = response.data.areaId;  
+        this.warehouseInfo[0] = response.data.warehouseId;
+        this.warehouseInfo[1] = response.data.locationId;
+        this.warehouseInfo[2] = response.data.areaId;
         this.open = true;
         this.title = "修改生产领料单";
         this.optType = "edit";
@@ -461,9 +464,9 @@ export default {
       const issueIds = row.issueId
       getIssueheader(issueIds).then(response => {
         this.form = response.data;
-        this.warehouseInfo[0] = response.data.warehouseId;    
-        this.warehouseInfo[1] = response.data.locationId;    
-        this.warehouseInfo[2] = response.data.areaId; 
+        this.warehouseInfo[0] = response.data.warehouseId;
+        this.warehouseInfo[1] = response.data.locationId;
+        this.warehouseInfo[2] = response.data.areaId;
         this.open = true;
         this.title = "查看领料单信息";
         this.optType = "view";
@@ -516,7 +519,7 @@ export default {
       }, `issueheader_${new Date().getTime()}.xlsx`)
     },
     //选择默认的仓库、库区、库位
-    handleWarehouseChanged(obj){      
+    handleWarehouseChanged(obj){
       if(obj !=null){
         this.form.warehouseId = obj[0];
         this.form.locationId = obj[1];
@@ -540,7 +543,7 @@ export default {
       this.$refs.woSelect.showFlag = true;
     },
     onWorkorderSelected(row){
-      if(row != undefined && row != null){        
+      if(row != undefined && row != null){
         this.form.workorderId = row.workorderId;
         this.form.workorderCode = row.workorderCode;
         this.form.workorderName = row.workorderName;

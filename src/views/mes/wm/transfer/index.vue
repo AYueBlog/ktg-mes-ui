@@ -120,7 +120,7 @@
             size="mini"
             type="text"
             icon="el-icon-video-play"
-            v-if="(scope.row.status =='PREPARE' && scope.row.transferType == 'INNER')"            
+            v-if="(scope.row.status =='PREPARE' && scope.row.transferType == 'INNER')"
             @click="handleExecute(scope.row)"
             v-hasPermi="['mes:wm:transfer:edit']"
           >执行转移</el-button>
@@ -128,7 +128,7 @@
             size="mini"
             type="text"
             icon="el-icon-video-play"
-            v-if="(scope.row.status =='PREPARE' && scope.row.transferType == 'OUTER')"            
+            v-if="(scope.row.status =='PREPARE' && scope.row.transferType == 'OUTER')"
             @click="handleTransOut(scope.row)"
             v-hasPermi="['mes:wm:transfer:edit']"
           >执行移出</el-button>
@@ -136,7 +136,7 @@
             size="mini"
             type="text"
             icon="el-icon-video-play"
-            v-if="(scope.row.status =='CONFIRMED' && scope.row.transferType == 'OUTER')"            
+            v-if="(scope.row.status =='CONFIRMED' && scope.row.transferType == 'OUTER')"
             @click="handleExecute(scope.row)"
             v-hasPermi="['mes:wm:transfer:edit']"
           >执行移入</el-button>
@@ -159,7 +159,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -182,7 +182,7 @@
               <el-switch v-model="autoGenFlag"
                   active-color="#13ce66"
                   active-text="自动生成"
-                  @change="handleAutoGenChange(autoGenFlag)" v-if="optType != 'view' && form.status =='PREPARE'">               
+                  @change="handleAutoGenChange(autoGenFlag)" v-if="optType != 'view' && form.status =='PREPARE'">
               </el-switch>
             </el-form-item>
           </el-col>
@@ -272,13 +272,13 @@
         </el-row>
 
       </el-form>
-      <el-divider v-if="form.transferId !=null" content-position="center">物料信息</el-divider> 
+      <el-divider v-if="form.transferId !=null" content-position="center">物料信息</el-divider>
         <el-card shadow="always" v-if="form.transferId !=null" class="box-card">
           <Transferline ref=line :transferId="form.transferId" :fromWarehouseId="form.fromWarehouseId" :toWarehouseId="form.toWarehouseId" :optType="optType"></Transferline>
         </el-card>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="cancel" v-if="optType =='view' || form.status !='PREPARE' ">返回</el-button>
-        <el-button type="primary" @click="submitForm" v-if="form.status =='PREPARE' && optType !='view' ">确 定</el-button>        
+        <el-button type="primary" @click="submitForm" v-if="form.status =='PREPARE' && optType !='view' ">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
@@ -287,7 +287,7 @@
 
 <script>
 import { listTransfer, getTransfer, delTransfer, addTransfer, updateTransfer, execute} from "@/api/mes/wm/transfer";
-import {listWarehouse} from "@/api/mes/wm/warehouse"; 
+import {listWarehouse} from "@/api/mes/wm/warehouse";
 import {genCode} from "@/api/system/autocode/rule";
 import Transferline from "./line.vue";
 export default {
@@ -298,7 +298,7 @@ export default {
     return {
       //自动生成编码
       autoGenFlag:false,
-      optType: undefined,      
+      optType: undefined,
       // 遮罩层
       loading: true,
       // 选中数组
@@ -329,10 +329,10 @@ export default {
       rules: {
         transferCode: [
           { required: true, message: "转移单编号不能为空", trigger: "blur" }
-        ],        
+        ],
         transferName: [
           { required: true, message: "转移单名称不能为空", trigger: "blur" }
-        ],        
+        ],
         transferType: [
           { required: true, message: "转移单类型不能为空", trigger: "blur" }
         ],
@@ -344,7 +344,10 @@ export default {
         ],
         toWarehouseId: [
           { required: true, message: "请选择转入仓库", trigger: "blur" }
-        ]      
+        ],
+        remark: [
+          { max: 250, message: '长度必须小于250个字符', trigger: 'blur' }
+        ]
       }
     };
   },
@@ -376,30 +379,30 @@ export default {
     // 表单重置
     reset() {
       this.form = {
-        transferId: null,        
-        transferCode: null,        
-        transferName: null,        
-        transferType: "INNER",        
-        destination: null,        
-        carrier: null,        
-        bookingNote: null,        
-        fromWarehouseId: null,        
-        fromWarehouseCode: null,        
-        fromWarehouseName: null,        
-        toWarehouseId: null,        
-        toWarehouseCode: null,        
-        toWarehouseName: null,        
-        transferDate: null,        
-        status: "PREPARE",        
-        remark: null,        
-        attr1: null,        
-        attr2: null,        
-        attr3: null,        
-        attr4: null,        
-        createBy: null,        
-        createTime: null,        
-        updateBy: null,        
-        updateTime: null      
+        transferId: null,
+        transferCode: null,
+        transferName: null,
+        transferType: "INNER",
+        destination: null,
+        carrier: null,
+        bookingNote: null,
+        fromWarehouseId: null,
+        fromWarehouseCode: null,
+        fromWarehouseName: null,
+        toWarehouseId: null,
+        toWarehouseCode: null,
+        toWarehouseName: null,
+        transferDate: null,
+        status: "PREPARE",
+        remark: null,
+        attr1: null,
+        attr2: null,
+        attr3: null,
+        attr4: null,
+        createBy: null,
+        createTime: null,
+        updateBy: null,
+        updateTime: null
       };
       this.autoGenFlag = false;
       this.resetForm("form");
@@ -425,14 +428,14 @@ export default {
       this.reset();
       this.open = true;
       this.title = "添加转移单";
-      this.optType = "add";      
+      this.optType = "add";
     },
     // 查询明细按钮操作
     handleView(row){
       this.reset();
       const transferId = row.transferId
       getTransfer(transferId).then(response => {
-        this.form = response.data; 
+        this.form = response.data;
         this.open = true;
         this.title = "查看转移单信息";
         this.optType = "view";
@@ -446,7 +449,7 @@ export default {
         this.form = response.data;
         this.open = true;
         this.title = "修改转移单";
-        this.optType = "edit";        
+        this.optType = "edit";
       });
     },
     /** 提交按钮 */
@@ -473,7 +476,7 @@ export default {
     handleTransOut(row){
       const transferId = row.transferId
       getTransfer(transferId).then(response => {
-        this.form = response.data; 
+        this.form = response.data;
         this.form.status = 'CONFIRMED';
         updateTransfer(this.form).then(response => {
               this.$modal.msgSuccess("修改成功");

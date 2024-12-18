@@ -62,7 +62,7 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="packageList" 
+    <el-table v-loading="loading" :data="packageList"
       row-key="packageId"
       default-expand-all
       :tree-props="{children: 'children', hasChildren: 'hasChildren'}"
@@ -120,7 +120,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -145,7 +145,7 @@
                   <el-switch v-model="autoGenFlag"
                       active-color="#13ce66"
                       active-text="自动生成"
-                      @change="handleAutoGenChange(autoGenFlag)" v-if="optType != 'view' && form.status =='PREPARE'">               
+                      @change="handleAutoGenChange(autoGenFlag)" v-if="optType != 'view' && form.status =='PREPARE'">
                   </el-switch>
                 </el-form-item>
               </el-col>
@@ -353,6 +353,9 @@ export default {
         packageDate: [
           { required: true, message: "装箱日期不能为空", trigger: "blur" }
         ],
+        remark: [
+          { max: 250, message: '长度必须小于250个字符', trigger: 'blur' }
+        ]
       }
     };
   },

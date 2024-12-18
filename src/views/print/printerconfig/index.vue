@@ -311,7 +311,9 @@ export default {
         printerPort: [
           { required: true, message: "打印机端口地址不能为空", trigger: "blur" }
         ],
-
+        remark: [
+          { max: 250, message: '长度必须小于250个字符', trigger: 'blur' }
+        ]
       }
 
     };

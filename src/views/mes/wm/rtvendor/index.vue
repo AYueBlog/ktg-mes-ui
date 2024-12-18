@@ -86,7 +86,7 @@
     </el-row>
 
     <el-table v-loading="loading" :data="rtvendorList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />      
+      <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="退货单编号" align="center" prop="rtCode" >
         <template slot-scope="scope">
           <el-button
@@ -95,11 +95,11 @@
             v-hasPermi="['mes:wm:rtvendor:query']"
           >{{scope.row.rtCode}}</el-button>
         </template>
-      </el-table-column>      
+      </el-table-column>
       <el-table-column label="退货单名称" align="center" prop="rtName" />
-      <el-table-column label="采购订单编号" align="center" prop="poCode" />      
+      <el-table-column label="采购订单编号" align="center" prop="poCode" />
       <el-table-column label="供应商编码" align="center" prop="vendorCode" />
-      <el-table-column label="供应商名称" align="center" width="150px" prop="vendorName" :show-overflow-tooltip="true"/>      
+      <el-table-column label="供应商名称" align="center" width="150px" prop="vendorName" :show-overflow-tooltip="true"/>
       <el-table-column label="退货日期" align="center" prop="rtDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.rtDate, '{y}-{m}-{d}') }}</span>
@@ -109,7 +109,7 @@
         <template slot-scope="scope">
           <dict-tag :options="dict.type.mes_order_status" :value="scope.row.status"/>
         </template>
-      </el-table-column>      
+      </el-table-column>
       <el-table-column label="操作" width="200" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -139,7 +139,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -162,7 +162,7 @@
               <el-switch v-model="autoGenFlag"
                   active-color="#13ce66"
                   active-text="自动生成"
-                  @change="handleAutoGenChange(autoGenFlag)" v-if="optType != 'view' && form.status =='PREPARE'">               
+                  @change="handleAutoGenChange(autoGenFlag)" v-if="optType != 'view' && form.status =='PREPARE'">
               </el-switch>
             </el-form-item>
           </el-col>
@@ -224,13 +224,13 @@
           </el-col>
         </el-row>
       </el-form>
-      <el-divider v-if="form.rtId !=null" content-position="center">物料信息</el-divider> 
+      <el-divider v-if="form.rtId !=null" content-position="center">物料信息</el-divider>
       <el-card shadow="always" v-if="form.rtId !=null" class="box-card">
         <Rtvendorline ref=line :rtId="form.rtId" :batchCode="form.batchCdoe" :vendorId="form.vendorId" :optType="optType"></Rtvendorline>
       </el-card>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="cancel" v-if="optType =='view' || form.status !='PREPARE' ">返回</el-button>
-        <el-button type="primary" @click="submitForm" v-if="form.status =='PREPARE' && optType !='view' ">保 存</el-button>        
+        <el-button type="primary" @click="submitForm" v-if="form.status =='PREPARE' && optType !='view' ">保 存</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
@@ -298,6 +298,9 @@ export default {
         ],
         rtDate: [
           { required: true, message: "退货日期不能为空", trigger: "blur" }
+        ],
+        remark: [
+          { max: 250, message: '长度必须小于250个字符', trigger: 'blur' }
         ]
       }
     };

@@ -115,7 +115,7 @@
             v-hasPermi="['mes:qc:ipqc:query']"
           >{{scope.row.ipqcCode}}</el-button>
         </template>
-      </el-table-column>      
+      </el-table-column>
       <el-table-column label="检验类型" align="center" prop="ipqcType">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.mes_ipqc_type" :value="scope.row.ipqcType"/>
@@ -143,7 +143,7 @@
         <template slot-scope="scope">
           <dict-tag :options="dict.type.mes_order_status" :value="scope.row.status"/>
         </template>
-      </el-table-column> 
+      </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -165,7 +165,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -188,7 +188,7 @@
               <el-switch v-model="autoGenFlag"
                   active-color="#13ce66"
                   active-text="自动生成"
-                  @change="handleAutoGenChange(autoGenFlag)" v-if="optType != 'view' && form.status =='PREPARE'">               
+                  @change="handleAutoGenChange(autoGenFlag)" v-if="optType != 'view' && form.status =='PREPARE'">
               </el-switch>
             </el-form-item>
           </el-col>
@@ -217,9 +217,9 @@
                 <el-button slot="append" icon="el-icon-search" @click="handleWorkorderSelect"></el-button>
               </el-input>
               <!--保存过则不允许修改工单，需要修改则删除重做-->
-              <el-input v-else v-model="form.workorderCode" >              
+              <el-input v-else v-model="form.workorderCode" >
               </el-input>
-            </el-form-item>              
+            </el-form-item>
             <WorkorderSelect ref="woSelect" @onSelected="onWorkorderSelected"></WorkorderSelect>
           </el-col>
           <el-col :span="8">
@@ -310,7 +310,7 @@
                   <el-input v-model="form.quantityQualified" placeholder="请输入合格品数量" />
                 </el-form-item>
               </el-col>
-            </el-row>        
+            </el-row>
             <el-row>
               <el-col :span="8">
                 <el-form-item label="致命缺陷数量" prop="crQuantity">
@@ -330,7 +330,7 @@
             </el-row>
           </el-collapse-item>
         </el-collapse>
-        
+
         <el-row>
           <el-col :span="8">
             <el-form-item label="检测日期" prop="inspectDate">
@@ -476,7 +476,7 @@ export default {
         workstationCode: [
           { required: true, message: "请选择工作站", trigger: "blur" }
         ],
-      
+
         quantityCheck: [
           { required: true, message: "检测数量不能为空", trigger: "blur" }
         ],
@@ -487,8 +487,10 @@ export default {
 
         quantityQualified: [
           { required: true, message: "合格品数量不能为空", trigger: "blur" }
+        ],
+        remark: [
+          { max: 250, message: '长度必须小于250个字符', trigger: 'blur' }
         ]
-
       }
     };
   },

@@ -83,7 +83,7 @@
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="班组编号" align="center" prop="teamCode" >
           <template slot-scope="scope">
-                <el-button              
+                <el-button
                   type="text"
                   @click="handleView(scope.row)"
                   v-hasPermi="['mes:cal:team:query']"
@@ -116,7 +116,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -139,7 +139,7 @@
               <el-switch v-model="autoGenFlag"
                   active-color="#13ce66"
                   active-text="自动生成"
-                  @change="handleAutoGenChange(autoGenFlag)" v-if="optType != 'view'" >               
+                  @change="handleAutoGenChange(autoGenFlag)" v-if="optType != 'view'" >
               </el-switch>
             </el-form-item>
           </el-col>
@@ -166,7 +166,7 @@
             <el-form-item label="备注" prop="remark">
               <el-input v-model="form.remark" type="textarea" placeholder="请输入内容" />
             </el-form-item>
-          </el-col>          
+          </el-col>
         </el-row>
       </el-form>
       <el-divider v-if="form.teamId !=null" content-position="center">项目组成员</el-divider>
@@ -231,6 +231,9 @@ export default {
         ],
         calendarType:[
           { required: true, message: "清选择班组类型", trigger: "blur" }
+        ],
+        remark: [
+          { max: 250, message: '长度必须小于250个字符', trigger: 'blur' }
         ]
       }
     };

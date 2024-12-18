@@ -81,7 +81,7 @@
     </el-row>
 
     <el-table v-loading="loading" :data="barcodeList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />     
+      <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="条码" align="center">
         <template slot-scope="scope">
             <el-image @click="handleView(scope.row)" class="barcodeClass" fit="scale-down" :src="scope.row.barcodeUrl">
@@ -90,12 +90,12 @@
               </div>
             </el-image>
         </template>
-      </el-table-column> 
+      </el-table-column>
       <el-table-column label="条码格式" align="center" prop="barcodeFormart">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.mes_barcode_formart" :value="scope.row.barcodeFormart"/>
         </template>
-      </el-table-column>          
+      </el-table-column>
       <el-table-column label="条码类型" align="center" prop="barcodeType">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.mes_barcode_type" :value="scope.row.barcodeType"/>
@@ -128,7 +128,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -142,7 +142,7 @@
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row>
           <el-col :span="8">
-            <el-form-item label="条码格式" prop="barcodeFormart">          
+            <el-form-item label="条码格式" prop="barcodeFormart">
               <el-select v-model="form.barcodeFormart" placeholder="请选择条码格式">
                 <el-option
                   v-for="dict in dict.type.mes_barcode_formart"
@@ -209,14 +209,14 @@
                 :options="warehouseOptions"
                 :props="warehouseProps"
                 @change="handleWarehouseChanged"
-              >                  
+              >
               </el-cascader> -->
               <el-cascader v-model="warehouseInfo"
                 ref="warehouseRef"
                 :options="warehouseOptions"
                 :props="warehouseProps"
                 @change="handleWarehouseChanged"
-              >                  
+              >
               </el-cascader>
             </el-form-item>
           </el-col>
@@ -263,7 +263,7 @@
                 <el-button slot="append" icon="el-icon-search" @click="handleWorkstationSelect"></el-button>
               </el-input>
             </el-form-item>
-            <WorkstationSelect ref="wsSelect"  @onSelected="onWorkstationSelected"> </WorkstationSelect>      
+            <WorkstationSelect ref="wsSelect"  @onSelected="onWorkstationSelected"> </WorkstationSelect>
           </el-col>
           <el-col :span="12">
             <el-form-item label="工作站名称" prop="bussinessName">
@@ -280,7 +280,7 @@
                 <el-button slot="append" icon="el-icon-search" @click="handleMaterialStockSelect"></el-button>
               </el-input>
             </el-form-item>
-            <StockSelect ref="stockSelect"  @onSelected="onMaterialStockSelected"> </StockSelect>      
+            <StockSelect ref="stockSelect"  @onSelected="onMaterialStockSelected"> </StockSelect>
           </el-col>
           <el-col :span="16">
             <el-form-item label="物资信息" prop="bussinessName">
@@ -312,13 +312,13 @@
           <el-col :span="24">
             <el-form-item label="备注" prop="remark">
               <el-input v-model="form.remark" type="textarea" placeholder="请输入内容" />
-            </el-form-item>   
+            </el-form-item>
           </el-col>
         </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="cancel" v-if="optType =='view'">返回</el-button>
-        <el-button type="primary" @click="submitForm" v-if="optType !='view' ">保 存</el-button>        
+        <el-button type="primary" @click="submitForm" v-if="optType !='view' ">保 存</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
@@ -396,6 +396,9 @@ export default {
         barcodeContent: [
           { required: true, message: "产品物料ID不能为空", trigger: "blur" }
         ],
+        remark: [
+          { max: 250, message: '长度必须小于250个字符', trigger: 'blur' }
+        ]
       }
     };
   },
@@ -537,7 +540,7 @@ export default {
     },
     //选择仓库、库区、库位
     getWarehouseList(){
-      getTreeList().then( response =>{        
+      getTreeList().then( response =>{
         if(response.data){
           this.warehouseOptions = response.data.filter((el) =>{
               return el.warehouseCode.indexOf('VIR') == -1;
@@ -546,12 +549,12 @@ export default {
         this.warehouseOptions.map(w =>{
           debugger;
           w.children.map(l =>{
-                  let lstr =JSON.stringify(l.children).replace(/locationId/g,'lId').replace(/areaId/g, 'pId').replace(/areaName/g,'pName');                  
+                  let lstr =JSON.stringify(l.children).replace(/locationId/g,'lId').replace(/areaId/g, 'pId').replace(/areaName/g,'pName');
                   l.children = JSON.parse(lstr);
           });
-            
-          let wstr = JSON.stringify(w.children).replace(/warehouseId/g,'wId').replace(/locationId/g, 'pId').replace(/locationName/g,'pName');  
-          w.children =  JSON.parse(wstr); 
+
+          let wstr = JSON.stringify(w.children).replace(/warehouseId/g,'wId').replace(/locationId/g, 'pId').replace(/locationName/g,'pName');
+          w.children =  JSON.parse(wstr);
 
         });
         let ostr=JSON.stringify(this.warehouseOptions).replace(/warehouseId/g,'pId').replace(/warehouseName/g, 'pName');
@@ -596,7 +599,7 @@ export default {
         }
     },
     /**
-     * 选择库存 
+     * 选择库存
      */
      handleMaterialStockSelect(){
         this.$refs.stockSelect.showFlag = true;

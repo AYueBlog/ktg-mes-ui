@@ -17,7 +17,7 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-     
+
       <el-form-item label="设备编码" prop="machineryCode">
         <el-input
           v-model="queryParams.machineryCode"
@@ -148,7 +148,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -171,7 +171,7 @@
               <el-switch v-model="autoGenFlag"
                   active-color="#13ce66"
                   active-text="自动生成"
-                  @change="handleAutoGenChange(autoGenFlag)" v-if="optType != 'view'">               
+                  @change="handleAutoGenChange(autoGenFlag)" v-if="optType != 'view'">
               </el-switch>
             </el-form-item>
           </el-col>
@@ -179,7 +179,7 @@
             <el-form-item label="维修单名称" prop="repairName">
               <el-input v-model="form.repairName" placeholder="请输入维修单名称" />
             </el-form-item>
-          </el-col>          
+          </el-col>
         </el-row>
         <el-row>
           <el-col :span="8">
@@ -207,7 +207,7 @@
               <el-date-picker clearable
                 v-model="form.requireDate"
                 style="width: 187px"
-                type="date"                
+                type="date"
                 value-format="yyyy-MM-dd"
                 placeholder="请选择报修日期">
               </el-date-picker>
@@ -264,17 +264,17 @@
             <el-form-item label="备注" prop="remark">
               <el-input v-model="form.remark" type="textarea" placeholder="请输入内容" />
             </el-form-item>
-          </el-col>          
+          </el-col>
         </el-row>
       </el-form>
       <el-divider v-if="form.repairId !=null" content-position="center">维修内容</el-divider>
       <el-card shadow="always" v-if="form.repairId !=null" class="box-card">
-        <Repairline ref="line" :repairId="form.repairId" :optType="optType"></Repairline>    
+        <Repairline ref="line" :repairId="form.repairId" :optType="optType"></Repairline>
       </el-card>
 
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" v-if="form.status =='PREPARE' && optType !='view'" @click="submitForm">提 交</el-button>
-        <el-button type="primary" v-if="form.status == 'APPROVING' && optType !='view'" @click="finish">完成维修</el-button> 
+        <el-button type="primary" v-if="form.status == 'APPROVING' && optType !='view'" @click="finish">完成维修</el-button>
         <el-button type="success" v-if="form.status == 'FINISHED' && optType !='view'" @click="confirm">验收通过</el-button>
         <el-button type="danger" v-if="form.status == 'FINISHED' && optType !='view'" @click="unconfirm">不通过</el-button>
         <el-button @click="cancel">取 消</el-button>
@@ -353,6 +353,9 @@ export default {
         requireDate: [
           { required: true, message: "请选择报修日期", trigger: "blur" }
         ],
+        remark: [
+          { max: 250, message: '长度必须小于250个字符', trigger: 'blur' }
+        ]
       }
     };
   },
@@ -487,7 +490,7 @@ export default {
       this.form.machineryBrand = row.machineryBrand;
     },
         //自动生成编码
-    handleAutoGenChange(autoGenFlag){      
+    handleAutoGenChange(autoGenFlag){
       if(autoGenFlag){
         genCode('REPAIR_CODE').then(response =>{
           this.form.repairCode = response;

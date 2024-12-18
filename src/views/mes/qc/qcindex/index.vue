@@ -26,7 +26,7 @@
             :value="dict.value"
           />
         </el-select>
-      </el-form-item>     
+      </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -113,7 +113,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -136,7 +136,7 @@
               <el-switch v-model="autoGenFlag"
                   active-color="#13ce66"
                   active-text="自动生成"
-                  @change="handleAutoGenChange(autoGenFlag)" v-if="optType != 'view'">               
+                  @change="handleAutoGenChange(autoGenFlag)" v-if="optType != 'view'">
               </el-switch>
             </el-form-item>
           </el-col>
@@ -183,7 +183,7 @@
               <el-radio-group v-model="form.qcResultSpc" placeholder="请选择文件属性">
                 <el-radio label="IMG">图片/照片</el-radio>
                 <el-radio label="FILE">文件</el-radio>
-              </el-radio-group>              
+              </el-radio-group>
             </el-form-item>
             <el-form-item label="字典项" v-else-if="form.qcResultType == 'DICT' " prop="qcResultSpc">
               <el-input v-model="form.qcResultSpc" readonly placeholder="请选择字典" >
@@ -267,7 +267,7 @@ export default {
           { required: true, message: "请选择检测项值类型", trigger: "change" }
         ],
         qcResultSpc: [
-          { required: true, message: "请选择检测项值类型", trigger: "blur", 
+          { required: true, message: "请选择检测项值类型", trigger: "blur",
             validator: (rule, value, callback) => {
               if (this.form.qcResultType === 'FILE' && !value) {
                 callback(new Error('文件类型不能为空'));
@@ -279,6 +279,9 @@ export default {
             }
           }
         ],
+        remark: [
+          { max: 250, message: '长度必须小于250个字符', trigger: 'blur' }
+        ]
       }
     };
   },

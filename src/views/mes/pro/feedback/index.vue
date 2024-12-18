@@ -121,7 +121,7 @@
       <el-table-column label="产品物料编码" width="120px" align="center" prop="itemCode" />
       <el-table-column label="产品物料名称" width="150px" align="center" prop="itemName" />
       <el-table-column label="规格型号" align="center" prop="specification" />
-      <el-table-column label="报工数量" align="center" prop="quantityFeedback" />   
+      <el-table-column label="报工数量" align="center" prop="quantityFeedback" />
       <el-table-column label="报工人" align="center" prop="nickName" />
       <el-table-column label="报工时间" align="center" prop="feedbackTime" width="180">
         <template slot-scope="scope">
@@ -162,7 +162,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -384,6 +384,9 @@ export default {
         ],
         feedbackTime: [
           { required: true, message: "请选择报工时间", trigger: "blur"}
+        ],
+        remark: [
+          { max: 250, message: '长度必须小于250个字符', trigger: 'blur' }
         ]
       }
     };
@@ -509,13 +512,13 @@ export default {
               this.$modal.msgSuccess("修改成功");
               this.open=false;
               this.getList();
-              
+
             });
           } else {
             addFeedback(this.form).then(response => {
               this.$modal.msgSuccess("新增成功");
               this.open=false;
-              this.getList();                            
+              this.getList();
             });
           }
         }
@@ -621,7 +624,7 @@ export default {
         this.$refs.userSelect.showFlag = true;
     },
     //人员选择返回
-    onUserSelected(row){                  
+    onUserSelected(row){
         this.form.nickName = row.nickName;
         this.form.userName = row.userName;
     },
@@ -630,7 +633,7 @@ export default {
         this.$refs.user2Select.showFlag = true;
     },
     //人员选择返回
-    onUser2Selected(row){                  
+    onUser2Selected(row){
         this.form.recordUser = row.userName;
         this.form.recordNick = row.nickName;
     },

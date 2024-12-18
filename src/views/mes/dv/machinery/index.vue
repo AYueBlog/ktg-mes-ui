@@ -244,7 +244,7 @@
         </el-row>
         <el-row>
           <el-col :span="24">
-            <el-form-item label="备注">
+            <el-form-item label="备注" prop="remark">
               <el-input v-model="form.remark" type="textarea" readonly v-if="optType=='view'"></el-input>
               <el-input v-model="form.remark" type="textarea" placeholder="请输入内容" v-else></el-input>
             </el-form-item>
@@ -395,6 +395,9 @@ export default {
         ],
         machineryTypeId: [
           { required: true, message: "设备分类不能为空", trigger: "blur" },
+        ],
+        remark: [
+          { max: 250, message: '长度必须小于250个字符', trigger: 'blur' }
         ]
       }
     };

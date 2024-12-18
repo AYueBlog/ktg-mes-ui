@@ -79,7 +79,7 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="tooltypeList" @selection-change="handleSelectionChange">      
+    <el-table v-loading="loading" :data="tooltypeList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="类型编码" align="center" prop="toolTypeCode" >
         <template slot-scope="scope">
@@ -129,7 +129,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -151,7 +151,7 @@
             <el-switch v-model="autoGenFlag"
                 active-color="#13ce66"
                 active-text="自动生成"
-                @change="handleAutoGenChange(autoGenFlag)" v-if="optType != 'view'">               
+                @change="handleAutoGenChange(autoGenFlag)" v-if="optType != 'view'">
             </el-switch>
           </el-col>
           <el-col :span="12">
@@ -196,13 +196,13 @@
               <el-input v-model="form.maintenPeriod" placeholder="请输入保养周期" />
             </el-form-item>
           </el-col>
-        </el-row>        
+        </el-row>
         <el-row>
           <el-col :span="24">
             <el-form-item label="备注" prop="remark">
               <el-input v-model="form.remark" type="textarea" placeholder="请输入内容" />
             </el-form-item>
-          </el-col>          
+          </el-col>
         </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -266,6 +266,9 @@ export default {
         codeFlag: [
           { required: true, message: "是否启用不能为空", trigger: "blur" }
         ],
+        remark: [
+          { max: 250, message: '长度必须小于250个字符', trigger: 'blur' }
+        ]
       }
     };
   },

@@ -104,7 +104,7 @@
     </el-row>
 
     <el-table v-loading="loading" :data="oqcList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />      
+      <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="出货检验单编号" width="150px" align="center" prop="oqcCode" >
         <template slot-scope="scope">
           <el-button
@@ -113,21 +113,21 @@
             v-hasPermi="['mes:qc:oqc:query']"
           >{{scope.row.oqcCode}}</el-button>
         </template>
-      </el-table-column>      
+      </el-table-column>
       <el-table-column label="验单名称" width="100px" align="center" prop="oqcName" :show-overflow-tooltip="true"/>
-   
+
       <el-table-column label="客户名称" width="100px" align="center" prop="clientName" :show-overflow-tooltip="true"/>
       <el-table-column label="批次号" align="center" prop="batchCode" />
-      
+
       <el-table-column label="产品编码" width="120px" align="center" prop="itemCode" />
       <el-table-column label="产品名称" align="center" prop="itemName" :show-overflow-tooltip="true"/>
       <el-table-column label="规格型号" align="center" prop="specification" :show-overflow-tooltip="true"/>
       <el-table-column label="单位" align="center" prop="unitOfMeasure" />
-     
+
       <el-table-column label="发货数量" align="center" prop="quantityOut" />
       <el-table-column label="检测数量" align="center" prop="quantityCheck" />
       <el-table-column label="不合格数" align="center" prop="quantityUnqualified" />
-  
+
       <el-table-column label="检测结论" align="center" prop="checkResult" >
         <template slot-scope="scope">
           <dict-tag :options="dict.type.mes_qc_result" :value="scope.row.checkResult"/>
@@ -170,7 +170,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -194,7 +194,7 @@
               <el-switch v-model="autoGenFlag"
                   active-color="#13ce66"
                   active-text="自动生成"
-                  @change="handleAutoGenChange(autoGenFlag)" v-if="optType != 'view' && form.status =='PREPARE'" >               
+                  @change="handleAutoGenChange(autoGenFlag)" v-if="optType != 'view' && form.status =='PREPARE'" >
               </el-switch>
             </el-form-item>
           </el-col>
@@ -203,7 +203,7 @@
             <el-form-item label="检验单名称" prop="oqcName">
               <el-input v-model="form.oqcName" placeholder="请输入内容" />
             </el-form-item>
-          </el-col>          
+          </el-col>
         </el-row>
 
         <el-row>
@@ -213,14 +213,14 @@
                 <el-button slot="append" @click="handleSelectProduct" icon="el-icon-search"></el-button>
               </el-input>
               <!--如果已经保存过，则产品不允许再修改，需要修改就删除重做-->
-              <el-input v-else v-model="form.itemCode"/>                
+              <el-input v-else v-model="form.itemCode"/>
               <ItemSelect ref="itemSelect" @onSelected="onItemSelected" > </ItemSelect>
             </el-form-item>
           </el-col>
 
           <el-col :span="8">
             <el-form-item label="产品名称" prop="itemName">
-              <el-input readonly="readonly" v-model="form.itemName"></el-input>            
+              <el-input readonly="readonly" v-model="form.itemName"></el-input>
             </el-form-item>
           </el-col>
 
@@ -357,7 +357,7 @@
               </el-col>
             </el-row>
           </el-collapse-item>
-        </el-collapse>        
+        </el-collapse>
       </el-form>
 
       <el-tabs type="border-card" v-if="form.oqcId != null">
@@ -458,7 +458,7 @@ export default {
         ],
         clientCode: [
           { required: true, message: "客户不能为空", trigger: "blur" }
-        ],       
+        ],
         itemCode: [
           { required: true, message: "产品不能为空", trigger: "blur" }
         ],
@@ -474,6 +474,9 @@ export default {
         inspectDate: [
           { required: true, message: "请选择检测日期", trigger: "blur" }
         ],
+        remark: [
+          { max: 250, message: '长度必须小于250个字符', trigger: 'blur' }
+        ]
       }
     };
   },
@@ -644,7 +647,7 @@ export default {
           this.form.itemCode = obj.itemCode;
           this.form.itemName = obj.itemName;
           this.form.specification = obj.specification;
-          this.form.unitOfMeasure = obj.unitOfMeasure;  
+          this.form.unitOfMeasure = obj.unitOfMeasure;
         }
     },
     handleSelectClient(){

@@ -97,7 +97,7 @@
       <el-table-column label="检测模板名称" align="center" prop="templateName" />
       <el-table-column label="检测种类" align="center" prop="qcTypesParam" >
         <template slot-scope="scope">
-          <dict-tag :options="dict.type.mes_qc_type" :value="scope.row.qcTypesParam"/>                   
+          <dict-tag :options="dict.type.mes_qc_type" :value="scope.row.qcTypesParam"/>
         </template>
       </el-table-column>
       <el-table-column label="是否启用" align="center" prop="enableFlag">
@@ -124,7 +124,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -147,7 +147,7 @@
               <el-switch v-model="autoGenFlag"
                   active-color="#13ce66"
                   active-text="自动生成"
-                  @change="handleAutoGenChange(autoGenFlag)" v-if="optType != 'view'">               
+                  @change="handleAutoGenChange(autoGenFlag)" v-if="optType != 'view'">
               </el-switch>
             </el-form-item>
           </el-col>
@@ -159,7 +159,7 @@
         </el-row>
         <el-row>
           <el-col :span="18">
-            <el-form-item label="检测种类" prop="qcTypesParam">          
+            <el-form-item label="检测种类" prop="qcTypesParam">
               <el-checkbox-group v-model="form.qcTypesParam">
                 <el-checkbox v-for="dict in dict.type.mes_qc_type"
                       :key="dict.value"
@@ -270,6 +270,9 @@ export default {
         qcTypes: [
           { required: true, message: "检测种类不能为空", trigger: "blur" }
         ],
+        remark: [
+          { max: 250, message: '长度必须小于250个字符', trigger: 'blur' }
+        ]
       }
     };
   },

@@ -90,7 +90,7 @@
           ></el-switch>
         </template>
       </el-table-column>
-      <el-table-column label="备注" align="center" prop="remark" :show-overflow-tooltip="true"/>          
+      <el-table-column label="备注" align="center" prop="remark" :show-overflow-tooltip="true"/>
       <el-table-column label="操作" align="center" width="200px" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -117,7 +117,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -142,7 +142,7 @@
                   <el-switch v-model="autoGenFlag"
                       active-color="#13ce66"
                       active-text="自动生成"
-                      @change="handleAutoGenChange(autoGenFlag)" v-if="optType != 'view'">               
+                      @change="handleAutoGenChange(autoGenFlag)" v-if="optType != 'view'">
                   </el-switch>
                 </el-form-item>
               </el-col>
@@ -265,6 +265,9 @@ export default {
         warehouseName: [
           { required: true, message: "仓库名称不能为空", trigger: "blur" }
         ],
+        remark: [
+          { max: 250, message: '长度必须小于250个字符', trigger: 'blur' }
+        ]
       }
     };
   },
@@ -336,7 +339,7 @@ export default {
       debugger;
       this.reset();
       const warehouseId = row.warehouseId || this.ids
-      getWarehouse(warehouseId).then(response => {        
+      getWarehouse(warehouseId).then(response => {
         this.form = response.data;
         this.open = true;
         this.title = "查看仓库";
@@ -377,7 +380,7 @@ export default {
 
     /**
      * 冻结状态变更
-     * @param row 
+     * @param row
      */
     handleFrozenChange(row){
       let text = row.frozenFlag === "Y" ? "冻结" : "解冻";
@@ -418,7 +421,7 @@ export default {
         });
       }else{
         this.form.warehouseCode = null;
-      }      
+      }
     }
   }
 };

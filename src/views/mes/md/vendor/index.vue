@@ -130,7 +130,7 @@
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="供应商编码" align="center" prop="vendorCode" >
           <template slot-scope="scope">
-                <el-button              
+                <el-button
                   type="text"
                   @click="handleView(scope.row)"
                   v-hasPermi="['mes:md:vendor:query']"
@@ -171,7 +171,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -196,7 +196,7 @@
                   <el-switch v-model="autoGenFlag"
                       active-color="#13ce66"
                       active-text="自动生成"
-                      @change="handleAutoGenChange(autoGenFlag)" v-if="optType != 'view'">               
+                      @change="handleAutoGenChange(autoGenFlag)" v-if="optType != 'view'">
                   </el-switch>
                 </el-form-item>
               </el-col>
@@ -230,10 +230,10 @@
                   <i class="el-icon-picture-outline"></i>
                 </div>
               </el-image>
-            </div>            
-          </el-col>          
+            </div>
+          </el-col>
         </el-row>
-      
+
         <el-row>
           <el-col :span="24">
             <el-form-item label="供应商简介" prop="vendorDes">
@@ -487,6 +487,9 @@ export default {
         enableFlag: [
           { required: true, message: "是否启用不能为空", trigger: "blur" }
         ],
+        remark: [
+          { max: 250, message: '长度必须小于250个字符', trigger: 'blur' }
+        ]
       }
     };
   },
@@ -510,7 +513,7 @@ export default {
     },
     // 表单重置
     reset() {
-      this.form = {      
+      this.form = {
         vendorId: null,
         vendorCode: null,
         vendorName: null,
@@ -667,10 +670,10 @@ export default {
     getBarcodeUrl(){
       this.barcodeParams.bussinessId = this.form.vendorId;
       this.barcodeParams.bussinessCode = this.form.vendorCode;
-      getBarcodeUrl(this.barcodeParams).then( response =>{          
+      getBarcodeUrl(this.barcodeParams).then( response =>{
         if(response.data != null){
           this.$set(this.form,'barcodeUrl',response.data.barcodeUrl);//强制刷新DOM
-        }        
+        }
       });
     },
     //自动生成编码
@@ -682,7 +685,7 @@ export default {
         });
       }else{
         this.form.vendorCode = null;
-      }      
+      }
     }
   }
 };
