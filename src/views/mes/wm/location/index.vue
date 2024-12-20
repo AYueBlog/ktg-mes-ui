@@ -103,7 +103,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -120,7 +120,7 @@
           <el-row>
             <el-col :span="16">
               <el-form-item label="库区编码" prop="locationCode">
-                <el-input v-model="form.locationCode" placeholder="请输入库区编码" />
+                <el-input v-model="form.locationCode" :disabled="optType != 'add'" placeholder="请输入库区编码" />
               </el-form-item>
             </el-col>
             <el-col :span="8">
@@ -128,7 +128,7 @@
                 <el-switch v-model="autoGenFlag"
                     active-color="#13ce66"
                     active-text="自动生成"
-                    @change="handleAutoGenChange(autoGenFlag)" v-if="optType != 'view'">               
+                    @change="handleAutoGenChange(autoGenFlag)" v-if="optType != 'view'">
                 </el-switch>
               </el-form-item>
             </el-col>
@@ -142,7 +142,7 @@
           </el-row>
           <el-row>
             <el-col :span="24">
-              
+
             </el-col>
           </el-row>
           <el-row>
@@ -150,7 +150,7 @@
               <el-form-item label="面积" prop="area">
                 <el-input-number :min="0" :step="1" :percision="2" v-model="form.area" placeholder="请输入面积" />
               </el-form-item>
-            </el-col>      
+            </el-col>
           </el-row>
         </el-col>
         <el-col :span="10">
@@ -360,7 +360,7 @@ export default {
     },
     /**
      * 冻结状态变更
-     * @param row 
+     * @param row
      */
      handleFrozenChange(row){
       let text = row.frozenFlag === "Y" ? "冻结" : "解冻";
@@ -381,7 +381,7 @@ export default {
         });
       }else{
         this.form.locationCode = null;
-      }      
+      }
     }
   }
 };
