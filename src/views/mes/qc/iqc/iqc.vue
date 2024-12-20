@@ -668,7 +668,7 @@ export default {
     },
     /** 导出按钮操作 */
     handleExport() {
-      this.download('qc/iqc/export', {
+      this.download('mes/qc/iqc/export', {
         ...this.queryParams
       }, `iqc_${new Date().getTime()}.xlsx`)
     },
