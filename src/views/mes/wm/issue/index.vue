@@ -405,7 +405,7 @@ export default {
         areaId: null,
         areaCode: null,
         areaName: null,
-        issueDate: new Date(),
+        issueDate: null,
         status: 'PREPARE',
         remark: null,
         attr1: null,
