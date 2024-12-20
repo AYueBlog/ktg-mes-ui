@@ -223,6 +223,9 @@ export default {
         ],
         ruleName: [
           { required: true, message: "规则名称不能为空", trigger: "blur" }
+        ],
+        remark: [
+          { max: 250, message: '长度必须小于250个字符', trigger: 'blur' }
         ]
       }
     };

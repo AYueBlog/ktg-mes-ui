@@ -228,6 +228,9 @@ export default {
         ],
         configValue: [
           { required: true, message: "参数键值不能为空", trigger: "blur" }
+        ],
+        remark: [
+          { max: 250, message: '长度必须小于250个字符', trigger: 'blur' }
         ]
       }
     };

@@ -232,6 +232,9 @@ export default {
         ],
         dictType: [
           { required: true, message: "字典类型不能为空", trigger: "blur" }
+        ],
+        remark: [
+          { max: 250, message: '长度必须小于250个字符', trigger: 'blur' }
         ]
       }
     };

@@ -16,7 +16,7 @@
           clearable
           @keyup.enter.native="handleQuery"
         />
-      </el-form-item>      
+      </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -250,7 +250,7 @@ export default {
         pageSize: 10,
         ruleId: undefined, //查询时默认是在当前编号生成规则下
         partCode: undefined,
-        partName: undefined        
+        partName: undefined
       },
       // 表单参数
       form: {},
@@ -264,6 +264,9 @@ export default {
         ],
         partIndex: [
           { required: true, message: "组成序号不能为空", trigger: "blur" }
+        ],
+        remark: [
+          { max: 250, message: '长度必须小于250个字符', trigger: 'blur' }
         ]
       }
     };
