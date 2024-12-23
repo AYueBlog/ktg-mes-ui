@@ -56,7 +56,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -67,7 +67,7 @@
 
     <!-- 添加或修改供应商退货行对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="960px" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
+      <el-form ref="form" :model="form" :rules="rules" label-width="110px">
         <el-row>
             <el-col :span="8">
                 <el-form-item label="产品物料编码" prop="itemCode">
@@ -203,6 +203,9 @@ export default {
       },
       // 表单校验
       rules: {
+        itemCode: [
+          { required: true, message: "产品物料编码不能为空", trigger: "blur" }
+        ],
         itemId: [
           { required: true, message: "产品物料不能为空", trigger: "blur" }
         ],
@@ -337,7 +340,7 @@ export default {
           this.form.itemCode = obj.itemCode;
           this.form.itemName = obj.itemName;
           this.form.specification = obj.specification;
-          this.form.unitOfMeasure = obj.unitOfMeasure;  
+          this.form.unitOfMeasure = obj.unitOfMeasure;
           this.form.batchCode = obj.batchCode;
           this.form.warehouseId = obj.warehouseId;
           this.form.warehouseCode = obj.warehouseCode;

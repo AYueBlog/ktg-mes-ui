@@ -378,6 +378,9 @@ export default {
       form: {},
       // 表单校验
       rules: {
+        toolCode: [
+          { required: true, message: "工装夹具编号不能为空", trigger: "blur" }
+        ],
         toolName: [
           { required: true, message: "工装夹具名称不能为空", trigger: "blur" }
         ],

@@ -26,7 +26,7 @@
     </el-row>
 
     <el-table v-loading="loading" :data="rtsalselineList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />   
+      <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="产品编码" width="120" align="center" prop="itemCode" />
       <el-table-column label="产品名称" width="150" align="center" prop="itemName" />
       <el-table-column label="规格型号" width="150" align="center" prop="specification" :show-overflow-tooltip="true"/>
@@ -61,7 +61,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -72,7 +72,7 @@
 
     <!-- 添加或修改产品销售退货行对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="960px" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="100px">    
+      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row>
           <el-col :span="8">
             <el-form-item label="产品编码"  prop="itemCode">
@@ -92,7 +92,7 @@
               <el-input v-model="form.unitOfMeasure" placeholder="请输入单位" />
             </el-form-item>
           </el-col>
-        </el-row>   
+        </el-row>
         <el-row>
           <el-col :span="24">
             <el-form-item label="规格型号" prop="specification">
@@ -117,7 +117,7 @@
                 :options="warehouseOptions"
                 :props="warehouseProps"
                 @change="handleWarehouseChanged"
-              >                  
+              >
               </el-cascader>
             </el-form-item>
           </el-col>
@@ -196,6 +196,9 @@ export default {
       form: {},
       // 表单校验
       rules: {
+        itemCode: [
+          { required: true, message: "产品编码不能为空", trigger: "blur" }
+        ],
         itemId: [
           { required: true, message: "产品不能为空", trigger: "blur" }
         ],
@@ -223,7 +226,7 @@ export default {
       });
     },
     getWarehouseList(){
-      getTreeList().then( response =>{        
+      getTreeList().then( response =>{
         if(response.data){
           this.warehouseOptions = response.data.filter((el) =>{
               return el.warehouseCode.indexOf('VIR') == -1;
@@ -231,12 +234,12 @@ export default {
         }
         this.warehouseOptions.map(w =>{
           w.children.map(l =>{
-                  let lstr =JSON.stringify(l.children).replace(/locationId/g,'lId').replace(/areaId/g, 'pId').replace(/areaName/g,'pName');                  
+                  let lstr =JSON.stringify(l.children).replace(/locationId/g,'lId').replace(/areaId/g, 'pId').replace(/areaName/g,'pName');
                   l.children = JSON.parse(lstr);
           });
-            
-          let wstr = JSON.stringify(w.children).replace(/warehouseId/g,'wId').replace(/locationId/g, 'pId').replace(/locationName/g,'pName');  
-          w.children =  JSON.parse(wstr); 
+
+          let wstr = JSON.stringify(w.children).replace(/warehouseId/g,'wId').replace(/locationId/g, 'pId').replace(/locationName/g,'pName');
+          w.children =  JSON.parse(wstr);
 
         });
         let ostr=JSON.stringify(this.warehouseOptions).replace(/warehouseId/g,'pId').replace(/warehouseName/g, 'pName');
@@ -244,7 +247,7 @@ export default {
       });
     },
     //选择默认的仓库、库区、库位
-    handleWarehouseChanged(obj){      
+    handleWarehouseChanged(obj){
       if(obj !=null){
         this.form.warehouseId = obj[0];
         this.form.locationId = obj[1];
@@ -262,7 +265,7 @@ export default {
           this.form.itemCode = obj.itemCode;
           this.form.itemName = obj.itemName;
           this.form.specification = obj.specification;
-          this.form.unitOfMeasure = obj.unitOfMeasure;  
+          this.form.unitOfMeasure = obj.unitOfMeasure;
         }
     },
     // 取消按钮
