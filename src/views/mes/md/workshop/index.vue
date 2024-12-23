@@ -245,10 +245,15 @@ export default {
       // 表单校验
       rules: {
         workshopCode: [
-          { required: true, message: "车间编码不能为空", trigger: "blur" }
+          { required: true, message: "车间编码不能为空", trigger: "blur" },
+          { max: 64, message: "字段过长", trigger: "blur" }
         ],
         workshopName: [
-          { required: true, message: "车间名称不能为空", trigger: "blur" }
+          { required: true, message: "车间名称不能为空", trigger: "blur" },
+          { max: 100, message: "字段过长", trigger: "blur" }
+        ],
+        charge: [
+          { max: 32, message: "字段过长", trigger: "blur" }
         ],
         enableFlag: [
           { required: true, message: "是否启用不能为空", trigger: "blur" }

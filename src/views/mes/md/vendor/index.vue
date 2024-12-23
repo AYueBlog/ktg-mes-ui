@@ -479,17 +479,64 @@ export default {
       // 表单校验
       rules: {
         vendorCode: [
-          { required: true, message: "供应商编码不能为空", trigger: "blur" }
+          { required: true, message: "供应商编码不能为空", trigger: "blur" },
+          { max: 64, message: "字段过长", trigger: "blur" }
         ],
         vendorName: [
-          { required: true, message: "供应商名称不能为空", trigger: "blur" }
+          { required: true, message: "供应商名称不能为空", trigger: "blur" },
+          { max: 100, message: "字段过长", trigger: "blur" }
+        ],
+        vendorNick: [
+          { max: 100, message: "字段过长", trigger: "blur" }
+        ],
+        vendorEn: [
+          { max: 100, message: "字段过长", trigger: "blur" }
         ],
         enableFlag: [
           { required: true, message: "是否启用不能为空", trigger: "blur" }
         ],
         remark: [
           { max: 250, message: '长度必须小于250个字符', trigger: 'blur' }
-        ]
+        ],
+        vendorDes: [
+          { max: 250, message: "字段过长", trigger: "blur" }
+        ],
+        address: [
+          { max: 250, message: "字段过长", trigger: "blur" }
+        ],
+        website: [
+          { max: 100, message: "字段过长", trigger: "blur" }
+        ],
+        email: [
+          { max: 100, message: "字段过长", trigger: "blur" }
+        ],
+        tel: [
+          { max: 64, message: "字段过长", trigger: "blur" }
+        ],
+        contact1: [
+          { max: 32, message: "字段过长", trigger: "blur" }
+        ],
+        contact1Tel: [
+          { max: 64, message: "字段过长", trigger: "blur" }
+        ],
+        contact1Email: [
+          { max: 100, message: "字段过长", trigger: "blur" }
+        ],
+        contact2: [
+          { max: 32, message: "字段过长", trigger: "blur" }
+        ],
+        contact2Tel: [
+          { max: 64, message: "字段过长", trigger: "blur" }
+        ],
+        contact2Email: [
+          { max: 100, message: "字段过长", trigger: "blur" }
+        ],
+        creditCode: [
+          { max: 64, message: "字段过长", trigger: "blur" }
+        ],
+        vendorLogo: [
+          { max: 100, message: "字段过长", trigger: "blur" }
+        ],
       }
     };
   },

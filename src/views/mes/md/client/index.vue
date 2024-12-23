@@ -463,7 +463,38 @@ export default {
           { required: true, message: "客户编码不能为空", trigger: "blur" }
         ],
         clientName: [
-          { required: true, message: "客户名称不能为空", trigger: "blur" }
+          { required: true, message: "客户名称不能为空", trigger: "blur" },
+          { max: 100, message: "字段过长", trigger: "blur" }
+        ],
+        clientNick: [
+          { max: 100, message: "字段过长", trigger: "blur" }
+        ],
+        clientEn: [
+          { max: 100, message: "字段过长", trigger: "blur" }
+        ],
+        address: [
+          { max: 250, message: "字段过长", trigger: "blur" }
+        ],
+        clientLogo: [
+          { max: 100, message: "字段过长", trigger: "blur" }
+        ],
+        contact1: [
+          { max: 32, message: "字段过长", trigger: "blur" }
+        ],
+        contact1Tel: [
+          { max: 64, message: "字段过长", trigger: "blur" }
+        ],
+        contact2: [
+          { max: 32, message: "字段过长", trigger: "blur" }
+        ],
+        contact2Tel: [
+          { max: 64, message: "字段过长", trigger: "blur" }
+        ],
+        creditCode: [
+          { max: 64, message: "字段过长", trigger: "blur" }
+        ],
+        clientDes: [
+          { max: 250, message: "字段过长", trigger: "blur" }
         ],
         email:[
           {
