@@ -254,6 +254,9 @@ export default {
         ],
         remark: [
           { max: 250, message: '长度必须小于250个字符', trigger: 'blur' }
+        ],
+        routeDesc: [
+          { max: 250, message: '字段过长', trigger: 'blur' }
         ]
       }
     };

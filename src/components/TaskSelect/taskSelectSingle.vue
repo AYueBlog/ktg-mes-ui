@@ -41,7 +41,7 @@
           </el-form-item>
         </el-col>
       </el-row>
-      <el-row>       
+      <el-row>
         <el-col :span="8">
           <el-form-item>
             <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -50,17 +50,17 @@
         </el-col>
       </el-row>
     </el-form>
-  
+
       <el-table v-loading="loading" :data="protaskList" @current-change="handleCurrent" @row-dblclick="handleRowDbClick">
         <el-table-column  width="55" align="center" >
           <template v-slot="scope">
             <el-radio v-model="selectedTaskId" :label="scope.row.taskId" @change="handleRowChange(scope.row)">{{""}}</el-radio>
           </template>
-        </el-table-column>  
+        </el-table-column>
         <el-table-column label="任务编号" align="center" width="100px" prop="taskCode" :show-overflow-tooltip="true"/>
         <el-table-column label="任务名称" align="center" width="120px" prop="taskName" :show-overflow-tooltip="true"/>
         <el-table-column label="工作站编号" align="center" width="150px" prop="workstationCode" :show-overflow-tooltip="true"/>
-        <el-table-column label="工作站名称" align="center" width="150px" prop="workstationName" :show-overflow-tooltip="true"/>      
+        <el-table-column label="工作站名称" align="center" width="150px" prop="workstationName" :show-overflow-tooltip="true"/>
         <el-table-column label="排产数量" align="center" prop="quantity" />
         <el-table-column label="已生产数量" align="center" width="100px" prop="quantityProduced" />
         <el-table-column label="开始生产时间" align="center" prop="startTime" width="180">
@@ -111,7 +111,7 @@
     </div>
     </el-dialog>
   </template>
-  
+
   <script>
   import { listProtask, getProtask, delProtask, addProtask, updateProtask } from "@/api/mes/pro/protask";
   import {listAllProcess} from "@/api/mes/pro/process";
@@ -229,7 +229,7 @@
           this.processOptions = response.data;
         });
       },
-     
+
       /** 搜索按钮操作 */
       handleQuery() {
         this.queryParams.pageNum = 1;
@@ -238,9 +238,10 @@
       /** 重置按钮操作 */
       resetQuery() {
         this.resetForm("queryForm");
+        this.queryParams = {}
         this.handleQuery();
       },
-     
+
       handleCurrent(row){
         if(row){
             this.selectedRow = row;
@@ -277,4 +278,3 @@
     }
   };
   </script>
-  

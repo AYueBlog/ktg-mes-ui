@@ -53,7 +53,7 @@
           <dict-tag :options="dict.type.mes_item_product" :value="scope.row.itemOrProduct"/>
         </template>
       </el-table-column>
-      
+
       <el-table-column prop="enableFlag" label="是否启用" width="100">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.sys_yes_no" :value="scope.row.enableFlag"/>
@@ -94,7 +94,7 @@
 
     <!-- 添加或修改物料分类对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="600px" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="80px">      
+      <el-form ref="form" :model="form" :rules="rules" label-width="90px">
         <el-row>
           <el-col :span="24" v-if="form.parentTypeId !== 0">
             <el-form-item label="父分类" prop="parentTypeId">
@@ -114,10 +114,10 @@
             </el-form-item>
           </el-col>
         </el-row>
-        
+
         <el-row>
           <el-col :span="12">
-            <el-form-item label="物料/产品">
+            <el-form-item label="物料/产品" prop="itemOrProduct">
               <el-radio-group v-model="form.itemOrProduct">
                 <el-radio
                   v-for="dict in dict.type.mes_item_product"
@@ -297,7 +297,7 @@ export default {
               this.open = false;
               this.getList();
             });
-          } else {            
+          } else {
             addItemType(this.form).then(response => {
               this.$modal.msgSuccess("新增成功");
               this.open = false;
