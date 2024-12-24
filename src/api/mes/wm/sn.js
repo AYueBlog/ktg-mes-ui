@@ -44,9 +44,12 @@ export function updateSn(data) {
 }
 
 // 删除SN码
-export function delSn(snId) {
+export function delSn(ids) {
   return request({
-    url: '/mes/wm/sn/' + snId,
-    method: 'delete'
+    url: '/mes/wm/sn/remove',
+    method: 'get',
+    params: {
+      ids
+    }
   })
 }
