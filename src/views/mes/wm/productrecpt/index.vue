@@ -430,7 +430,7 @@ export default {
     /** 删除按钮操作 */
     handleDelete(row) {
       const recptIds = row.recptId || this.ids;
-      this.$modal.confirm('是否确认删除产品入库单编号为"' + recptIds + '"的数据项？').then(function() {
+      this.$modal.confirm('是否确认删除产品入库单编号为"' + row.recptCode + '"的数据项？').then(function() {
         return delProductrecpt(recptIds);
       }).then(() => {
         this.getList();

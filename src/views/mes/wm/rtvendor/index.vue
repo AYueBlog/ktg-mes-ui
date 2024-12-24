@@ -430,7 +430,7 @@ export default {
     /** 删除按钮操作 */
     handleDelete(row) {
       const rtIds = row.rtId || this.ids;
-      this.$modal.confirm('是否确认删除供应商退货编号为"' + rtIds + '"的数据项？').then(function() {
+      this.$modal.confirm('是否确认删除供应商退货编号为"' + row.rtCode + '"的数据项？').then(function() {
         return delRtvendor(rtIds);
       }).then(() => {
         this.getList();

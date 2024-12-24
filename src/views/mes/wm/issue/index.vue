@@ -221,13 +221,13 @@
           </el-col>
           <el-col :span="8">
             <el-form-item label="客户编号" >
-              <el-input v-model="form.clientCode" placeholder="请选择生产工单" >
+              <el-input v-model="form.clientCode" placeholder="请输入客户编号" >
               </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="8">
             <el-form-item label="客户名称" >
-              <el-input v-model="form.clientName" placeholder="请选择生产工单" >
+              <el-input v-model="form.clientName" placeholder="请输入客户名称" >
               </el-input>
             </el-form-item>
           </el-col>

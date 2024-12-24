@@ -297,8 +297,8 @@
         <el-button type="primary" @click="cancel" v-if="optType =='view' || form.status !='PREPARE' ">返回</el-button>
         <el-button type="primary" @click="submitForm" v-if="form.status =='PREPARE' && optType !='view' ">保 存</el-button>
         <el-button type="primary" @click="handleSubmit" v-if="form.status =='PREPARE' && optType !='view' && form.recordId !=null ">提交审批</el-button>
-        <el-button type="success" @click="handleExecute" v-if="form.status =='APPROVING'  && form.recordId !=null">审批通过</el-button>
-        <el-button type="danger" @click="handleReject" v-if="form.status =='APPROVING'  && form.recordId !=null">审批不通过</el-button>
+        <el-button type="success" @click="handleExecute" v-if="form.status =='APPROVING'  && form.recordId !=null && form.recordNick == user.nickName">审批通过</el-button>
+        <el-button type="danger" @click="handleReject" v-if="form.status =='APPROVING'  && form.recordId !=null && form.recordNick == user.nickName">审批不通过</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
@@ -311,12 +311,14 @@ import WorkorderSelect from "@/components/workorderSelect/single.vue"
 import WorkstationSelect from "@/components/workstationSelect/simpletableSingle.vue"
 import UserSingleSelect from "@/components/userSelect/single.vue"
 import ProtaskSelect from "@/components/TaskSelect/taskSelectSingle.vue"
+import {getUserProfile} from "@/api/system/user";
 export default {
   name: "Feedback",
   components: {WorkorderSelect,WorkstationSelect,UserSingleSelect,ProtaskSelect},
   dicts: ['mes_order_status', 'mes_feedback_type'],
   data() {
     return {
+      user: {}, // 当前登录用户
       optType: undefined,
       // 遮罩层
       loading: true,
@@ -393,6 +395,9 @@ export default {
   },
   created() {
     this.getList();
+    getUserProfile().then(response => {
+      this.user = response.data;
+    });
   },
   methods: {
     /** 查询生产报工记录列表 */

@@ -316,6 +316,7 @@ export default {
         updateBy: null,
         updateTime: null
       };
+      this.$set(this, "warehouseInfo", [])
       this.resetForm("form");
     },
     /** 搜索按钮操作 */
@@ -339,9 +340,11 @@ export default {
       this.reset();
       this.warehouseInfo = [];
       if(this.warehouseId != null){
-        this.warehouseInfo[0] = this.warehouseId;
-        this.warehouseInfo[1] = this.locationId;
-        this.warehouseInfo[2] = this.areaId;
+        let tempList = []
+        tempList.push(this.warehouseId)
+        tempList.push(this.locationId)
+        tempList.push(this.areaId)
+        this.$set(this, "warehouseInfo", tempList)
       }
       this.open = true;
       this.title = "添加物料入库单行";
@@ -352,9 +355,11 @@ export default {
       const lineId = row.lineId || this.ids
       getItemrecptline(lineId).then(response => {
         this.form = response.data;
-        this.warehouseInfo[0] = response.data.warehouseId;
-        this.warehouseInfo[1] = response.data.locationId;
-        this.warehouseInfo[2] = response.data.areaId;
+        let tempList = []
+        tempList.push(response.data.warehouseId)
+        tempList.push(response.data.locationId)
+        tempList.push(response.data.areaId)
+        this.$set(this, "warehouseInfo", tempList)
         this.open = true;
         this.title = "修改物料入库单行";
       });
