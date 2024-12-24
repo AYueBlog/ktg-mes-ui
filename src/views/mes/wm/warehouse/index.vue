@@ -260,13 +260,18 @@ export default {
       // 表单校验
       rules: {
         warehouseCode: [
-          { required: true, message: "仓库编码不能为空", trigger: "blur" }
+          { required: true, message: "仓库编码不能为空", trigger: "blur" },
+          { max: 64, message: "字段过长", trigger: "blur" }
         ],
         warehouseName: [
-          { required: true, message: "仓库名称不能为空", trigger: "blur" }
+          { required: true, message: "仓库名称不能为空", trigger: "blur" },
+          { max: 100, message: "字段过长", trigger: "blur" }
         ],
         remark: [
           { max: 250, message: '长度必须小于250个字符', trigger: 'blur' }
+        ],
+        charge: [
+          { max: 255, message: "字段过长", trigger: "blur" }
         ]
       }
     };

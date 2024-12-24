@@ -536,7 +536,7 @@ export default {
     /** 删除按钮操作 */
     handleDelete(row) {
       const rtIds = row.rtId || this.ids;
-      this.$modal.confirm('是否确认删除产品销售退货单编号为"' + rtIds + '"的数据项？').then(function() {
+      this.$modal.confirm('是否确认删除产品销售退货单编号为"' + row.rtCode + '"的数据项？').then(function() {
         return delRtsalse(rtIds);
       }).then(() => {
         this.getList();
