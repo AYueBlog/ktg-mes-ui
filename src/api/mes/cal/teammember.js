@@ -33,3 +33,14 @@ export function delTeammember(memberId) {
     method: 'delete'
   })
 }
+
+// 根据班组IDS查询班组成员列表
+export function getListByTeamId(ids) {
+  return request({
+    url: '/mes/cal/teammember/getListByTeamId',
+    method: 'get',
+    params: {
+      ids
+    }
+  })
+}

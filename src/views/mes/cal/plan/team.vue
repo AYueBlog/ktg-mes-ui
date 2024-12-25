@@ -21,20 +21,20 @@
                             v-hasPermi="['mes:cal:calplan:edit']"
                         >删除</el-button>
                         </template>
-                    </el-table-column>                    
-                </el-table>           
-                <TeamSelect ref="teamSelect" @onSelected="onTeamSelected"></TeamSelect>    
+                    </el-table-column>
+                </el-table>
+                <TeamSelect ref="teamSelect" @onSelected="onTeamSelected"></TeamSelect>
             </el-card>
         </el-col>
         <el-col :span="12">
             <el-card class="box-card">
                 <div slot="header" class="clearfix">
-                    <span>成员</span>                    
+                    <span>成员</span>
                 </div>
                 <el-table v-loading="loading" :data="teammemberList">
                     <el-table-column label="用户名" align="center" prop="userName" />
                     <el-table-column label="用户昵称" align="center" prop="nickName" />
-                    <el-table-column label="电话" align="center" prop="tel" />                    
+                    <el-table-column label="电话" align="center" prop="tel" />
                 </el-table>
             </el-card>
         </el-col>
@@ -44,7 +44,7 @@
 
 <script>
 import { listPlanteam,  delPlanteam, addPlanteam } from "@/api/mes/cal/planteam";
-import { listTeammember } from "@/api/mes/cal/teammember";
+import {getListByTeamId, listTeammember} from "@/api/mes/cal/teammember";
 import TeamSelect from "@/components/calTeamSelect/multi.vue"
 export default {
     name:"PlanTeam",
@@ -75,23 +75,28 @@ export default {
         }
     },
     created() {
-        this.getTeamList();     
+        this.getTeamList();
     },
     methods:{
         getTeamList(){
             this.loading = true;
             listPlanteam(this.queryParams).then(response => {
-                this.teamList = response.rows;                
+                this.teamList = response.rows;
                 this.loading = false;
+                let ids = []
+                this.teamList.forEach(irem => {
+                    ids.push(irem.teamId)
+                })
+              getListByTeamId(ids.join(",")).then(res => {
+                this.teammemberList = res.data;
+                this.loading = false;
+              });
             });
         },
         getMemberList(id){
-            var param = {
-                teamId:id
-            }
             this.loading = true;
-            listTeammember(param).then(response => {
-                this.teammemberList = response.rows;
+          getListByTeamId(id).then(res => {
+                this.teammemberList = res.data;
                 this.loading = false;
             });
         },
@@ -110,7 +115,7 @@ export default {
                 this.form.planId = this.planId;
                 this.form.calendarType = this.calendarType;
                 addPlanteam(this.form).then(response => {
-                    this.getTeamList();                    
+                    this.getTeamList();
                 });
             });
         },
