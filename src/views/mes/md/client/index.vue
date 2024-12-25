@@ -475,6 +475,12 @@ export default {
         address: [
           { max: 250, message: "字段过长", trigger: "blur" }
         ],
+        website: [
+          { max: 100, message: "字段过长", trigger: "blur" }
+        ],
+        tel: [
+          { max: 64, message: "字段过长", trigger: "blur" }
+        ],
         clientLogo: [
           { max: 100, message: "字段过长", trigger: "blur" }
         ],
