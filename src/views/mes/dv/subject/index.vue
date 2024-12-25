@@ -114,7 +114,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -137,7 +137,7 @@
               <el-switch v-model="autoGenFlag"
                   active-color="#13ce66"
                   active-text="自动生成"
-                  @change="handleAutoGenChange(autoGenFlag)" v-if="optType != 'view'">               
+                  @change="handleAutoGenChange(autoGenFlag)" v-if="optType != 'view'">
               </el-switch>
             </el-form-item>
           </el-col>
@@ -171,7 +171,7 @@
             </el-form-item>
           </el-col>
         </el-row>
-        <el-form-item label="项目内容" prop="subjectContent">          
+        <el-form-item label="项目内容" prop="subjectContent">
           <el-input type="textarea" v-model="form.subjectContent" placeholder="请输入项目内容" />
         </el-form-item>
         <el-form-item label="标准" prop="subjectStandard">
@@ -229,13 +229,18 @@ export default {
       // 表单校验
       rules: {
         subjectCode: [
-          { required: true, message: "项目编码不能为空", trigger: "blur" }
+          { required: true, message: "项目编码不能为空", trigger: "blur" },
+          { max: 64, message: "字段过长", trigger: "blur" }
         ],
         subjectType: [
           { required: true, message: "请选择项目类型", trigger: "blur" }
         ],
+        subjectName: [
+          { max: 100, message: "字段过长", trigger: "blur" }
+        ],
         subjectContent: [
-          { required: true, message: "项目内容不能为空", trigger: "blur" }
+          { required: true, message: "项目内容不能为空", trigger: "blur" },
+          { max: 250, message: "字段过长", trigger: "blur" }
         ],
         enableFlag: [
           { required: true, message: "是否启用不能为空", trigger: "blur" }

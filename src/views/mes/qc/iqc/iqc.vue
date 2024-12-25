@@ -296,7 +296,7 @@
           </el-col>
           <el-col :span="8">
             <el-form-item label="合格品数量" prop="quantityQualified">
-              <el-input :min="0" v-model="form.quantityQualified" placeholder="请输入合格品数量" />
+              <el-input-number :min="0" v-model="form.quantityQualified" placeholder="请输入合格品数量" />
             </el-form-item>
           </el-col>
           <el-col :span="8">
@@ -305,7 +305,7 @@
             </el-form-item>
           </el-col>
         </el-row>
-            <el-row>
+        <el-row>
           <el-col :span="8">
             <el-form-item label="来料日期" prop="reciveDate">
               <el-date-picker clearable
@@ -619,6 +619,26 @@ export default {
     },
     /** 提交按钮 */
     submitForm() {
+      // 判断接收总数与合格不合格数之间的校验
+      if (this.form.quantityQualified != '' && this.form.quantityQualified != undefined && this.form.quantityQualified != 0
+        && this.form.quantityUnqualified != '' && this.form.quantityUnqualified != undefined && this.form.quantityUnqualified != 0) {
+        if ((this.form.quantityQualified + this.form.quantityUnqualified) != this.form.quantityRecived) {
+          this.$message.warning("合格数与不合格数之和必须等于接收总数！");
+          return
+        }
+      }
+      if (this.form.quantityQualified != '' && this.form.quantityQualified != undefined) {
+        if (this.form.quantityQualified > this.form.quantityRecived) {
+          this.$message.warning("合格数不能大于接收总数！");
+          return
+        }
+      }
+      if (this.form.quantityUnqualified != '' && this.form.quantityUnqualified != undefined) {
+        if (this.form.quantityUnqualified > this.form.quantityRecived) {
+          this.$message.warning("不合格数不能大于接收总数！");
+          return
+        }
+      }
       this.$refs["form"].validate(valid => {
         if (valid) {
           if (this.form.iqcId != null) {

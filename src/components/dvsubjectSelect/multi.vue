@@ -23,16 +23,6 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="项目类型" prop="subjectType">
-        <el-select v-model="queryParams.subjectType" placeholder="请选择项目类型" clearable>
-          <el-option
-            v-for="dict in dict.type.mes_dvsubject_type"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
-        </el-select>
-      </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -56,7 +46,7 @@
       </el-table-column>
       <el-table-column label="备注" align="center" prop="remark" />
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -68,7 +58,7 @@
         <el-button type="primary" @click="confirmSelect">确 定</el-button>
         <el-button @click="showFlag=false">取 消</el-button>
     </div>
-  </el-dialog>  
+  </el-dialog>
 </template>
 
 <script>
@@ -81,7 +71,7 @@ export default {
   },
   data() {
     return {
-      showFlag:false,      
+      showFlag:false,
       // 遮罩层
       loading: true,
       // 选中数组s
@@ -128,9 +118,18 @@ export default {
         this.loading = false;
       });
     },
+    /** 重置按钮操作 */
+    resetQuery() {
+      this.queryParams = {}
+      this.queryParams.pageNum = 1;
+      this.queryParams.pageSize = 10;
+      this.queryParams.subjectType = this.subjectType
+      this.getList();
+    },
     /** 搜索按钮操作 */
     handleQuery() {
       this.queryParams.pageNum = 1;
+      this.queryParams.pageSize = 10;
       this.getList();
     },
     // 多选框选中数据
