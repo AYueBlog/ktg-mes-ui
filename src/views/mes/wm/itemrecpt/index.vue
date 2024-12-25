@@ -539,6 +539,7 @@ export default {
     },
     //供应商选择
     handleSelectVendor(){
+      this.$refs.form.resetFields()
       this.$refs.vendorSelect.showFlag = true;
     },
     //供应商选择弹出框
