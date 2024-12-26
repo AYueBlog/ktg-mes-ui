@@ -272,7 +272,11 @@ export default {
       // 表单校验
       rules: {
         rtCode: [
-          { required: true, message: "退料单编号不能为空", trigger: "blur" }
+          { required: true, message: "退料单编号不能为空", trigger: "blur" },
+          { max: 64, message: "字段过长", trigger: "blur" }
+        ],
+        rtName: [
+          { max: 100, message: "字段过长", trigger: "blur" }
         ],
         workorderCode: [
           { required: true, message: "请选择要退料的生产工单", trigger: "blur" }

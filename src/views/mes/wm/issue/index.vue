@@ -221,13 +221,13 @@
           </el-col>
           <el-col :span="8">
             <el-form-item label="客户编号" >
-              <el-input v-model="form.clientCode" placeholder="请输入客户编号" >
+              <el-input v-model="form.clientCode" readonly placeholder="请输入客户编号" >
               </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="8">
             <el-form-item label="客户名称" >
-              <el-input v-model="form.clientName" placeholder="请输入客户名称" >
+              <el-input v-model="form.clientName" readonly placeholder="请输入客户名称" >
               </el-input>
             </el-form-item>
           </el-col>
@@ -322,10 +322,12 @@ export default {
       // 表单校验
       rules: {
         issueCode: [
-          { required: true, message: "领料单编号不能为空", trigger: "blur" }
+          { required: true, message: "领料单编号不能为空", trigger: "blur" },
+          { max: 64, message: "字段过长", trigger: "blur" }
         ],
         issueName: [
-          { required: true, message: "领料单名称不能为空", trigger: "blur" }
+          { required: true, message: "领料单名称不能为空", trigger: "blur" },
+          { max: 100, message: "字段过长", trigger: "blur" }
         ],
         issueDate: [
           { required: true, message: "请指定领出日期", trigger: "blur" }
