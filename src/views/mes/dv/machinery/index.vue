@@ -176,7 +176,7 @@
           <el-col :span="14">
             <el-row>
               <el-col :span="16">
-                <el-form-item label="设备编码" prop="itemCode">
+                <el-form-item label="设备编码" prop="machineryCode">
                   <el-input v-model="form.machineryCode" :disabled="optType != 'add'" readonly="readonly" maxlength="64" v-if="['view','edit'].indexOf(optType)> -1"/>
                   <el-input v-model="form.machineryCode" :disabled="optType != 'add'" placeholder="请输入设备编码" maxlength="64" v-else/>
                 </el-form-item>
@@ -193,7 +193,7 @@
             </el-row>
             <el-row>
               <el-col :span="24">
-                <el-form-item label="设备名称" prop="itemName">
+                <el-form-item label="设备名称" prop="machineryName">
                   <el-input v-model="form.machineryName"  maxlength="255" readonly="readonly" v-if="optType=='view'" />
                   <el-input v-model="form.machineryName" placeholder="请输入设备名称" maxlength="255" v-else/>
                 </el-form-item>

@@ -18,12 +18,19 @@
         />
       </el-form-item>
       <el-form-item label="是否启用" prop="enableFlag">
-        <el-input
+        <el-select
           v-model="queryParams.enableFlag"
-          placeholder="请输入是否启用"
+          placeholder="是否启用"
           clearable
-          @keyup.enter.native="handleQuery"
-        />
+          style="width: 215px"
+        >
+          <el-option
+            v-for="dict in dict.type.sys_yes_no"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>

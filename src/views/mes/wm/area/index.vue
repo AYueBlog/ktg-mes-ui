@@ -159,7 +159,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -176,7 +176,7 @@
             <el-row>
               <el-col :span="16">
                 <el-form-item label="库位编码" prop="areaCode">
-                  <el-input v-model="form.areaCode" placeholder="请输入库位编码" />
+                  <el-input v-model="form.areaCode" placeholder="请输入库位编码" maxlength="64"/>
                 </el-form-item>
               </el-col>
               <el-col :span="8">
@@ -184,7 +184,7 @@
                   <el-switch v-model="autoGenFlag"
                       active-color="#13ce66"
                       active-text="自动生成"
-                      @change="handleAutoGenChange(autoGenFlag)" v-if="optType != 'view'">               
+                      @change="handleAutoGenChange(autoGenFlag)" v-if="optType != 'view'">
                   </el-switch>
               </el-form-item>
               </el-col>
@@ -192,7 +192,7 @@
             <el-row>
               <el-col :span="24">
                 <el-form-item label="库位名称" prop="areaName">
-                  <el-input v-model="form.areaName" placeholder="请输入库位名称" />
+                  <el-input v-model="form.areaName" placeholder="请输入库位名称" maxlength="255"/>
                 </el-form-item>
               </el-col>
             </el-row>
@@ -253,7 +253,7 @@
         <el-row>
           <el-col :span="24">
             <el-form-item label="备注" prop="remark">
-              <el-input v-model="form.remark" type="textarea" placeholder="请输入内容" />
+              <el-input v-model="form.remark" type="textarea" placeholder="请输入内容" maxlength="500"/>
             </el-form-item>
           </el-col>
         </el-row>
@@ -440,7 +440,7 @@ export default {
     },
     /**
      * 冻结状态变更
-     * @param row 
+     * @param row
      */
     handleFrozenChange(row){
       let text = row.frozenFlag === "Y" ? "冻结" : "解冻";
@@ -476,7 +476,7 @@ export default {
         });
       }else{
         this.form.areaCode = null;
-      }      
+      }
     }
   }
 };

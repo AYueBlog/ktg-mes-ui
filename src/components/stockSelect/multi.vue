@@ -1,5 +1,5 @@
 <template>
-  <el-dialog title="人员选择"
+  <el-dialog title="库存选择"
     v-if="showFlag"
     :visible.sync="showFlag"
     :modal= false
@@ -95,7 +95,7 @@
         </el-form-item>
       </el-form>
 
-      <el-row :gutter="10" class="mb8">    
+      <el-row :gutter="10" class="mb8">
         <el-col :span="1.5">
           <el-button
             type="warning"
@@ -129,7 +129,7 @@
           </template>
         </el-table-column>
       </el-table>
-    
+
       <pagination
         v-show="total>0"
         :total="total"
