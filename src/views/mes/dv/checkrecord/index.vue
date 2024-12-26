@@ -96,7 +96,7 @@
       </el-table-column>
       <el-table-column label="设备名称" align="center" prop="machineryName" />
       <el-table-column label="品牌" align="center" prop="machineryBrand" />
-      <el-table-column label="规格型号" align="center" prop="machinerySpec" />      
+      <el-table-column label="规格型号" align="center" prop="machinerySpec" />
       <el-table-column label="计划编码" align="center" prop="planCode" />
       <el-table-column label="计划名称" align="center" prop="planName" />
       <el-table-column lable="点检人" align="center" prop="nickName" />
@@ -131,7 +131,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -222,6 +222,7 @@ import { listCheckrecord, getCheckrecord, delCheckrecord, addCheckrecord, update
 import MachinerySelectSingle from "@/components/machinerySelect/single.vue";
 import CheckplanSelect from "@/components/dvplanSelect/index.vue";
 import CheckRecordLine from "./line.vue";
+import {formatDate} from "../../../../utils/dateUtils";
 export default {
   name: "Checkrecord",
   dicts: ['mes_order_status'],
@@ -251,7 +252,7 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        planId: null,        planCode: null,        planName: null,        planType: null,        machineryId: null,        machineryCode: null,        machineryName: null,        machineryBrand: null,        machinerySpec: null,        checkTime: null,        status: null,      },
+        planId: null,        planCode: null,        planName: null,        planType: null,        machineryId: null,        machineryCode: null,        machineryName: null,        machineryBrand: null,        machinerySpec: null,        checkTime: null,        nickName: null,        status: null,      },
       // 表单参数
       form: {},
       // 表单校验
@@ -260,7 +261,7 @@ export default {
           { required: true, message: "设备ID不能为空", trigger: "blur" }
         ],        machineryCode: [
           { required: true, message: "设备编码不能为空", trigger: "blur" }
-        ],        
+        ],
         checkTime: [
           { required: true, message: "点检时间不能为空", trigger: "blur" }
         ],      }
@@ -287,7 +288,7 @@ export default {
     // 表单重置
     reset() {
       this.form = {
-        recordId: null,        planId: null,        planCode: null,        planName: null,        planType: null,        machineryId: null,        machineryCode: null,        machineryName: null,        machineryBrand: null,        machinerySpec: null,        checkTime: new Date(),        status: "PREPARE",        remark: null,        attr1: null,        attr2: null,        attr3: null,        attr4: null,        createBy: null,        createTime: null,        updateBy: null,        updateTime: null      };
+        recordId: null,        planId: null,        planCode: null,        planName: null,        planType: null,        machineryId: null,        machineryCode: null,        machineryName: null,        machineryBrand: null,        machinerySpec: null,        checkTime: formatDate(new Date(),"yyyy-MM-dd HH:mm:ss"),        status: "PREPARE",        remark: null,        attr1: null,        attr2: null,        attr3: null,        attr4: null,        createBy: null,        createTime: null,        updateBy: null,        updateTime: null      };
       this.resetForm("form");
     },
     /** 搜索按钮操作 */
@@ -382,7 +383,7 @@ export default {
     },
 
     //设备资源选择回调
-    onMachineryAdd(obj){      
+    onMachineryAdd(obj){
       if(obj !=null && obj != undefined){
         this.form.machineryId = obj.machineryId;
         this.form.machineryCode = obj.machineryCode;
@@ -392,11 +393,11 @@ export default {
       }
     },
 
-    handleSelectPlan(){      
+    handleSelectPlan(){
       this.$refs.checkplanSelect.showFlag = true;
     },
 
-    onPlanAdd(obj){      
+    onPlanAdd(obj){
       if(obj !=null && obj != undefined){
         this.form.planId = obj.planId;
         this.form.planCode = obj.planCode;
