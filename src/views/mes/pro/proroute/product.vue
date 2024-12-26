@@ -102,7 +102,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -122,17 +122,17 @@
                     </el-input>
                     <ItemSelect ref="itemSelect" @onSelected="onItemSelected" > </ItemSelect>
                 </el-form-item>
-            </el-col>        
+            </el-col>
             <el-col :span="8">
                 <el-form-item label="产品物料名称" prop="itemName">
                     <el-input v-model="form.itemName" placeholder="请选择产品" disabled/>
                 </el-form-item>
-            </el-col>    
+            </el-col>
             <el-col :span="8">
                 <el-form-item label="单位" prop="unitOfMeasure">
                     <el-input v-model="form.unitOfMeasure" placeholder="请选择产品" disabled/>
                 </el-form-item>
-            </el-col>    
+            </el-col>
         </el-row>
         <el-row>
             <el-col :span="24">
@@ -279,7 +279,7 @@ export default {
           this.form.itemCode = obj.itemCode;
           this.form.itemName = obj.itemName;
           this.form.specification = obj.specification;
-          this.form.unitOfMeasure = obj.unitOfMeasure;  
+          this.form.unitOfMeasure = obj.unitOfMeasure;
         }
     },
     // 取消按钮
@@ -359,7 +359,7 @@ export default {
             updateRouteproduct(this.form).then(response => {
                 this.$modal.msgSuccess("修改成功");
                 this.open = false;
-                this.getList();                
+                this.getList();
             });
           } else {
             addRouteproduct(this.form).then(response => {
@@ -377,14 +377,14 @@ export default {
                 //             moveRouteproduct(this.form).then(response =>{
                 //                 this.$modal.msgSuccess("切换成功");
                 //                 this.open = false;
-                //                 this.getList(); 
-                //             })        
+                //                 this.getList();
+                //             })
                 //         ).catch(
                 //             () => {
                 //                 this.$message({
                 //                     type: 'info',
                 //                     message: '已取消'
-                //                 });          
+                //                 });
                 //         });
           }
         }
@@ -402,7 +402,7 @@ export default {
     },
     /** 导出按钮操作 */
     handleExport() {
-      this.download('pro/routeproduct/export', {
+      this.download('mes/pro/routeproduct/export', {
         ...this.queryParams
       }, `routeproduct_${new Date().getTime()}.xlsx`)
     }

@@ -353,7 +353,7 @@ export default {
     },
     /** 导出按钮操作 */
     handleExport() {
-      this.download('dv/dvsubject/export', {
+      this.download('mes/dv/dvsubject/export', {
         ...this.queryParams
       }, `dvsubject_${new Date().getTime()}.xlsx`)
     },

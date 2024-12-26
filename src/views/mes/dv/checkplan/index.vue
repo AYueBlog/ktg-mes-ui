@@ -493,7 +493,7 @@ export default {
     },
     /** 导出按钮操作 */
     handleExport() {
-      this.download('dv/checkplan/export', {
+      this.download('mes/dv/checkplan/export', {
         ...this.queryParams
       }, `checkplan_${new Date().getTime()}.xlsx`)
     },
