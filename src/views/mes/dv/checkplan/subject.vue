@@ -29,19 +29,16 @@
     <DvsubjectSelect ref="subjectSelect" subjectType="CHECK" @onSelected="onSubjectSelected"></DvsubjectSelect>
 
     <el-table v-loading="loading" :data="checksubjectList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="项目编码" align="center" prop="subjectCode" />
-      <el-table-column label="项目名称" align="center" prop="subjectName" />
-      <el-table-column label="项目类型" align="center" prop="subjectType" />
-      <el-table-column label="项目内容" align="center" width="300px" prop="subjectContent" :show-overflow-tooltip="true"/>
+      <el-table-column type="selection" width="55" align="center" />      
+      <el-table-column label="项目名称" align="center" prop="subjectName" width="150px"/>
+      <el-table-column label="项目内容" align="center" width="350px" prop="subjectContent" :show-overflow-tooltip="true"/>
       <el-table-column label="标准" align="center" width="300px" prop="subjectStandard" :show-overflow-tooltip="true"/>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="操作" align="center" v-if="optType !='view'" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
             size="mini"
             type="text"
             icon="el-icon-delete"
-            v-if="optType !='view'"
             @click="handleDelete(scope.row)"
             v-hasPermi="['mes:dv:checkplan:remove']"
           >删除</el-button>

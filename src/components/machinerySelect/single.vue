@@ -102,7 +102,6 @@ import { listMachinery, getMachinery, delMachinery, addMachinery, updateMachiner
 import { listMachinerytype } from "@/api/mes/dv/machinerytype";
 import { listAllWorkshop } from "@/api/mes/md/workshop";
 
-import { getToken } from "@/utils/auth";
 import Treeselect from "@riophae/vue-treeselect";
 import "@riophae/vue-treeselect/dist/vue-treeselect.css";
 
@@ -187,7 +186,6 @@ export default {
     },
     getWorkshops(){
       listAllWorkshop().then( response => {
-        debugger;
         this.workshopOptions =response.data;
       });
     },
@@ -205,7 +203,6 @@ export default {
 	/** 查询设备类型下拉树结构 */
     getTreeselect() {
       listMachinerytype().then(response => {
-        debugger;
         this.machineryTypeOptions = [];
         const data = this.handleTree(response.data, "machineryTypeId", "parentTypeId")[0];
         this.machineryTypeOptions.push(data);
