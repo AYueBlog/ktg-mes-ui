@@ -328,10 +328,12 @@ export default {
       // 表单校验
       rules: {
         transferCode: [
-          { required: true, message: "转移单编号不能为空", trigger: "blur" }
+          { required: true, message: "转移单编号不能为空", trigger: "blur" },
+          { max: 64, message: "字段过长", trigger: "blur" }
         ],
         transferName: [
-          { required: true, message: "转移单名称不能为空", trigger: "blur" }
+          { required: true, message: "转移单名称不能为空", trigger: "blur" },
+          { max: 100, message: "字段过长", trigger: "blur" }
         ],
         transferType: [
           { required: true, message: "转移单类型不能为空", trigger: "blur" }

@@ -292,10 +292,12 @@ export default {
       // 表单校验
       rules: {
         issueCode: [
-          { required: true, message: "发料单编号不能为空", trigger: "blur" }
+          { required: true, message: "发料单编号不能为空", trigger: "blur" },
+          { max: 64, message: "字段过长", trigger: "blur" }
         ],
         issueName: [
-          { required: true, message: "发料单名称不能为空", trigger: "blur" }
+          { required: true, message: "发料单名称不能为空", trigger: "blur" },
+          { max: 100, message: "字段过长", trigger: "blur" }
         ],
         workorderCode: [
           { required: true, message: "请选择外协工单", trigger: "blur" }

@@ -195,9 +195,14 @@ export default {
       rules: {
         snNum: [
           { required: true, message: "请输入需要生成的SN码数量", trigger: "blur" }
-        ],        itemCode: [
+        ],
+        itemCode: [
           { required: true, message: "产品物料不能为空", trigger: "blur" }
-        ],      }
+        ],
+        batchCode: [
+          { max: 100, message: "字段过长", trigger: "blur" }
+        ],
+      }
     };
   },
   created() {

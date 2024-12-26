@@ -276,7 +276,11 @@ export default {
       // 表单校验
       rules: {
         recptCode: [
-          { required: true, message: "入库单编号不能为空", trigger: "blur" }
+          { required: true, message: "入库单编号不能为空", trigger: "blur" },
+          { max: 64, message: "字段过长", trigger: "blur" }
+        ],
+        recptName: [
+          { max: 100, message: "字段过长", trigger: "blur" }
         ],
         recptDate: [
           { required: true, message: "请选择入库日期", trigger: "blur" }

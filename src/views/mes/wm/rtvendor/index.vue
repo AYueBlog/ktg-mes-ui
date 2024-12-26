@@ -288,10 +288,15 @@ export default {
       // 表单校验
       rules: {
         rtCode: [
-          { required: true, message: "退货单编号不能为空", trigger: "blur" }
+          { required: true, message: "退货单编号不能为空", trigger: "blur" },
+          { max: 64, message: "字段过长", trigger: "blur" }
         ],
         rtName: [
-          { required: true, message: "退货单名称不能为空", trigger: "blur" }
+          { required: true, message: "退货单名称不能为空", trigger: "blur" },
+          { max: 100, message: "字段过长", trigger: "blur" }
+        ],
+        poCode: [
+          { max: 64, message: "字段过长", trigger: "blur" }
         ],
         vendorName: [
           { required: true, message: "供应商不能为空", trigger: "blur" }

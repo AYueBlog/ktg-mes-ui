@@ -69,7 +69,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -218,9 +218,14 @@ export default {
       rules: {
         itemId: [
           { required: true, message: "产品物料不能为空", trigger: "blur" }
-        ],        quantityIssued: [
+        ],
+        quantityIssued: [
           { required: true, message: "领料数量不能为空", trigger: "blur" }
-        ],      }
+        ],
+        remark: [
+          { max: 250, message: "字段过长", trigger: "blur" }
+        ]
+      }
     };
   },
   created() {
@@ -348,7 +353,7 @@ export default {
           this.form.itemCode = obj.itemCode;
           this.form.itemName = obj.itemName;
           this.form.specification = obj.specification;
-          this.form.unitOfMeasure = obj.unitOfMeasure;  
+          this.form.unitOfMeasure = obj.unitOfMeasure;
           this.form.batchCode = obj.batchCode;
           this.form.warehouseId = obj.warehouseId;
           this.form.warehouseCode = obj.warehouseCode;

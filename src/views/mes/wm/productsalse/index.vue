@@ -310,10 +310,12 @@ export default {
       // 表单校验
       rules: {
         salseCode: [
-          { required: true, message: "出库单编号不能为空", trigger: "blur" }
+          { required: true, message: "出库单编号不能为空", trigger: "blur" },
+          { max: 64, message: "字段过长", trigger: "blur" }
         ],
         salseName: [
-          { required: true, message: "出库单名称不能为空", trigger: "blur" }
+          { required: true, message: "出库单名称不能为空", trigger: "blur" },
+          { max: 100, message: "字段过长", trigger: "blur" }
         ],
         clientCode: [
           { required: true, message: "请指定客户", trigger: "blur" }

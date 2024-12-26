@@ -225,6 +225,9 @@ export default {
         ],
         itemCode: [
           { required: true, message: "物料编码不能为空", trigger: "blur" }
+        ],
+        remark: [
+          { max: 250, message: '长度必须小于250个字符', trigger: 'blur' }
         ]
       }
     };

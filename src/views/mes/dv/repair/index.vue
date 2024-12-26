@@ -339,7 +339,11 @@ export default {
       // 表单校验
       rules: {
         repairCode: [
-          { required: true, message: "维修单编号不能为空", trigger: "blur" }
+          { required: true, message: "维修单编号不能为空", trigger: "blur" },
+          { max: 64, message: "字段过长", trigger: "blur" }
+        ],
+        repairName: [
+          { max: 100, message: "字段过长", trigger: "blur" }
         ],
         machineryId: [
           { required: true, message: "设备ID不能为空", trigger: "blur" }

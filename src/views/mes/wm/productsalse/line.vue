@@ -67,7 +67,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -104,7 +104,7 @@
             <el-form-item label="规格型号" prop="specification">
               <el-input v-model="form.specification" type="textarea" placeholder="请输入内容" />
             </el-form-item>
-          </el-col>          
+          </el-col>
         </el-row>
         <el-row>
           <el-col :span="8">
@@ -263,6 +263,9 @@ export default {
         quantitySalse: [
           { required: true, message: "出库数量不能为空", trigger: "blur" }
         ],
+        remark: [
+          { max: 250, message: "字段过长", trigger: "blur" }
+        ]
       }
     };
   },
@@ -404,7 +407,7 @@ export default {
           this.form.itemCode = obj.itemCode;
           this.form.itemName = obj.itemName;
           this.form.specification = obj.specification;
-          this.form.unitOfMeasure = obj.unitOfMeasure;  
+          this.form.unitOfMeasure = obj.unitOfMeasure;
           this.form.batchCode = obj.batchCode;
           this.form.workorderId = obj.workorderId;
           this.form.workorderCode = obj.workorderCode;

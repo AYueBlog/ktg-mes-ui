@@ -83,7 +83,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -137,11 +137,11 @@
             </el-col>
             <el-col :span="5">
                 <el-form-item label="甘特图显示颜色" prop="colorCode">
-                    <el-color-picker v-model="form.colorCode"></el-color-picker>                        
+                    <el-color-picker v-model="form.colorCode"></el-color-picker>
                 </el-form-item>
             </el-col>
             <el-col :span="7">
-                    <el-input v-model="form.colorCode" maxlength="7" placeholder="请输入颜色编码在左侧选择颜色" />                
+                    <el-input v-model="form.colorCode" maxlength="7" placeholder="请输入颜色编码在左侧选择颜色" />
             </el-col>
         </el-row>
         <el-row>
@@ -150,7 +150,7 @@
                     <el-tooltip effect="dark" placement="right">
                     <div slot="content">
                         是：整个工单的生产进度将根据当前工序的生产报工数量进行更新</br>
-                        每个工艺流程只能有一个关键工序                        
+                        每个工艺流程只能有一个关键工序
                     </div>
                     <el-select v-model="form.keyFlag">
                         <el-option
@@ -168,7 +168,7 @@
                     <el-tooltip effect="dark" placement="right">
                     <div slot="content">
                         是：当前工序报工时需要进行质检确认</br>
-                        质检合格数量作为最终生产数量                                            
+                        质检合格数量作为最终生产数量
                     </div>
                     <el-select v-model="form.isCheck">
                         <el-option
@@ -236,7 +236,7 @@ export default {
       // 工艺组成表格数据
       routeprocessList: [],
       //工序选项
-      processOptions:[],    
+      processOptions:[],
       // 弹出层标题
       title: "",
       // 是否显示弹出层
@@ -276,6 +276,9 @@ export default {
         ],
         isCheck: [
         { required: true, message: "请指定当前工序是否需要质检确认", trigger: "blur" }
+        ],
+        remark: [
+          { max: 250, message: "字段过长", trigger: "blur" }
         ]
       }
     };

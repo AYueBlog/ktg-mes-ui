@@ -344,6 +344,33 @@ export default {
       form: {},
       // 表单校验
       rules: {
+        packageCode: [
+          { max: 64, message: "字段过长", trigger: "blur" }
+        ],
+        soCode: [
+          { max: 64, message: "字段过长", trigger: "blur" }
+        ],
+        invoiceCode: [
+          { max: 100, message: "字段过长", trigger: "blur" }
+        ],
+        packageLength: [
+          { max: 12, message: "字段过长", trigger: "blur" }
+        ],
+        packageWidth: [
+          { max: 12, message: "字段过长", trigger: "blur" }
+        ],
+        packageHeight: [
+          { max: 12, message: "字段过长", trigger: "blur" }
+        ],
+        netWeight: [
+          { max: 12, message: "字段过长", trigger: "blur" }
+        ],
+        crossWeight: [
+          { max: 12, message: "字段过长", trigger: "blur" }
+        ],
+        inspectorName: [
+          { max: 32, message: "字段过长", trigger: "blur" }
+        ],
         parentId: [
           { required: true, message: "父箱ID不能为空", trigger: "blur" }
         ],

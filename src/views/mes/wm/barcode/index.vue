@@ -292,8 +292,8 @@
         <!--根据不同的条码类型展示不同的业务内容选择 end-->
         <el-row>
           <el-col :span="24">
-            <el-form-item label="条码内容">
-              <el-input v-model="form.barcodeContent" />
+            <el-form-item label="条码内容" prop="barcodeContent">
+              <el-input v-model="form.barcodeContent"  placeholder="请填写条码内容"/>
             </el-form-item>
           </el-col>
         </el-row>
@@ -394,7 +394,8 @@ export default {
           { required: true, message: "条码类型不能为空", trigger: "change" }
         ],
         barcodeContent: [
-          { required: true, message: "产品物料ID不能为空", trigger: "blur" }
+          { required: true, message: "产品物料ID不能为空", trigger: "blur" },
+          { max: 100, message: '字符过长', trigger: 'blur' }
         ],
         remark: [
           { max: 250, message: '长度必须小于250个字符', trigger: 'blur' }
