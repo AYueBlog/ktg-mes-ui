@@ -6,6 +6,8 @@ const user = {
     token: getToken(),
     name: '',
     avatar: '',
+    id: '',
+    nick: '',
     roles: [],
     permissions: []
   },
@@ -19,6 +21,12 @@ const user = {
     },
     SET_AVATAR: (state, avatar) => {
       state.avatar = avatar
+    },
+    SET_ID: (state, id) => {
+      state.id = id
+    },
+    SET_NICK: (state, nick) => {
+      state.nick = nick
     },
     SET_ROLES: (state, roles) => {
       state.roles = roles
@@ -58,6 +66,8 @@ const user = {
           } else {
             commit('SET_ROLES', ['ROLE_DEFAULT'])
           }
+          commit('SET_ID', user.userId)
+          commit('SET_NICK', user.nickName)
           commit('SET_NAME', user.userName)
           commit('SET_AVATAR', avatar)
           resolve(res)

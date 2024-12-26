@@ -99,7 +99,7 @@
       <el-table-column label="规格型号" align="center" prop="machinerySpec" />
       <el-table-column label="计划编码" align="center" prop="planCode" />
       <el-table-column label="计划名称" align="center" prop="planName" />
-      <el-table-column lable="点检人" align="center" prop="nickName" />
+      <el-table-column label="点检人" align="center" prop="nickName" />
       <el-table-column label="点检时间" align="center" prop="checkTime" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.checkTime, '{y}-{m}-{d} {h}:{i}:{s}') }}</span>
@@ -172,17 +172,20 @@
         </el-row>
         <el-row>
           <el-col :span="8">
-            <el-form-item label="计划编码" prop="planCode">
-              <el-input v-model="form.planCode" placeholder="请选择设备点检计划" >
+            <el-form-item label="点检计划" prop="planName">
+              <el-input v-model="form.planName" placeholder="请选择设备点检计划" >
                 <el-button slot="append" @click="handleSelectPlan" icon="el-icon-search"></el-button>
               </el-input>
             </el-form-item>
             <CheckplanSelect ref="checkplanSelect" planType="CHECK" @onSelected="onPlanAdd"></CheckplanSelect>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="计划名称" prop="planName">
-              <el-input v-model="form.planName" readonly="readonly" placeholder="请输入计划名称" />
+            <el-form-item label="点检人" prop="nickName">
+              <el-input v-model="form.nickName" placeholder="请选择点检人" >
+                <el-button slot="append" @click="handleUserSelect" icon="el-icon-search"></el-button>
+              </el-input>
             </el-form-item>
+            <UserSingleSelect ref="userSelect" @onSelected="onUserSelected"></UserSingleSelect>
           </el-col>
           <el-col :span="8">
             <el-form-item label="点检时间" prop="checkTime">
@@ -222,11 +225,12 @@ import { listCheckrecord, getCheckrecord, delCheckrecord, addCheckrecord, update
 import MachinerySelectSingle from "@/components/machinerySelect/single.vue";
 import CheckplanSelect from "@/components/dvplanSelect/index.vue";
 import CheckRecordLine from "./line.vue";
+import UserSingleSelect from "@/components/userSelect/single.vue"
 import {formatDate} from "../../../../utils/dateUtils";
 export default {
   name: "Checkrecord",
   dicts: ['mes_order_status'],
-  components:{ MachinerySelectSingle, CheckplanSelect, CheckRecordLine },
+  components:{ MachinerySelectSingle, CheckplanSelect, CheckRecordLine, UserSingleSelect},
   data() {
     return {
       optType: null,
@@ -267,9 +271,6 @@ export default {
         ],      }
     };
   },
-  created() {
-    this.getList();
-  },
   methods: {
     /** 查询设备点检记录列表 */
     getList() {
@@ -289,8 +290,13 @@ export default {
     reset() {
       this.form = {
         recordId: null,        planId: null,        planCode: null,        planName: null,        planType: null,        machineryId: null,        machineryCode: null,        machineryName: null,        machineryBrand: null,        machinerySpec: null,        checkTime: formatDate(new Date(),"yyyy-MM-dd HH:mm:ss"),        status: "PREPARE",        remark: null,        attr1: null,        attr2: null,        attr3: null,        attr4: null,        createBy: null,        createTime: null,        updateBy: null,        updateTime: null      };
-      this.resetForm("form");
-    },
+      this.form.userId= this.$store.state.user.id;
+      this.form.nickName= this.$store.state.user.nick;
+      this.form.userName= this.$store.state.user.name;
+  },
+  created() {
+    this.getList();
+  },
     /** 搜索按钮操作 */
     handleQuery() {
       this.queryParams.pageNum = 1;
@@ -405,6 +411,18 @@ export default {
         this.form.planType = obj.planType;
       }
     },
+
+    //点击人员选择按钮
+    handleUserSelect(){
+      this.$refs.userSelect.showFlag = true;
+    },
+    //人员选择返回
+    onUserSelected(row){
+      this.form.userId = row.userId;
+      this.form.nickName = row.nickName;
+      this.form.userName = row.userName;
+    },
+
     /** 导出按钮操作 */
     handleExport() {
       this.download('dv/checkrecord/export', {
