@@ -12,7 +12,7 @@
               <el-switch v-model="autoGenFlag"
                   active-color="#13ce66"
                   active-text="自动生成"
-                  @change="handleAutoGenChange(autoGenFlag)" v-if="optType != 'view' && form.status =='PREPARE'">               
+                  @change="handleAutoGenChange(autoGenFlag)" v-if="optType != 'view' && form.status =='PREPARE'">
               </el-switch>
             </el-form-item>
           </el-col>
@@ -40,9 +40,9 @@
               <el-input v-if="form.ipqcId == null" v-model="form.workorderCode" placeholder="请选择生产工单" >
               </el-input>
               <!--保存过则不允许修改工单，需要修改则删除重做-->
-              <el-input v-else v-model="form.workorderCode" >              
+              <el-input v-else v-model="form.workorderCode" >
               </el-input>
-            </el-form-item>              
+            </el-form-item>
           </el-col>
           <el-col :span="8">
             <el-form-item label="工单名称" prop="workorderName">
@@ -125,7 +125,7 @@
                 <el-input v-model="form.quantityQualified" placeholder="请输入合格品数量" />
             </el-form-item>
             </el-col>
-        </el-row>        
+        </el-row>
         <el-row>
             <el-col :span="8">
             <el-form-item label="致命缺陷数量" prop="crQuantity">
@@ -181,7 +181,7 @@
           </el-col>
         </el-row>
       </el-form>
-      <el-divider v-if="form.ipqcId !=null" content-position="center">检测项</el-divider> 
+      <el-divider v-if="form.ipqcId !=null" content-position="center">检测项</el-divider>
       <el-card shadow="always" v-if="form.ipqcId !=null" class="box-card">
           <Ipqcline ref=line :ipqcId="form.ipqcId" :optType="optType"></Ipqcline>
       </el-card>
@@ -217,7 +217,7 @@ export default {
         taskName: null,
         itemId: null,
         itemCode: null,
-        itemName: null,        
+        itemName: null,
         quantityCheck: null
     },
     data() {
@@ -228,33 +228,57 @@ export default {
             form: {},
             // 表单校验
             rules: {
-                ipqcCode: [
-                { required: true, message: "请输入或生产检验单编号", trigger: "blur" }
-                ],
-                ipqcType: [
+              ipqcCode: [
+                { required: true, message: "请输入或生产检验单编号", trigger: "blur" },
+                { max: 64, message: "字段过长", trigger: "blur" }
+              ],
+              ipqcName: [
+                { max: 100, message: "字段过长", trigger: "blur" }
+              ],
+              specification: [
+                { max: 250, message: "字段过长", trigger: "blur" }
+              ],
+              processCode: [
+                { max: 64, message: "字段过长", trigger: "blur" }
+              ],
+              processName: [
+                { max: 100, message: "字段过长", trigger: "blur" }
+              ],
+              crQuantity: [
+                { max: 12, message: "字段过长", trigger: "blur" }
+              ],
+              majQuantity: [
+                { max: 12, message: "字段过长", trigger: "blur" }
+              ],
+              minQuantity: [
+                { max: 12, message: "字段过长", trigger: "blur" }
+              ],
+              inspector: [
+                { max: 32, message: "字段过长", trigger: "blur" }
+              ],
+              remark: [
+                { max: 250, message: "字段过长", trigger: "blur" }
+              ],
+              ipqcType: [
                 { required: true, message: "请选择检验类型", trigger: "change" }
-                ],
-
-                workorderCode: [
+              ],
+              workorderCode: [
                 { required: true, message: "请选择生产工单", trigger: "blur" }
-                ],
-
-                workstationCode: [
+              ],
+              workstationCode: [
                 { required: true, message: "请选择工作站", trigger: "blur" }
-                ],
-            
-                quantityCheck: [
+              ],
+              quantityCheck: [
                 { required: true, message: "检测数量不能为空", trigger: "blur" }
-                ],
-
-                quantityUnqualified: [
-                { required: true, message: "不合格品数量不能为空", trigger: "blur" }
-                ],
-
-                quantityQualified: [
-                { required: true, message: "合格品数量不能为空", trigger: "blur" }
-                ]
-
+              ],
+              quantityUnqualified: [
+                { required: true, message: "不合格品数量不能为空", trigger: "blur" },
+                { max: 12, message: "字段过长", trigger: "blur" }
+              ],
+              quantityQualified: [
+                { required: true, message: "合格品数量不能为空", trigger: "blur" },
+                { max: 12, message: "字段过长", trigger: "blur" }
+              ]
             }
         }
     },

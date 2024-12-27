@@ -69,7 +69,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -214,6 +214,21 @@ export default {
       form: {},
       // 表单校验
       rules: {
+        qcTool: [
+          { max: 100, message: "字段过长", trigger: "blur" }
+        ],
+        checkMethod: [
+          { max: 250, message: "字段过长", trigger: "blur" }
+        ],
+        standerVal: [
+          { max: 12, message: "字段过长", trigger: "blur" }
+        ],
+        docUrl: [
+          { max: 100, message: "字段过长", trigger: "blur" }
+        ],
+        remark: [
+          { max: 250, message: "字段过长", trigger: "blur" }
+        ],
         templateId: [
           { required: true, message: "检测模板ID不能为空", trigger: "blur" }
         ],
@@ -344,7 +359,7 @@ export default {
           this.form.indexCode = obj.indexCode;
           this.form.indexName = obj.indexName;
           this.form.indexType = obj.indexType;
-          this.form.qcTool = obj.qcTool;  
+          this.form.qcTool = obj.qcTool;
         }
     }
   }

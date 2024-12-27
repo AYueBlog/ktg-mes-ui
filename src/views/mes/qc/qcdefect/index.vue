@@ -113,7 +113,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -209,7 +209,8 @@ export default {
       // 表单校验
       rules: {
         defectName: [
-          { required: true, message: "缺陷描述不能为空", trigger: "blur" }
+          { required: true, message: "缺陷描述不能为空", trigger: "blur" },
+          { max: 250, message: "字段过长", trigger: "blur" }
         ],
         indexType: [
           { required: true, message: "检测项类型不能为空", trigger: "change" }

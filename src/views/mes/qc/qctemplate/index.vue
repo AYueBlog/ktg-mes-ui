@@ -262,10 +262,12 @@ export default {
       // 表单校验
       rules: {
         templateCode: [
-          { required: true, message: "检测模板编号不能为空", trigger: "blur" }
+          { required: true, message: "检测模板编号不能为空", trigger: "blur" },
+          { max: 64, message: "字段过长", trigger: "blur" }
         ],
         templateName: [
-          { required: true, message: "检测模板名称不能为空", trigger: "blur" }
+          { required: true, message: "检测模板名称不能为空", trigger: "blur" },
+          { max: 100, message: "字段过长", trigger: "blur" }
         ],
         qcTypes: [
           { required: true, message: "检测种类不能为空", trigger: "blur" }

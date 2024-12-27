@@ -78,7 +78,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -159,7 +159,7 @@
                 <el-form-item label="备注" prop="remark">
                     <el-input v-model="form.remark" type="textarea" placeholder="请输入内容" />
                 </el-form-item>
-            </el-col>          
+            </el-col>
         </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -175,7 +175,7 @@
 import { listTemplateproduct, getTemplateproduct, delTemplateproduct, addTemplateproduct, updateTemplateproduct } from "@/api/mes/qc/templateproduct";
 import ItemSelect  from "@/components/itemSelect/single.vue";
 export default {
-  name: "Templateproduct", 
+  name: "Templateproduct",
   components: {ItemSelect},
   props:{
       optType: null,
@@ -221,12 +221,18 @@ export default {
       form: {},
       // 表单校验
       rules: {
+        itemCode: [
+          { required: true, message: "产品物料编码不能为空", trigger: "blur" }
+        ],
         templateId: [
           { required: true, message: "检测模板ID不能为空", trigger: "blur" }
         ],
         itemId: [
           { required: true, message: "产品物料不能为空", trigger: "blur" }
         ],
+        remark: [
+          { max: 250, message: "字段过长", trigger: "blur" }
+        ]
       }
     };
   },
@@ -344,7 +350,7 @@ export default {
           this.form.itemCode = obj.itemCode;
           this.form.itemName = obj.itemName;
           this.form.specification = obj.specification;
-          this.form.unitOfMeasure = obj.unitOfMeasure;  
+          this.form.unitOfMeasure = obj.unitOfMeasure;
         }
     },
   }

@@ -129,12 +129,12 @@
             <el-row>
               <el-col :span="12">
                 <el-form-item label="产品编码" prop="itemCode">
-                  <el-input v-model="form.itemCode" placeholder="请输入产品物料编码" />
+                  <el-input v-model="form.itemCode" readonly placeholder="请输入产品物料编码" />
                 </el-form-item>
               </el-col>
               <el-col :span="12">
                 <el-form-item label="产品名称" prop="itemName">
-                  <el-input v-model="form.itemName" placeholder="请输入产品物料名称" />
+                  <el-input v-model="form.itemName" readonly placeholder="请输入产品物料名称" />
                 </el-form-item>
               </el-col>
             </el-row>
@@ -146,14 +146,14 @@
               </el-col>
               <el-col :span="12">
                 <el-form-item label="流转数量" prop="quantityTransfered">
-                  <el-input v-model="form.quantityTransfered" placeholder="请输入流转数量" />
+                  <el-input-number v-model="form.quantityTransfered" placeholder="请输入流转数量" />
                 </el-form-item>
               </el-col>
             </el-row>
             <el-row>
               <el-col :span="12">
                 <el-form-item label="单位" prop="unitOfMeasure">
-                  <el-input v-model="form.unitOfMeasure" placeholder="请输入单位" />
+                  <el-input v-model="form.unitOfMeasure" readonly placeholder="请输入单位" />
                 </el-form-item>
               </el-col>
               <el-col :span="12">
@@ -227,6 +227,22 @@ export default {
       form: {},
       // 表单校验
       rules: {
+        cardCode: [
+          { required: true, message: "请填写流转卡编号", trigger: "blur" },
+          { max: 64, message: "字段过长", trigger: "blur" }
+        ],
+        workorderCode: [
+          { required: true, message: "请选择生产工单", trigger: "blur" }
+        ],
+        specification: [
+          { max: 250, message: "字段过长", trigger: "blur" }
+        ],
+        quantityTransfered: [
+          { max: 12, message: "字段过长", trigger: "blur" }
+        ],
+        batchCode: [
+          { max: 64, message: "字段过长", trigger: "blur" }
+        ],
         remark: [
           { max: 250, message: '长度必须小于250个字符', trigger: 'blur' }
         ]
