@@ -134,7 +134,16 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        noticeCode: null,        noticeName: null,        poCode: null,        vendorId: null,        vendorCode: null,        vendorName: null,        vendorNick: null,        arrivalDate: null,        status: 'APPROVED',      },
+        noticeCode: null,
+        noticeName: null,
+        poCode: null,
+        vendorId: null,
+        vendorCode: null,
+        vendorName: null,
+        vendorNick: null,
+        arrivalDate: null,
+        status: null,
+      },
     };
   },
   created() {

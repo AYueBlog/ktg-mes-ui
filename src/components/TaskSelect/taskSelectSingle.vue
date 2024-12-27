@@ -237,8 +237,9 @@
       },
       /** 重置按钮操作 */
       resetQuery() {
-        this.resetForm("queryForm");
-        this.queryParams = {}
+        this.queryParams.processName = ''
+        this.queryParams.workstationCode = ''
+        this.queryParams.taskCode = ''
         this.handleQuery();
       },
 
