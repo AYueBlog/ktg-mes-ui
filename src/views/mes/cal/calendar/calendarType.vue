@@ -11,6 +11,16 @@
                         </el-radio-group>
                   </el-aside>
                   <el-main>
+                    <el-form :model="form" size="small" :inline="true" label-width="100px">
+                      <el-form-item label="日期" prop="date">
+                        <el-date-picker
+                          v-model="form.date"
+                          type="date"
+                          @change="changeDate"
+                          placeholder="选择日期">
+                        </el-date-picker>
+                      </el-form-item>
+                    </el-form>
                         <el-calendar v-loading="loading" v-model="date">
                               <template slot="dateCell" slot-scope="{date, data }">
                               <div>
@@ -50,11 +60,14 @@
 import { listCalholiday } from "@/api/mes/cal/calholiday";
 import { listCalendars } from "@/api/mes/cal/calendar";
 import calendar from '@/utils/calendar';
+import UserSingleSelect from "@/components/userSelect/single.vue";
 export default {
       name: 'CalendarTypeView',
+  components: {UserSingleSelect},
       dicts:['mes_calendar_type'],
       data(){
             return {
+                  form: {},
                   // 遮罩层
                   loading: true,
                   date: new Date(),
@@ -92,6 +105,9 @@ export default {
             this.getList();
       },
       methods:{
+        changeDate(val) {
+          this.date = val
+        },
             /** 查询节假日设置列表 */
             getList() {
                   this.loading = true;
