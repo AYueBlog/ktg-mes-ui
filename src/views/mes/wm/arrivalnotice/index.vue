@@ -113,7 +113,7 @@
         <template slot-scope="scope">
           <dict-tag :options="dict.type.mes_rn_status" :value="scope.row.status"/>
         </template>
-      </el-table-column>   
+      </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -135,7 +135,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -158,7 +158,7 @@
               <el-switch v-model="autoGenFlag"
                   active-color="#13ce66"
                   active-text="自动生成"
-                  @change="handleAutoGenChange(autoGenFlag)" v-if="optType != 'view' && form.status =='PREPARE'">               
+                  @change="handleAutoGenChange(autoGenFlag)" v-if="optType != 'view' && form.status =='PREPARE'">
               </el-switch>
             </el-form-item>
           </el-col>
@@ -181,7 +181,7 @@
               </el-input>
               <VendorSelect ref="vendorSelect" @onSelected="onVendorSelected" />
             </el-form-item>
-          </el-col>               
+          </el-col>
         </el-row>
         <el-row>
           <el-col :span="8">
@@ -213,14 +213,14 @@
           </el-col>
         </el-row>
       </el-form>
-      <el-divider v-if="form.noticeId !=null" content-position="center">物料信息</el-divider> 
+      <el-divider v-if="form.noticeId !=null" content-position="center">物料信息</el-divider>
       <el-card shadow="always" v-if="form.noticeId !=null" class="box-card">
         <NoticeLine :noticeId="form.noticeId" :optType="optType"></NoticeLine>
       </el-card>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="cancel" v-if="optType =='view' || form.status !='PREPARE' ">返回</el-button>
-        <el-button type="primary" @click="saveForm" v-if="form.status =='PREPARE' && optType !='view' ">保 存</el-button>  
-        <el-button type="success" @click="submitForm" v-if="form.status =='PREPARE' && optType !='view' && form.noticeId !== null ">提 交</el-button>  
+        <el-button type="primary" @click="saveForm" v-if="form.status =='PREPARE' && optType !='view' ">保 存</el-button>
+        <el-button type="success" @click="submitForm" v-if="form.status =='PREPARE' && optType !='view' && form.noticeId !== null ">提 交</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
@@ -268,17 +268,31 @@ export default {
       // 表单校验
       rules: {
         noticeCode: [
-          { required: true, message: "入库单编号不能为空", trigger: "blur" }
-        ],        
+          { required: true, message: "入库单编号不能为空", trigger: "blur" },
+          { max: 64, message: "字段过长", trigger: "blur" }
+        ],
         noticeName: [
-          { required: true, message: "入库单名称不能为空", trigger: "blur" }
-        ],      
+          { required: true, message: "入库单名称不能为空", trigger: "blur" },
+          { max: 100, message: "字段过长", trigger: "blur" }
+        ],
+        poCode: [
+          { max: 64, message: "字段过长", trigger: "blur" }
+        ],
         vendorName: [
           { required: true, message: "请选择供应商", trigger: "blur" }
-        ],     
+        ],
         arrivalDate: [
           { required: true, message: "请选择到货日期", trigger: "blur" }
-        ],     
+        ],
+        contact: [
+          { max: 32, message: "字段过长", trigger: "blur" }
+        ],
+        tel: [
+          { max: 60, message: "字段过长", trigger: "blur" }
+        ],
+        remark: [
+          { max: 250, message: "字段过长", trigger: "blur" }
+        ]
       }
     };
   },
@@ -405,6 +419,7 @@ export default {
     },
     //供应商选择
     handleSelectVendor(){
+      this.resetForm("form");
       this.$refs.vendorSelect.showFlag = true;
     },
     //供应商选择弹出框

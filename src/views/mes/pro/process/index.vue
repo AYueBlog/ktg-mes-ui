@@ -242,10 +242,15 @@ export default {
       // 表单校验
       rules: {
         processCode: [
-          { required: true, message: "工序编码不能为空", trigger: "blur" }
+          { required: true, message: "工序编码不能为空", trigger: "blur" },
+          { max: 64, message: "字段过长", trigger: "blur" }
         ],
         processName: [
-          { required: true, message: "工序名称不能为空", trigger: "blur" }
+          { required: true, message: "工序名称不能为空", trigger: "blur" },
+          { max: 100, message: "字段过长", trigger: "blur" }
+        ],
+        attention: [
+          { max: 500, message: "字段过长", trigger: "blur" }
         ],
         enableFlag: [
           { required: true, message: "是否启用不能为空", trigger: "blur" }

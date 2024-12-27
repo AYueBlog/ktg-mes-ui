@@ -212,6 +212,9 @@ export default {
         quantityRted: [
           { required: true, message: "退货数量不能为空", trigger: "blur" }
         ],
+        remark: [
+          { max: 250, message: "字段过长", trigger: "blur" }
+        ]
       }
     };
   },

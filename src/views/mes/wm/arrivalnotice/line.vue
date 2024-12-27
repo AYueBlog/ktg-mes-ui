@@ -70,7 +70,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -105,7 +105,7 @@
         <el-row>
           <el-col :span="16">
             <el-form-item label="规格型号" prop="specification">
-              <el-input v-model="form.specification" type="textarea" placeholder="请输入内容" />
+              <el-input v-model="form.specification" readonly type="textarea" placeholder="请输入内容" />
             </el-form-item>
           </el-col>
           <el-col :span="8">
@@ -195,11 +195,17 @@ export default {
       form: {},
       // 表单校验
       rules: {
-        itemId: [
-          { required: true, message: "产品物料ID不能为空", trigger: "blur" }
-        ],        quantityArrival: [
-          { required: true, message: "到货数量不能为空", trigger: "blur" }
-        ],      }
+        itemCode: [
+          { required: true, message: "产品物料编码不能为空", trigger: "blur" }
+        ],
+        quantityArrival: [
+          { required: true, message: "到货数量不能为空", trigger: "blur" },
+          { max: 12, message: "字段过长", trigger: "blur" }
+        ],
+        remark: [
+          { max: 250, message: "字段过长", trigger: "blur" }
+        ]
+      }
     };
   },
   created() {
@@ -305,7 +311,7 @@ export default {
           this.form.itemCode = obj.itemCode;
           this.form.itemName = obj.itemName;
           this.form.specification = obj.specification;
-          this.form.unitOfMeasure = obj.unitOfMeasure;  
+          this.form.unitOfMeasure = obj.unitOfMeasure;
         }
     },
     //IQC检验单选择

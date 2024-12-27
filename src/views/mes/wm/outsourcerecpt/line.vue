@@ -77,7 +77,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -138,7 +138,7 @@
                 :options="warehouseOptions"
                 :props="warehouseProps"
                 @change="handleWarehouseChanged"
-              >                  
+              >
               </el-cascader>
             </el-form-item>
           </el-col>
@@ -251,7 +251,7 @@ export default {
         areaCode: null,
         areaName: null,
         expireDate: null,
-      }, 
+      },
       // 表单参数
       form: {},
       // 表单校验
@@ -264,6 +264,9 @@ export default {
         ],
         warehouseId:[
           { required: true, message: "请选择入库的仓库" }
+        ],
+        remark: [
+          { max: 250, message: "字段过长", trigger: "blur" }
         ]
       }
     };
@@ -283,7 +286,7 @@ export default {
       });
     },
     getWarehouseList(){
-      getTreeList().then( response =>{        
+      getTreeList().then( response =>{
         if(response.data){
           this.warehouseOptions = response.data.filter((el) =>{
               return el.warehouseCode.indexOf('VIR') == -1;
@@ -292,12 +295,12 @@ export default {
         this.warehouseOptions.map(w =>{
           debugger;
           w.children.map(l =>{
-                  let lstr =JSON.stringify(l.children).replace(/locationId/g,'lId').replace(/areaId/g, 'pId').replace(/areaName/g,'pName');                  
+                  let lstr =JSON.stringify(l.children).replace(/locationId/g,'lId').replace(/areaId/g, 'pId').replace(/areaName/g,'pName');
                   l.children = JSON.parse(lstr);
           });
-            
-          let wstr = JSON.stringify(w.children).replace(/warehouseId/g,'wId').replace(/locationId/g, 'pId').replace(/locationName/g,'pName');  
-          w.children =  JSON.parse(wstr); 
+
+          let wstr = JSON.stringify(w.children).replace(/warehouseId/g,'wId').replace(/locationId/g, 'pId').replace(/locationName/g,'pName');
+          w.children =  JSON.parse(wstr);
 
         });
         let ostr=JSON.stringify(this.warehouseOptions).replace(/warehouseId/g,'pId').replace(/warehouseName/g, 'pName');
@@ -306,7 +309,7 @@ export default {
       });
     },
     //选择仓库、库区、库位
-    handleWarehouseChanged(obj){      
+    handleWarehouseChanged(obj){
       if(obj !=null){
         this.form.warehouseId = obj[0];
         this.form.locationId = obj[1];
@@ -321,34 +324,34 @@ export default {
     // 表单重置
     reset() {
       this.form = {
-        lineId: null,        
-        recptId: this.recptId,        
-        itemId: null,        
-        itemCode: null,        
-        itemName: null,        
-        specification: null,        
-        unitOfMeasure: null,        
-        quantityRecived: null,       
-        batchCode: null,        
-        warehouseId: this.warehouseId,        
-        warehouseCode: null,        
-        warehouseName: null,        
-        locationId: this.locationId,        
-        locationCode: null,        
-        locationName: null,        
-        areaId: this.areaId,        
-        areaCode: null,        
-        areaName: null,        
-        expireDate: null,        
-        iqcCheck: 'N',        
-        iqcId: null,        
-        iqcCode: null,        
-        remark: null,        
+        lineId: null,
+        recptId: this.recptId,
+        itemId: null,
+        itemCode: null,
+        itemName: null,
+        specification: null,
+        unitOfMeasure: null,
+        quantityRecived: null,
+        batchCode: null,
+        warehouseId: this.warehouseId,
+        warehouseCode: null,
+        warehouseName: null,
+        locationId: this.locationId,
+        locationCode: null,
+        locationName: null,
+        areaId: this.areaId,
+        areaCode: null,
+        areaName: null,
+        expireDate: null,
+        iqcCheck: 'N',
+        iqcId: null,
+        iqcCode: null,
+        remark: null,
         attr1: null,        attr2: null,        attr3: null,        attr4: null,        createBy: null,        createTime: null,        updateBy: null,        updateTime: null      };
-      
- 
+
+
       this.resetForm("form");
-      
+
     },
     /** 搜索按钮操作 */
     handleQuery() {
@@ -423,7 +426,7 @@ export default {
           this.form.itemCode = obj.itemCode;
           this.form.itemName = obj.itemName;
           this.form.specification = obj.specification;
-          this.form.unitOfMeasure = obj.unitOfMeasure;  
+          this.form.unitOfMeasure = obj.unitOfMeasure;
         }
     },
     //IQC检验单选择

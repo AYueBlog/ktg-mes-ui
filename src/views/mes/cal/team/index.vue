@@ -224,10 +224,12 @@ export default {
       // 表单校验
       rules: {
         teamCode: [
-          { required: true, message: "班组编号不能为空", trigger: "blur" }
+          { required: true, message: "班组编号不能为空", trigger: "blur" },
+          { max: 64, message: "字段过长", trigger: "blur" }
         ],
         teamName: [
-          { required: true, message: "班组名称不能为空", trigger: "blur" }
+          { required: true, message: "班组名称不能为空", trigger: "blur" },
+          { max: 100, message: "字段过长", trigger: "blur" }
         ],
         calendarType:[
           { required: true, message: "清选择班组类型", trigger: "blur" }

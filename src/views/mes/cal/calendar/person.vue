@@ -14,6 +14,14 @@
                                     </el-input>
                                     <UserSingleSelect ref="userSelect" @onSelected="onUserSelected"></UserSingleSelect>
                               </el-form-item>
+                            <el-form-item label="日期" prop="date">
+                              <el-date-picker
+                                v-model="form.date"
+                                type="date"
+                                @change="changeDate"
+                                placeholder="选择日期">
+                              </el-date-picker>
+                            </el-form-item>
                         </el-form>
                   </el-header>
                   <el-main>
@@ -22,7 +30,7 @@
                               <div>
                                     <el-row>
                                           <el-col :span="6">
-                                                <div class="solar">                    
+                                                <div class="solar">
                                                       {{ data.day.split('-')[2] }}
                                                 </div>
                                           </el-col>
@@ -41,10 +49,10 @@
                                                       <el-button v-if="teamShift.orderNum ==2 && calendarDay.shiftType=='SHIFT_THREE'" type="warning" icon="el-icon-sunny">{{ teamShift.teamName }}</el-button>
                                                       <el-button v-if="teamShift.orderNum ==2 && calendarDay.shiftType=='SHIFT_TWO'"   type="info"    icon="el-icon-moon">{{ teamShift.teamName }}</el-button>
                                                       <el-button v-if="teamShift.orderNum ==3 && calendarDay.shiftType=='SHIFT_THREE'" type="info"    icon="el-icon-moon">{{ teamShift.teamName }}</el-button>
-                                                </div>                                               
+                                                </div>
                                           </el-col>
-                                    </el-row>                                  
-                              </div>                
+                                    </el-row>
+                              </div>
                               </template>
                         </el-calendar>
                   </el-main>
@@ -58,8 +66,8 @@ import { listCalendars } from "@/api/mes/cal/calendar";
 import UserSingleSelect from "@/components/userSelect/single.vue"
 import calendar from '@/utils/calendar';
 export default {
-      name: 'UserView',     
-      dicts:['mes_calendar_type'], 
+      name: 'UserView',
+      dicts:['mes_calendar_type'],
       components :{UserSingleSelect},
       data(){
             return {
@@ -81,15 +89,14 @@ export default {
                         holidayType: null,
                         startTime: null,
                         endTime: null,
-                  },                        
+                  },
             }
       },
       watch:{
             date:{
                   handler(newVal,oldVal){
-                        console.log(newVal.getFullYear()+'-'+(newVal.getMonth()+1)+'-'+newVal.getDate());
-                        this.teamShiftQueryParams.date = newVal.getFullYear()+'-'+(newVal.getMonth()+1)+'-'+newVal.getDate();         
-                        this.loading = true;         
+                        this.teamShiftQueryParams.date = newVal.getFullYear()+'-'+(newVal.getMonth()+1)+'-'+newVal.getDate();
+                        this.loading = true;
                         listCalendars(this.teamShiftQueryParams).then(response =>{
                               this.calendarDayList = response.data;
                               this.loading = false;
@@ -101,12 +108,15 @@ export default {
             this.getList();
       },
       methods:{
+        changeDate(val) {
+          this.date = val
+        },
             /** 查询节假日设置列表 */
             getList() {
-                  this.loading = true;   
+                  this.loading = true;
                   this.holidayList =[];
                   this.workdayList =[];
-                  let that = this;         
+                  let that = this;
                   listCalholiday(this.queryParams).then(response => {
                   if(response.data !=null){
                         response.data.forEach(theDay => {
@@ -115,7 +125,7 @@ export default {
                               }else{
                               that.workdayList.push(theDay.theDay);
                               }
-                        });                    
+                        });
                         this.loading = false;
                   }
                   });
@@ -125,9 +135,9 @@ export default {
                   this.$refs.userSelect.showFlag = true;
             },
             //人员选择返回
-            onUserSelected(row){                  
+            onUserSelected(row){
                   this.form.nickName = row.nickName;
-                  this.loading = true;   
+                  this.loading = true;
                   this.teamShiftQueryParams.userId = row.userId;
                   this.teamShiftQueryParams.date = this.date;
                   listCalendars(this.teamShiftQueryParams).then(response =>{
@@ -138,20 +148,20 @@ export default {
             isFestival(slotDate, slotData) {
                   let solarDayArr = slotData.day.split('-');
                   let lunarDay = calendar.solar2lunar(solarDayArr[0], solarDayArr[1], solarDayArr[2])
-      
+
                   // 公历节日\农历节日\农历节气
                   let festAndTerm = [];
                   festAndTerm.push(lunarDay.festival == null ? '' : ' ' + lunarDay.festival)
                   festAndTerm.push(lunarDay.lunarFestival == null ? '' : '' + lunarDay.lunarFestival)
                   festAndTerm.push(lunarDay.Term == null ? '' : '' + lunarDay.Term)
                   festAndTerm = festAndTerm.join('')
-      
+
                   return festAndTerm != ''
             },
             solarDate2lunar(solarDate) {
                   var solar = solarDate.split('-')
-                  var lunar = calendar.solar2lunar(solar[0], solar[1], solar[2])       
-                  
+                  var lunar = calendar.solar2lunar(solar[0], solar[1], solar[2])
+
                   let lunarMD = lunar.IMonthCn + lunar.IDayCn;
                   // 公历节日\农历节日\农历节气
                   let festAndTerm = [];
@@ -159,9 +169,9 @@ export default {
                   festAndTerm.push(lunar.lunarFestival == null ? '' : '' + lunar.lunarFestival)
                   festAndTerm.push(lunar.Term == null ? '' : '' + lunar.Term)
                   festAndTerm = festAndTerm.join('')
-      
+
                   return festAndTerm == '' ? lunarMD : festAndTerm
-                  
+
             }
       }
 }

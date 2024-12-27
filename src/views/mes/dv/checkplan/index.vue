@@ -329,10 +329,12 @@ export default {
       // 表单校验
       rules: {
         planCode: [
-          { required: true, message: "计划编码不能为空", trigger: "blur" }
+          { required: true, message: "计划编码不能为空", trigger: "blur" },
+          { max: 64, message: "字段过长", trigger: "blur" }
         ],
         planName: [
-          { required: true, message: "计划名称不能为空", trigger: "blur" }
+          { required: true, message: "计划名称不能为空", trigger: "blur" },
+          { max: 100, message: "字段过长", trigger: "blur" }
         ],
         planType:[
           { required: true, message: "计划类型不能为空", trigger: "blur" }

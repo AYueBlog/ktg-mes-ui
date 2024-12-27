@@ -258,10 +258,12 @@ export default {
       // 表单校验
       rules: {
         toolTypeCode: [
-          { required: true, message: "类型编码不能为空", trigger: "blur" }
+          { required: true, message: "类型编码不能为空", trigger: "blur" },
+          { max: 64, message: "字段过长", trigger: "blur" }
         ],
         toolTypeName: [
-          { required: true, message: "类型名称不能为空", trigger: "blur" }
+          { required: true, message: "类型名称不能为空", trigger: "blur" },
+          { max: 100, message: "字段过长", trigger: "blur" }
         ],
         codeFlag: [
           { required: true, message: "是否启用不能为空", trigger: "blur" }
@@ -360,19 +362,19 @@ export default {
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
-          // if (this.form.toolTypeId != null) {
-          //   updateTooltype(this.form).then(response => {
-          //     this.$modal.msgSuccess("修改成功");
-          //     this.open = false;
-          //     this.getList();
-          //   });
-          // } else {
-          //   addTooltype(this.form).then(response => {
-          //     this.$modal.msgSuccess("新增成功");
-          //     this.open = false;
-          //     this.getList();
-          //   });
-          // }
+          if (this.form.toolTypeId != null) {
+            updateTooltype(this.form).then(response => {
+              this.$modal.msgSuccess("修改成功");
+              this.open = false;
+              this.getList();
+            });
+          } else {
+            addTooltype(this.form).then(response => {
+              this.$modal.msgSuccess("新增成功");
+              this.open = false;
+              this.getList();
+            });
+          }
         }
       });
     },
