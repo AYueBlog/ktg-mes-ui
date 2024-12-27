@@ -47,11 +47,11 @@
     </el-row>
 
     <el-table v-loading="loading" :data="protaskList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />      
+      <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="任务编号" align="center" width="100px" prop="taskCode" :show-overflow-tooltip="true"/>
       <el-table-column label="任务名称" align="center" width="120px" prop="taskName" :show-overflow-tooltip="true"/>
       <el-table-column label="工作站编号" align="center" width="150px" prop="workstationCode" :show-overflow-tooltip="true"/>
-      <el-table-column label="工作站名称" align="center" width="150px" prop="workstationName" :show-overflow-tooltip="true"/>      
+      <el-table-column label="工作站名称" align="center" width="150px" prop="workstationName" :show-overflow-tooltip="true"/>
       <el-table-column label="排产数量" align="center" prop="quantity" />
       <el-table-column label="已生产数量" align="center" width="100px" prop="quantityProduced" />
       <el-table-column label="开始生产时间" align="center" prop="startTime" width="180">
@@ -111,11 +111,11 @@
           </el-col>
           <el-col :span="5">
             <el-form-item label="甘特图显示颜色" prop="colorCode">
-                <el-color-picker v-model="form.colorCode"></el-color-picker>                        
+                <el-color-picker v-model="form.colorCode"></el-color-picker>
             </el-form-item>
           </el-col>
           <el-col :span="7">
-            <el-input v-model="form.colorCode" maxlength="7" placeholder="请输入颜色编码在左侧选择颜色" />                
+            <el-input v-model="form.colorCode" maxlength="7" placeholder="请输入颜色编码在左侧选择颜色" />
           </el-col>
         </el-row>
         <el-row>
@@ -229,7 +229,8 @@ export default {
           { required: true, message: "工作站不能为空", trigger: "blur" }
         ],
         quantity: [
-          { required: true, message: "排产数量不能为空", trigger: "blur" }
+          { required: true, message: "排产数量不能为空", trigger: "blur" },
+          { max: 14, message: "字段过长", trigger: "blur" }
         ],
         startTime: [
           { required: true, message: "请选择开始生产日期",trigger: "blur"}
@@ -266,23 +267,23 @@ export default {
       if(this.form.startTime !=null && this.form.duration !=null){
           let parts = this.form.startTime.split(' ');
           let startDate = new Date(parts[0]);
-          startDate = startDate.getFullYear() + '-' 
-              + (startDate.getMonth()+1) + '-'   
+          startDate = startDate.getFullYear() + '-'
+              + (startDate.getMonth()+1) + '-'
               + startDate.getDate() + ' '
-                  + parts[1].split(':')[0] + ':' 
-                  + '00' + ':' 
+                  + parts[1].split(':')[0] + ':'
+                  + '00' + ':'
                   + '00';
           this.form.startTime = startDate;
-          startDate = Date.parse(new Date(startDate))/1000; 
+          startDate = Date.parse(new Date(startDate))/1000;
           startDate += (3600)* 8 * this.form.duration; //这里以8小时为一个单位
-          let endDate = new Date(parseInt(startDate) * 1000); 
-          this.form.endTime =endDate.getFullYear() + '-' 
-                        + (endDate.getMonth()+1) + '-' 
+          let endDate = new Date(parseInt(startDate) * 1000);
+          this.form.endTime =endDate.getFullYear() + '-'
+                        + (endDate.getMonth()+1) + '-'
                         + endDate.getDate() + ' '
-                          + endDate.getHours() + ':' 
-                          + endDate.getMinutes() + ':' 
+                          + endDate.getHours() + ':'
+                          + endDate.getMinutes() + ':'
                           + endDate.getSeconds();
-          
+
 
       }
     },
