@@ -90,10 +90,20 @@
           v-hasPermi="['system:message:export']"
         >导出</el-button>
       </el-col>
+      <el-col :span="1.5">
+        <el-button
+          type="success"
+          plain
+          icon="el-icon-bell"
+          size="mini"
+          @click="handleAllRead"
+          v-hasPermi="['system:message:READ']"
+        >全部已读</el-button>
+      </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="messageList" @selection-change="handleSelectionChange">      
+    <el-table v-loading="loading" :data="messageList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="消息类型" align="center" prop="messageType">
         <template slot-scope="scope">
@@ -139,7 +149,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -183,7 +193,7 @@
               </el-input>
             </el-form-item>
             <UserSingleSelect ref="userSelect" @onSelected="onUserSelected"></UserSingleSelect>
-          </el-col>          
+          </el-col>
         </el-row>
         <el-row>
           <el-col :span="24">
@@ -216,7 +226,7 @@
 </template>
 
 <script>
-import { listMessage, getMessage, delMessage, addMessage, updateMessage } from "@/api/system/message";
+import {listMessage, getMessage, delMessage, addMessage, updateMessage, allRead} from "@/api/system/message";
 import UserSingleSelect from "@/components/userSelect/single.vue"
 export default {
   name: "Message",
@@ -253,19 +263,19 @@ export default {
       rules: {
         messageType: [
           { required: true, message: "消息类型不能为空", trigger: "change" }
-        ],        
+        ],
         messageLevel: [
           { required: true, message: "消息级别不能为空", trigger: "blur" }
-        ],      
+        ],
         messageTitle: [
           { required: true, message: "消息标题不能为空", trigger: "blur" }
         ],
         messageContent: [
           { required: true, message: "消息内容不能为空", trigger: "blur" }
-        ],  
+        ],
         recipientName: [
           { required: true, message: "接收人不能为空", trigger: "blur" }
-        ]     
+        ]
       }
     };
   },
@@ -273,6 +283,15 @@ export default {
     this.getList();
   },
   methods: {
+    // 全部已读
+    handleAllRead() {
+      allRead().then(res => {
+        if (res.code == 200) {
+          this.getList();
+          this.$message.success("操作成功")
+        }
+      })
+    },
     /** 查询消息列表 */
     getList() {
       this.loading = true;
