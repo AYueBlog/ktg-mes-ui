@@ -42,3 +42,11 @@ export function delMessage(messageId) {
     method: 'delete'
   })
 }
+
+// 全部已读
+export function allRead() {
+  return request({
+    url: '/system/message/read',
+    method: 'get'
+  })
+}
