@@ -204,7 +204,7 @@
           </el-col>
           <el-col :span="8">
             <el-form-item label="频率" prop="cycleCount">
-              <el-input-number :min="1" :step="1" v-model="form.cycleCount" placeholder="请输入次数" />
+              <el-input-number :min="1" :max="99999999" :step="1" v-model="form.cycleCount" placeholder="请输入次数" />
             </el-form-item>
           </el-col>
           <el-col :span="4" >

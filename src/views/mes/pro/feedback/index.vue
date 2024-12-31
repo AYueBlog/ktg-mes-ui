@@ -253,7 +253,7 @@
           </el-col>
           <el-col :span="8">
             <el-form-item label="待检测数量" prop="quantityUncheck">
-              <el-input-number :min="0" @change="handleQuantityChanged" v-model="form.quantityUncheck" placeholder="请输入待检测数量" />
+              <el-input-number :min="0" :max="99999999" @change="handleQuantityChanged" v-model="form.quantityUncheck" placeholder="请输入待检测数量" />
             </el-form-item>
           </el-col>
         </el-row>

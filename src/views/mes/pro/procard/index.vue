@@ -146,7 +146,7 @@
               </el-col>
               <el-col :span="12">
                 <el-form-item label="流转数量" prop="quantityTransfered">
-                  <el-input-number v-model="form.quantityTransfered" placeholder="请输入流转数量" />
+                  <el-input-number v-model="form.quantityTransfered" :max="99999999" :min="1" placeholder="请输入流转数量" />
                 </el-form-item>
               </el-col>
             </el-row>
@@ -236,9 +236,6 @@ export default {
         ],
         specification: [
           { max: 250, message: "字段过长", trigger: "blur" }
-        ],
-        quantityTransfered: [
-          { max: 12, message: "字段过长", trigger: "blur" }
         ],
         batchCode: [
           { max: 64, message: "字段过长", trigger: "blur" }
