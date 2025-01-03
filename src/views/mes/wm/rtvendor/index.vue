@@ -449,7 +449,7 @@ export default {
     },
     //供应商选择
     handleSelectVendor(){
-      this.$refs.vendorSelect.showFlag = true;
+      this.$refs.vendorSelect.handleOpen(this.form.vendorId)
     },
     //供应商选择弹出框
     onVendorSelected(obj){

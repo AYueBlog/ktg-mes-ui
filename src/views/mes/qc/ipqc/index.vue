@@ -665,11 +665,10 @@ export default {
     },
      //选择生产工单
     handleWorkorderSelect(){
-      this.$refs.woSelect.showFlag = true;
+      this.$refs.woSelect.handleOpen(this.form.workorderId)
     },
     onWorkorderSelected(row){
       if(row != undefined && row != null){
-        debugger;
         this.form.workorderId = row.workorderId;
         this.form.workorderCode = row.workorderCode;
         this.form.workorderName = row.workorderName;
@@ -682,7 +681,7 @@ export default {
       }
     },
     handleWorkstationSelect(){
-      this.$refs.wsSelect.showFlag = true;
+      this.$refs.wsSelect.handleOpen(this.form.workstationId)
     },
     onWorkstationSelected(row){
       if(row != undefined && row != null){

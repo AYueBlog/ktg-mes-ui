@@ -395,8 +395,7 @@ export default {
       }, `productsalseline_${new Date().getTime()}.xlsx`)
     },
     handleSelectStock(){
-      this.$refs.stockSelect.showFlag = true;
-      this.$refs.stockSelect.getList();
+      this.$refs.stockSelect.handleOpen(this.form.materialStockId)
     },
     //物料选择弹出框
     onStockSelected(obj){

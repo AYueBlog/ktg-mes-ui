@@ -582,7 +582,7 @@ export default {
     },
     //选择生产工单
     handleWorkorderSelect(){
-      this.$refs.woSelect.showFlag = true;
+      this.$refs.woSelect.handleOpen(this.form.workorderId)
     },
     onWorkorderSelected(row){
       if(row != undefined && row != null){
@@ -597,8 +597,7 @@ export default {
       }
     },
     handleTaskSelect(){
-      this.$refs.taskSelect.showFlag = true;
-      this.$refs.taskSelect.getList();
+      this.$refs.taskSelect.handleOpen(this.form.taskId)
     },
     onTaskSelected(row){
       debugger;

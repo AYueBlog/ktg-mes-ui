@@ -520,7 +520,7 @@ export default {
         }
     },
     handleSelectClient(){
-      this.$refs.clientSelect.showFlag = true;
+      this.$refs.clientSelect.handleOpen(this.form.clientId)
     },
     //客户选择弹出框
     onClientSelected(obj){

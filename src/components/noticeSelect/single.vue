@@ -153,6 +153,10 @@ export default {
     })
   },
   methods: {
+      handleOpen(id) {
+        this.showFlag = true
+        this.selectedId = id
+      },
     /** 查询到货通知单列表 */
     getList() {
       this.loading = true;

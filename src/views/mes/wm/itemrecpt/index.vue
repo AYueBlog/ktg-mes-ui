@@ -541,7 +541,7 @@ export default {
     //供应商选择
     handleSelectVendor(){
       this.$refs.form.resetFields()
-      this.$refs.vendorSelect.showFlag = true;
+      this.$refs.vendorSelect.handleOpen(this.form.vendorId)
     },
     //供应商选择弹出框
     onVendorSelected(obj){
@@ -550,11 +550,12 @@ export default {
           this.form.vendorCode = obj.vendorCode;
           this.form.vendorName = obj.vendorName;
           this.form.vendorNick = obj.vendorNick;
+          console.log(this.form, '----this.form----')
         }
     },
     //到货通知单选择
     handleSelectNotice(){
-      this.$refs.noticeSelect.showFlag = true;
+      this.$refs.noticeSelect.handleOpen(this.form.noticeId)
     },
     //到货通知单选择弹出框
     onNoticeSelected(obj){

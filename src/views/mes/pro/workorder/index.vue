@@ -710,7 +710,7 @@ export default {
       }).catch(() => {});
     },
     handleSelectProduct(){
-      this.$refs.itemSelect.showFlag = true;
+      this.$refs.itemSelect.handleOpen(this.form.productId)
     },
     handleSelectClient(){
       this.$refs.clientSelect.showFlag = true;

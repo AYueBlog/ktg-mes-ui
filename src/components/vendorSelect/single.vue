@@ -100,7 +100,7 @@
       </el-table-column>
       <el-table-column label="备注" align="center" prop="remark" :show-overflow-tooltip="true"/>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -126,7 +126,7 @@ export default {
       selectedVendorId: undefined,
       selectedRow: undefined,
       // 遮罩层
-      loading: true,      
+      loading: true,
       // 非单个禁用
       single: true,
       // 非多个禁用
@@ -174,6 +174,10 @@ export default {
     this.getList();
   },
   methods: {
+    handleOpen(id) {
+      this.showFlag = true
+      this.selectedVendorId = id
+    },
     /** 查询供应商列表 */
     getList() {
       this.loading = true;

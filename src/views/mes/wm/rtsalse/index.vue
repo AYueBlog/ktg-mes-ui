@@ -457,7 +457,7 @@ export default {
     },
     //客户选择事件
     handleSelectClient(){
-      this.$refs.clientSelect.showFlag = true;
+      this.$refs.clientSelect.handleOpen(this.form.clientId)
     },
     //客户选择
     handleClientSelect(obj){

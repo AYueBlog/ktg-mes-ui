@@ -301,7 +301,7 @@ export default {
       }, `arrivalnoticeline_${new Date().getTime()}.xlsx`)
     },
     handleSelectProduct(){
-      this.$refs.itemSelect.showFlag = true;
+      this.$refs.itemSelect.handleOpen(this.form.itemId)
     },
     //物料选择弹出框
     onItemSelected(obj){
