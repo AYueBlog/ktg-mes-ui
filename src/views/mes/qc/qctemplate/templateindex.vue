@@ -126,12 +126,12 @@
         <el-row>
             <el-col :span="12">
                 <el-form-item label="误差上限" prop="thresholdMax">
-                    <el-input-number :min="0" v-model="form.thresholdMax" placeholder="请输入误差上限" />
+                    <el-input-number :min="0" :max="99999999" v-model="form.thresholdMax" placeholder="请输入误差上限" />
                 </el-form-item>
             </el-col>
             <el-col :span="12">
                 <el-form-item label="误差下限" prop="thresholdMin">
-                    <el-input-number :max="0" v-model="form.thresholdMin" placeholder="请输入误差下限" />
+                    <el-input-number :mix="0" :max="99999999" v-model="form.thresholdMin" placeholder="请输入误差下限" />
                 </el-form-item>
             </el-col>
         </el-row>

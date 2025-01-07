@@ -249,7 +249,7 @@
           <el-col :span="10">
             <el-form-item  label="数量" prop="quantity">
               <el-input v-if="form.codeFlag=='Y'" readonly v-model="form.quantity" />
-              <el-input-number :min="0" @blur="onQuantityChanged" v-else v-model="form.quantity" placeholder="请输入数量" />
+              <el-input-number :min="0" :max="99999999" @blur="onQuantityChanged" v-else v-model="form.quantity" placeholder="请输入数量" />
             </el-form-item>
           </el-col>
         </el-row>

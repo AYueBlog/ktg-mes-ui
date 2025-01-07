@@ -68,7 +68,7 @@
       <el-table-column label="工作站地点" align="center" prop="workstationAddress" />
       <el-table-column label="所在车间名称" align="center" prop="workshopName" />
       <el-table-column label="所属工序" align="center" prop="processName" />
-      <el-table-column label="备注" align="center" prop="remark" />      
+      <el-table-column label="备注" align="center" prop="remark" />
     </el-table>
     <pagination
       v-show="total>0"
@@ -145,6 +145,10 @@ export default {
     this.getProcess();
   },
   methods: {
+    handleOpen(id) {
+      this.showFlag = true
+      this.selectedWorkstationId = id
+    },
     /** 查询工作站列表 */
     getList() {
       this.loading = true;
@@ -156,7 +160,7 @@ export default {
     },
     //查询车间信息
     getWorkshops(){
-      listAllWorkshop().then( response => {        
+      listAllWorkshop().then( response => {
         this.workshopOptions = response.data;
       });
     },

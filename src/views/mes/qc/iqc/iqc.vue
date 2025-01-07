@@ -291,17 +291,17 @@
         <el-row>
           <el-col :span="8">
             <el-form-item label="本次接收数量" prop="quantityRecived">
-              <el-input-number :min="1" v-model="form.quantityRecived" placeholder="请输入本次接收数量" />
+              <el-input-number :min="1" :max="99999999" v-model="form.quantityRecived" placeholder="请输入本次接收数量" />
             </el-form-item>
           </el-col>
           <el-col :span="8">
             <el-form-item label="合格品数量" prop="quantityQualified">
-              <el-input-number :min="0" v-model="form.quantityQualified" placeholder="请输入合格品数量" />
+              <el-input-number :min="0" :max="99999999" v-model="form.quantityQualified" placeholder="请输入合格品数量" />
             </el-form-item>
           </el-col>
           <el-col :span="8">
             <el-form-item label="不合格数量" prop="quantityUnqualified">
-              <el-input-number :min="0" v-model="form.quantityUnqualified" placeholder="请输入不合格数" />
+              <el-input-number :min="0" :max="99999999" v-model="form.quantityUnqualified" placeholder="请输入不合格数" />
             </el-form-item>
           </el-col>
         </el-row>

@@ -265,17 +265,17 @@
         <el-row>
           <el-col :span="8">
             <el-form-item label="发货数量" prop="quantityOut">
-              <el-input-number :min="1" v-model="form.quantityOut" placeholder="请输入发货数量" />
+              <el-input-number :min="1" :max="99999999" v-model="form.quantityOut" placeholder="请输入发货数量" />
             </el-form-item>
           </el-col>
           <el-col :span="8">
             <el-form-item label="检测数量" prop="quantityCheck">
-              <el-input-number :min="1" v-model="form.quantityCheck" placeholder="请输入本次检测数量" />
+              <el-input-number :min="1" :max="99999999" v-model="form.quantityCheck" placeholder="请输入本次检测数量" />
             </el-form-item>
           </el-col>
           <el-col :span="8">
             <el-form-item label="不合格数量" prop="quantityUnqualified">
-              <el-input-number :min="0" readonly="readonly" v-model="form.quantityUnqualified" />
+              <el-input-number :min="0" :max="99999999" readonly="readonly" v-model="form.quantityUnqualified" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -637,7 +637,7 @@ export default {
       }).catch(() => {});
     },
     handleSelectProduct(){
-      this.$refs.itemSelect.showFlag = true;
+      this.$refs.itemSelect.handleOpen(this.form.itemId)
     },
     //物料选择弹出框
     onItemSelected(obj){
@@ -650,7 +650,7 @@ export default {
         }
     },
     handleSelectClient(){
-      this.$refs.clientSelect.showFlag = true;
+      this.$refs.clientSelect.handleOpen(this.form.clientId)
     },
     //客户选择弹出框
     onClientSelected(obj){

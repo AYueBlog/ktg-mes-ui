@@ -115,13 +115,13 @@
         <el-row>
             <el-col :span="8">
                 <el-form-item label="最低检测数" prop="quantityCheck">
-                    <el-input-number :min="1" size="small" v-model="form.quantityCheck" placeholder="请输入最低检测数" />
+                    <el-input-number :min="1" :max="99999999" size="small" v-model="form.quantityCheck" placeholder="请输入最低检测数" />
                 </el-form-item>
             </el-col>
             <el-col :span="8">
                 <el-form-item label="最大不合格数" prop="quantityUnqualified">
                     <el-tooltip content="检测过程中缺陷数量超出最大不合格数后，整批将判定为不合格。为0时，代表不启用此限制" placement="right">
-                        <el-input-number :min="0" size="small" v-model="form.quantityUnqualified" placeholder="请输入最大不合格数" />
+                        <el-input-number :min="0" :max="99999999" size="small" v-model="form.quantityUnqualified" placeholder="请输入最大不合格数" />
                     </el-tooltip>
                 </el-form-item>
             </el-col>

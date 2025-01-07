@@ -483,7 +483,7 @@ export default {
     },
     //设备资源选择弹出
     handleMachineryAdd(){
-      this.$refs.machinerySelect.showFlag = true;
+      this.$refs.machinerySelect.handleOpen(this.form.machineryId)
     },
     //设备资源选择回调
     onMachineryAdd(row){

@@ -148,7 +148,7 @@
           <el-row>
             <el-col :span="24">
               <el-form-item label="面积" prop="area">
-                <el-input-number :min="0" :step="1" :percision="2" v-model="form.area" placeholder="请输入面积" />
+                <el-input-number :min="0" :max="99999999" :step="1" :percision="2" v-model="form.area" placeholder="请输入面积" />
               </el-form-item>
             </el-col>
           </el-row>
@@ -225,7 +225,10 @@ export default {
         ],
         locationName: [
           { required: true, message: "库区名称不能为空", trigger: "blur" }
-        ]
+        ],
+        remark: [
+          { max: 250, message: '长度必须小于250个字符', trigger: 'blur' }
+        ],
       }
     };
   },

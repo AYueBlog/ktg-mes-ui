@@ -174,6 +174,10 @@ export default {
     this.getTreeselect();
   },
   methods: {
+    handleOpen(id) {
+      this.showFlag = true
+      this.selectedMachineryId = id
+    },
     /** 查询物料编码列表 */
     getList() {
       this.loading = true;

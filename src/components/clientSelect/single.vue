@@ -95,7 +95,7 @@
       <el-table-column label="联系人" align="center" prop="contact1" />
       <el-table-column label="联系人-电话" align="center" prop="contact1Tel" />
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -159,13 +159,17 @@ export default {
         contact2Email: null,
         creditCode: null,
         enableFlag: null,
-      }      
+      }
     };
   },
   created() {
     this.getList();
   },
   methods: {
+    handleOpen(id) {
+      this.showFlag = true
+      this.selectedClientId = id
+    },
     /** 查询客户列表 */
     getList() {
       this.loading = true;

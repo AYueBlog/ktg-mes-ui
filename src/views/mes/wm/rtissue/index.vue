@@ -479,7 +479,7 @@ export default {
     },
     //选择生产工单
     handleWorkorderSelect(){
-      this.$refs.woSelect.showFlag = true;
+      this.$refs.woSelect.handleOpen(this.form.workorderId)
     },
     onWorkorderSelected(row){
       if(row != undefined && row != null){

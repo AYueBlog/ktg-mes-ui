@@ -329,7 +329,7 @@
         <el-row>
           <el-col :span="8">
             <el-form-item label="工单数量" prop="quantity">
-              <el-input-number :min="1" v-model="form.quantity" placeholder="请输入生产数量" />
+              <el-input-number :min="1" :max="99999999" v-model="form.quantity" placeholder="请输入生产数量" />
             </el-form-item>
           </el-col>
           <el-col :span="8">
@@ -710,7 +710,7 @@ export default {
       }).catch(() => {});
     },
     handleSelectProduct(){
-      this.$refs.itemSelect.showFlag = true;
+      this.$refs.itemSelect.handleOpen(this.form.productId)
     },
     handleSelectClient(){
       this.$refs.clientSelect.showFlag = true;

@@ -49,7 +49,7 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      
+
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -74,7 +74,7 @@
         <el-table-column label="产品名称" width="200" align="center" prop="productName" :show-overflow-tooltip="true"/>
         <el-table-column label="规格型号" align="center" prop="productSpc" :show-overflow-tooltip="true"/>
         <el-table-column label="单位" align="center" prop="unitOfMeasure" />
-        <el-table-column label="工单数量" align="center" prop="quantity" />                 
+        <el-table-column label="工单数量" align="center" prop="quantity" />
         <el-table-column label="客户编码" align="center" prop="clientCode" />
         <el-table-column label="客户名称" align="center" prop="clientName" :show-overflow-tooltip="true"/>
         <el-table-column label="需求日期" align="center" prop="requestDate" width="180">
@@ -105,7 +105,7 @@
         dicts: ['mes_order_status','mes_workorder_sourcetype'],
         props:{
           workorder: {
-            type: Object, 
+            type: Object,
             default: function(){
               return {'workorderType': 'SELF'}
             }} //外部传入的工单过滤信息
@@ -163,6 +163,10 @@
             this.getList();
         },
         methods:{
+          handleOpen(id) {
+            this.showFlag = true
+            this.selectedWorkorderId = id
+          },
             /** 查询生产工单列表 */
             getList() {
                 this.loading = true;

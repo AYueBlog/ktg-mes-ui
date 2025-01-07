@@ -199,12 +199,12 @@
             <el-row>
               <el-col :span="12">
                 <el-form-item label="面积" prop="area">
-                  <el-input-number :min="0" :step="1" :percision="2" v-model="form.area" placeholder="请输入面积" />
+                  <el-input-number :min="0" :max="99999999" :step="1" :percision="2" v-model="form.area" placeholder="请输入面积" />
                 </el-form-item>
               </el-col>
               <el-col :span="12">
                 <el-form-item label="最大载重量" prop="maxLoa">
-                  <el-input-number v-model="form.maxLoa" :step="1" :percision="2" placeholder="请输入最大载重量" />
+                  <el-input-number v-model="form.maxLoa" :max="99999999" :step="1" :percision="2" placeholder="请输入最大载重量" />
                 </el-form-item>
               </el-col>
             </el-row>
@@ -236,17 +236,17 @@
         <el-row>
           <el-col :span="8">
             <el-form-item label="库位位置X" prop="positionX">
-              <el-input-number :min="0" :step="1" v-model="form.positionX" placeholder="请输入库位位置X" />
+              <el-input-number :min="0" :max="99999999" :step="1" v-model="form.positionX" placeholder="请输入库位位置X" />
             </el-form-item>
           </el-col>
           <el-col :span="8">
             <el-form-item label="库位位置y" prop="positionY">
-              <el-input-number :min="0" :step="1" v-model="form.positionY" placeholder="请输入库位位置y" />
+              <el-input-number :min="0" :max="99999999" :step="1" v-model="form.positionY" placeholder="请输入库位位置y" />
             </el-form-item>
           </el-col>
           <el-col :span="8">
             <el-form-item label="库位位置z" prop="positionZ">
-              <el-input-number :min="0" :step="1" v-model="form.positionZ" placeholder="请输入库位位置z" />
+              <el-input-number :min="0" :max="99999999" :step="1" v-model="form.positionZ" placeholder="请输入库位位置z" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -321,7 +321,10 @@ export default {
         ],
         areaName: [
           { required: true, message: "库位名称不能为空", trigger: "blur" }
-        ]
+        ],
+        remark: [
+          { max: 250, message: '长度必须小于250个字符', trigger: 'blur' }
+        ],
       }
     };
   },

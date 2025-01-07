@@ -94,7 +94,7 @@
                 clearable
                 @keyup.enter.native="handleQuery"
               />
-            </el-form-item> 
+            </el-form-item>
           </el-col>
         </el-row>
         <el-form-item>
@@ -103,7 +103,7 @@
         </el-form-item>
       </el-form>
 
-      <el-row :gutter="10" class="mb8">    
+      <el-row :gutter="10" class="mb8">
         <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
       </el-row>
 
@@ -112,7 +112,7 @@
             <template v-slot="scope">
                 <el-radio v-model="selectedId" :label="scope.row.materialStockId" @change="handleRowChange(scope.row)">{{""}}</el-radio>
             </template>
-        </el-table-column>    
+        </el-table-column>
         <el-table-column label="产品物料编码" width="120px" align="center" prop="itemCode" />
         <el-table-column label="产品物料名称" width="150px" align="center" prop="itemName" :show-overflow-tooltip="true"/>
         <el-table-column label="规格型号" align="center" prop="specification" :show-overflow-tooltip="true"/>
@@ -132,7 +132,7 @@
           </template>
         </el-table-column>
       </el-table>
-    
+
       <pagination
         v-show="total>0"
         :total="total"
@@ -240,6 +240,11 @@ export default {
     this.getTreeselect();
   },
   methods: {
+    handleOpen(id) {
+      this.showFlag = true
+      this.getList()
+      this.selectedId = id
+    },
     /** 查询库存记录列表 */
     getList() {
       this.loading = true;

@@ -213,6 +213,10 @@
       this.getProcess();
     },
     methods: {
+      handleOpen(id) {
+        this.showFlag = true
+        this.selectedTaskId = id
+      },
       /** 查询生产任务列表 */
       getList() {
         this.loading = true;
