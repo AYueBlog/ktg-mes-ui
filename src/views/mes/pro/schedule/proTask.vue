@@ -121,7 +121,7 @@
         <el-row>
           <el-col :span="12">
             <el-form-item label="排产数量" prop="quantity">
-              <el-input-number :min="1" v-model="form.quantity" placeholder="请输入排产数量" />
+              <el-input-number :min="1" :max="99999999" v-model="form.quantity" placeholder="请输入排产数量" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -139,7 +139,7 @@
           </el-col>
           <el-col :span="8">
             <el-form-item label="生产时长" prop="duration">
-              <el-input-number :min="1" :precision="0" :step="1" v-model="form.duration" @change="calculateEndTime" placeholder="请输入生产时长" />
+              <el-input-number :min="1" :max="99999999" :precision="0" :step="1" v-model="form.duration" @change="calculateEndTime" placeholder="请输入生产时长" />
             </el-form-item>
           </el-col>
           <el-col :span="8">
@@ -229,8 +229,7 @@ export default {
           { required: true, message: "工作站不能为空", trigger: "blur" }
         ],
         quantity: [
-          { required: true, message: "排产数量不能为空", trigger: "blur" },
-          { max: 14, message: "字段过长", trigger: "blur" }
+          { required: true, message: "排产数量不能为空", trigger: "blur" }
         ],
         startTime: [
           { required: true, message: "请选择开始生产日期",trigger: "blur"}
