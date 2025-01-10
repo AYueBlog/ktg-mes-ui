@@ -138,7 +138,7 @@
             </el-row>
             <el-row>
               <el-col :span="24">
-                <el-form-item label="面11积" prop="area">
+                <el-form-item label="面积" prop="area">
                   <el-input-number :min="0" :max="99999999" :percision="2" :step="1" v-model="form.area" placeholder="请输入面积" />
                 </el-form-item>
               </el-col>
