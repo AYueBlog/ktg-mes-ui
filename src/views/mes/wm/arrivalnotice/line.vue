@@ -110,7 +110,7 @@
           </el-col>
           <el-col :span="8">
             <el-form-item label="到货数量" prop="quantityArrival">
-              <el-input v-model="form.quantityArrival" placeholder="请输入到货数量" />
+              <el-input-number v-model="form.quantityArrival" max="99999999" placeholder="请输入到货数量" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -199,8 +199,7 @@ export default {
           { required: true, message: "产品物料编码不能为空", trigger: "blur" }
         ],
         quantityArrival: [
-          { required: true, message: "到货数量不能为空", trigger: "blur" },
-          { max: 12, message: "字段过长", trigger: "blur" }
+          { required: true, message: "到货数量不能为空", trigger: "blur" }
         ],
         remark: [
           { max: 250, message: "字段过长", trigger: "blur" }
