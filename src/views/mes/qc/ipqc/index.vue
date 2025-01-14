@@ -244,7 +244,7 @@
           </el-col>
           <el-col :span="8">
             <el-form-item label="检测数量" prop="quantityCheck">
-              <el-input v-model="form.quantityCheck" placeholder="请输入检测数量" />
+              <el-input-number v-model="form.quantityCheck" :max="99999999" placeholder="请输入检测数量" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -302,29 +302,29 @@
               </el-col>
               <el-col :span="8">
                 <el-form-item label="不合格数" prop="quantityUnqualified">
-                  <el-input-number v-model="form.quantityUnqualified" max="99999999" placeholder="请输入不合格数" />
+                  <el-input-number v-model="form.quantityUnqualified" :max="99999999" placeholder="请输入不合格数" />
                 </el-form-item>
               </el-col>
               <el-col :span="8">
                 <el-form-item label="合格品数量" prop="quantityQualified">
-                  <el-input-number v-model="form.quantityQualified" max="99999999" placeholder="请输入合格品数量" />
+                  <el-input-number v-model="form.quantityQualified" :max="99999999" placeholder="请输入合格品数量" />
                 </el-form-item>
               </el-col>
             </el-row>
             <el-row>
               <el-col :span="8">
                 <el-form-item label="致命缺陷数量" prop="crQuantity">
-                  <el-input-number v-model="form.crQuantity" max="99999999" placeholder="请输入致命缺陷数量" />
+                  <el-input-number v-model="form.crQuantity" :max="99999999" placeholder="请输入致命缺陷数量" />
                 </el-form-item>
               </el-col>
               <el-col :span="8">
                 <el-form-item label="严重缺陷数量" prop="majQuantity">
-                  <el-input-number v-model="form.majQuantity" max="99999999" placeholder="请输入严重缺陷数量" />
+                  <el-input-number v-model="form.majQuantity" :max="99999999" placeholder="请输入严重缺陷数量" />
                 </el-form-item>
               </el-col>
               <el-col :span="8">
                 <el-form-item label="轻微缺陷数量" prop="minQuantity">
-                  <el-input-number v-model="form.minQuantity" max="99999999" placeholder="请输入轻微缺陷数量" />
+                  <el-input-number v-model="form.minQuantity" :max="99999999" placeholder="请输入轻微缺陷数量" />
                 </el-form-item>
               </el-col>
             </el-row>

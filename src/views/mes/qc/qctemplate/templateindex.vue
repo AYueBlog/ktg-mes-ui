@@ -106,7 +106,7 @@
         <el-row>
             <el-col :span="12">
                 <el-form-item label="标准值" prop="standerVal">
-                    <el-input-number v-model="form.standerVal" max="99999999" placeholder="请输入标准值" />
+                    <el-input-number v-model="form.standerVal" :max="99999999" placeholder="请输入标准值" />
                 </el-form-item>
             </el-col>
             <el-col :span="12">

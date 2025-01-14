@@ -201,7 +201,7 @@
         <el-row>
           <el-col :span="8">
             <el-form-item label="箱长度" prop="packageLength">
-              <el-input v-model="form.packageLength" max="999999999" placeholder="请输入箱长度" class="input-with-select">
+              <el-input v-model="form.packageLength" :max="999999999" placeholder="请输入箱长度" class="input-with-select">
                 <el-select slot="append" class="width" v-model="form.sizeUnit">
                   <el-option
                       v-for="item in measureOptions"
