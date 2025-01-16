@@ -18,7 +18,7 @@
           icon="el-icon-edit"
           size="mini"
           :disabled="single"
-          @click="handleUpdate"          
+          @click="handleUpdate"
           v-hasPermi="['mes:wm:rtissue:edit']"
         >修改</el-button>
       </el-col>
@@ -37,7 +37,7 @@
     </el-row>
 
     <el-table v-loading="loading" :data="rtissuelineList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />     
+      <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="物料编码" width="120px" align="center" prop="itemCode" />
       <el-table-column label="物料名称" width="150px" align="center" prop="itemName" />
       <el-table-column label="规格型号" align="center" prop="specification" :show-overflow-tooltip="true"/>
@@ -68,7 +68,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -124,7 +124,7 @@
                 :options="warehouseOptions"
                 :props="warehouseProps"
                 @change="handleWarehouseChanged"
-              >                  
+              >
               </el-cascader>
             </el-form-item>
           </el-col>
@@ -231,7 +231,7 @@ export default {
       });
     },
     getWarehouseList(){
-      getTreeList().then( response =>{        
+      getTreeList().then( response =>{
         if(response.data){
           this.warehouseOptions = response.data.filter((el) =>{
               return el.warehouseCode.indexOf('VIR') == -1;
@@ -239,12 +239,12 @@ export default {
         }
         this.warehouseOptions.map(w =>{
           w.children.map(l =>{
-                  let lstr =JSON.stringify(l.children).replace(/locationId/g,'lId').replace(/areaId/g, 'pId').replace(/areaName/g,'pName');                  
+                  let lstr =JSON.stringify(l.children).replace(/locationId/g,'lId').replace(/areaId/g, 'pId').replace(/areaName/g,'pName');
                   l.children = JSON.parse(lstr);
           });
-            
-          let wstr = JSON.stringify(w.children).replace(/warehouseId/g,'wId').replace(/locationId/g, 'pId').replace(/locationName/g,'pName');  
-          w.children =  JSON.parse(wstr); 
+
+          let wstr = JSON.stringify(w.children).replace(/warehouseId/g,'wId').replace(/locationId/g, 'pId').replace(/locationName/g,'pName');
+          w.children =  JSON.parse(wstr);
 
         });
         let ostr=JSON.stringify(this.warehouseOptions).replace(/warehouseId/g,'pId').replace(/warehouseName/g, 'pName');
@@ -319,9 +319,9 @@ export default {
       const lineId = row.lineId || this.ids
       getRtissueline(lineId).then(response => {
         this.form = response.data;
-        this.warehouseInfo[0] = response.data.warehouseId;    
-        this.warehouseInfo[1] = response.data.locationId;    
-        this.warehouseInfo[2] = response.data.areaId;  
+        this.warehouseInfo[0] = response.data.warehouseId;
+        this.warehouseInfo[1] = response.data.locationId;
+        this.warehouseInfo[2] = response.data.areaId;
         this.open = true;
         this.title = "修改生产退料单行";
       });
@@ -374,19 +374,19 @@ export default {
           this.form.itemCode = obj.itemCode;
           this.form.itemName = obj.itemName;
           this.form.specification = obj.specification;
-          this.form.unitOfMeasure = obj.unitOfMeasure;  
-          this.form.batchCode = obj.batchCode;              
+          this.form.unitOfMeasure = obj.unitOfMeasure;
+          this.form.batchCode = obj.batchCode;
           this.form.quantityRt = obj.quantityOnhand;
           this.form.quantityMax = obj.quantityOnhand;
         }
     },
     //选择默认的仓库、库区、库位
-    handleWarehouseChanged(obj){      
+    handleWarehouseChanged(obj){
       if(obj !=null){
         debugger;
         this.form.warehouseId = obj[0];
         this.form.locationId = obj[1];
-        this.form.areaId = obj[2]; 
+        this.form.areaId = obj[2];
       }
     },
   }

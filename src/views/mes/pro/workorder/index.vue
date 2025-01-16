@@ -398,7 +398,7 @@
           <Workorderbom ref="bomlist" :optType="optType" :workorder="form" @handleAddSub="handleSubAdd" ></Workorderbom>
         </el-tab-pane>
         <el-tab-pane label="物料需求">
-
+          <WorkorderItemList ref="itemlist"  :workorder="form"></WorkorderItemList>
         </el-tab-pane>
       </el-tabs>
       <div slot="footer" class="dialog-footer">

@@ -201,7 +201,7 @@
         <el-row>
           <el-col :span="8">
             <el-form-item label="箱长度" prop="packageLength">
-              <el-input v-model="form.packageLength" placeholder="请输入箱长度" class="input-with-select">
+              <el-input v-model="form.packageLength" :max="999999999" placeholder="请输入箱长度" class="input-with-select">
                 <el-select slot="append" class="width" v-model="form.sizeUnit">
                   <el-option
                       v-for="item in measureOptions"
@@ -352,21 +352,21 @@ export default {
         invoiceCode: [
           { max: 100, message: "字段过长", trigger: "blur" }
         ],
-        packageLength: [
-          { max: 12, message: "字段过长", trigger: "blur" }
-        ],
-        packageWidth: [
-          { max: 12, message: "字段过长", trigger: "blur" }
-        ],
-        packageHeight: [
-          { max: 12, message: "字段过长", trigger: "blur" }
-        ],
-        netWeight: [
-          { max: 12, message: "字段过长", trigger: "blur" }
-        ],
-        crossWeight: [
-          { max: 12, message: "字段过长", trigger: "blur" }
-        ],
+        // packageLength: [
+        //   { max: 12, message: "字段过长", trigger: "blur" }
+        // ],
+        // packageWidth: [
+        //   { max: 12, message: "字段过长", trigger: "blur" }
+        // ],
+        // packageHeight: [
+        //   { max: 12, message: "字段过长", trigger: "blur" }
+        // ],
+        // netWeight: [
+        //   { max: 12, message: "字段过长", trigger: "blur" }
+        // ],
+        // crossWeight: [
+        //   { max: 12, message: "字段过长", trigger: "blur" }
+        // ],
         inspectorName: [
           { max: 32, message: "字段过长", trigger: "blur" }
         ],

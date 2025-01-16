@@ -520,6 +520,7 @@ export default {
         }
     },
     handleSelectClient(){
+      this.$refs["form"].clearValidate()
       this.$refs.clientSelect.handleOpen(this.form.clientId)
     },
     //客户选择弹出框

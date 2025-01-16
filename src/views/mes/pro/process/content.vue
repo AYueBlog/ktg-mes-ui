@@ -72,7 +72,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -87,7 +87,7 @@
         <el-row >
             <el-col :span="12">
                 <el-form-item label="顺序编号" prop="orderNum">
-                    <el-input-number :min="1" v-model="form.orderNum" placeholder="请输入顺序编号" />
+                    <el-input-number :min="1" :max="999999" v-model="form.orderNum" placeholder="请输入顺序编号" />
                 </el-form-item>
             </el-col>
             <el-col :span="12">

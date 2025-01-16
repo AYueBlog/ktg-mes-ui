@@ -106,7 +106,7 @@
         <el-row>
             <el-col :span="12">
                 <el-form-item label="标准值" prop="standerVal">
-                    <el-input v-model="form.standerVal" placeholder="请输入标准值" />
+                    <el-input-number v-model="form.standerVal" :max="99999999" placeholder="请输入标准值" />
                 </el-form-item>
             </el-col>
             <el-col :span="12">
@@ -219,9 +219,6 @@ export default {
         ],
         checkMethod: [
           { max: 250, message: "字段过长", trigger: "blur" }
-        ],
-        standerVal: [
-          { max: 12, message: "字段过长", trigger: "blur" }
         ],
         docUrl: [
           { max: 100, message: "字段过长", trigger: "blur" }

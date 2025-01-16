@@ -92,7 +92,7 @@
         <el-row>
           <el-col :span="8">
             <el-form-item label="入库数量" prop="quantityRecived">
-              <el-input-number :min="0.01" v-model="form.quantityRecived" placeholder="请输入入库数量" />
+              <el-input-number :min="0.01" :max="99999999" v-model="form.quantityRecived" placeholder="请输入入库数量" />
             </el-form-item>
           </el-col>
           <el-col :span="8">
