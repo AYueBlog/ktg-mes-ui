@@ -393,12 +393,12 @@
           </el-col>
         </el-row>
       </el-form>
-      <el-tabs type="border-card" v-if="form.workorderId != null">
-        <el-tab-pane label="BOM组成">
+      <el-tabs type="border-card" v-if="form.workorderId != null" v-model="activeName" @tab-click="handleClickTab">
+        <el-tab-pane label="BOM组成" name="bom">
           <Workorderbom ref="bomlist" :optType="optType" :workorder="form" @handleAddSub="handleSubAdd" ></Workorderbom>
         </el-tab-pane>
-        <el-tab-pane label="物料需求">
-          <WorkorderItemList ref="itemlist"  :workorder="form"></WorkorderItemList>
+        <el-tab-pane label="物料需求" name="item">
+          <WorkorderItemList ref="itemlist"  :workorder="form" :itemStatus="itemStatus"></WorkorderItemList>
         </el-tab-pane>
       </el-tabs>
       <div slot="footer" class="dialog-footer">
@@ -436,6 +436,8 @@ export default {
   },
   data() {
     return {
+      itemStatus: false,
+      activeName: 'bom',
       //自动生成编码
       autoGenFlag:false,
       optType: undefined,
@@ -525,6 +527,13 @@ export default {
     this.getList();
   },
   methods: {
+    handleClickTab(tab) {
+      if (tab.name == 'item') {
+        this.itemStatus = true
+      } else {
+        this.itemStatus = false
+      }
+    },
     /** 查询生产工单列表 */
     getList() {
       this.loading = true;
