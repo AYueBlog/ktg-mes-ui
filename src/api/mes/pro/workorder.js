@@ -67,3 +67,12 @@ export function dofinish(workorderId){
     method: 'put'
   })
 }
+
+// 首页查询生产工单列表
+export function getHomeList(query) {
+  return request({
+    url: '/mes/pro/workorder/getHomeList',
+    method: 'get',
+    params: query
+  })
+}
