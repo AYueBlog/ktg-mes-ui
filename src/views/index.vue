@@ -40,20 +40,20 @@
                 <span>{{ parseTime(scope.row.requestDate, '{y}-{m}-{d}') }}</span>
               </template>
             </el-table-column>
-            <el-table-column label="工序进度" align="center" width="500">
+            <el-table-column label="工序进度" align="center" width="200">
               <template slot-scope="scope">
-                <div style="display: flex;">
-                  <span v-for="(item, index) in scope.row.routeHomg">
-                    <span style="display: flex">
-                      <span style="line-height: 70px; text-align: center;color: #5e75ff" v-if="index != 0">--------</span>
-                      <span style="display: flex; flex-direction: column;margin: 0 5px">
+                  <div style="display: flex;width: 100%;overflow:auto;">
+                  <div v-for="(item, index) in scope.row.routeHomg" style="flex-shrink: 0;">
+                    <div style="display: flex">
+                      <div style="line-height: 70px; text-align: center;color: #5e75ff;flex-shrink:0;" v-if="index != 0">--------</div>
+                      <div style="display: flex; flex-direction: column;margin: 0 5px">
                         <el-progress :height="70" :width="70" type="circle" :percentage="(item.completeNumber/item.total)*100" :color="colors"></el-progress>
                         <el-tooltip class="item" effect="dark" :content="item.processName" placement="bottom">
-                          <span style="display: inline-block;width: 65px;overflow: hidden;text-overflow: ellipsis;white-space: nowrap">{{ item.processName }}</span>
+                          <span style="display: inline-block;width: 55px;overflow: hidden;text-overflow: ellipsis;white-space: nowrap">{{ item.processName }}</span>
                         </el-tooltip>
-                      </span>
-                    </span>
-                  </span>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </template>
             </el-table-column>
