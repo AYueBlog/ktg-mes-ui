@@ -12,10 +12,9 @@
           <el-button
             size="mini"
             type="text"
-            icon="el-icon-edit"
+            icon="el-icon-position"
             @click="handleSkip(scope.row)"
-            v-hasPermi="['mes:md:mditem:edit']"
-          >修改</el-button>
+          >跳转</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -71,7 +70,7 @@ export default {
     },
     /** 点击跳转按钮 */
     handleSkip(row) {
-      console.log(row, '点击跳转按钮');
+      this.$emit('handleSkip', row)
     },
   }
 };

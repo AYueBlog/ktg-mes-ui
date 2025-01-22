@@ -356,9 +356,9 @@
           </el-col>
         </el-row>
       </el-form>
-      <el-tabs type="border-card" v-model="activeName" @tab-click="handleClick">
+      <el-tabs type="border-card" v-model="activeName" v-if="optType != 'add'" @tab-click="handleClick">
         <el-tab-pane label="物料清单" name="item">
-          <Item ref="itemList" :optType="optType" :vendorId="form.vendorId"></Item>
+          <Item ref="itemList" @handleSkip="handleSkip" :optType="optType" :vendorId="form.vendorId"></Item>
         </el-tab-pane>
         <el-tab-pane label="采购记录" name="purchase">
           <Purchase ref="PurchaseList" :optType="optType" :vendorId="form.vendorId"></Purchase>
@@ -555,6 +555,10 @@ export default {
     this.getList();
   },
   methods: {
+    handleSkip() {
+      this.cancel()
+      this.$router.push("/mes/wm/arrivalnotice")
+    },
     handleClick(tab) {
       if (tab.name == 'item') {
         this.$refs.itemList.handleOpen(this.form.vendorId)
