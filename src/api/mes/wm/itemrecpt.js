@@ -60,3 +60,19 @@ export function delItemrecpt(recptId) {
     method: 'delete'
   })
 }
+
+// 根据供应商Id查询物料数据
+export function getItem(vendorId) {
+  return request({
+    url: '/mes/wm/itemrecpt/getItem/' + vendorId,
+    method: 'get'
+  })
+}
+
+// 根据供应商Id查询采购记录
+export function getProcurementRecord(vendorId) {
+  return request({
+    url: '/mes/wm/itemrecpt/getProcurementRecord/' + vendorId,
+    method: 'get'
+  })
+}
