@@ -1,7 +1,15 @@
 <template>
   <div class="app-container">
     <el-table v-loading="loading" :data="recordList">
-      <el-table-column label="入库编号" align="center" prop="recptCode" width="120px" :show-overflow-tooltip="true" />
+      <el-table-column label="入库编号" align="center" prop="recptCode" width="120px" :show-overflow-tooltip="true">
+        <template slot-scope="scope">
+          <el-button
+            size="mini"
+            type="text"
+            @click="handleView(scope.row)"
+          >{{scope.row.recptCode}}</el-button>
+        </template>
+      </el-table-column>
       <el-table-column label="入库名称" align="center" prop="recptName" />
       <el-table-column label="采购订单号" align="center" prop="poCode" />
       <el-table-column label="物料编码" align="center" prop="itemCode" width="120px" :show-overflow-tooltip="true" />
@@ -50,6 +58,15 @@ export default {
     this.getList(this.vendorId);
   },
   methods: {
+    handleView(row) {
+      this.$emit('handleSkip', row)
+      this.$router.push({
+        path: '/mes/wm/purchaseInventory/form',
+        query: {
+          id: row.recptId
+        }
+      })
+    },
     handleOpen(vendorId) {
       this.getList(vendorId)
     },

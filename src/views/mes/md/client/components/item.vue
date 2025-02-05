@@ -1,7 +1,15 @@
 <template>
   <div class="app-container">
     <el-table v-loading="loading" :data="itemList">
-      <el-table-column label="物料编码" align="center" width="120px" prop="itemCode" />
+      <el-table-column label="物料编码" align="center" width="120px" prop="itemCode">
+        <template slot-scope="scope">
+          <el-button
+            size="mini"
+            type="text"
+            @click="handleView(scope.row)"
+          >{{scope.row.itemCode}}</el-button>
+        </template>
+      </el-table-column>
       <el-table-column label="物料名称" align="center" prop="itemName" :show-overflow-tooltip="true"/>
       <el-table-column label="规格型号" align="center" prop="specification" :show-overflow-tooltip="true"/>
       <el-table-column label="单位" align="center" prop="unitOfMeasure" />
@@ -47,6 +55,15 @@ export default {
     this.getList(this.clientId);
   },
   methods: {
+    handleView(row) {
+      this.$emit('handleSkip', row)
+      this.$router.push({
+        path: '/mes/md/item/form',
+        query: {
+          id: row.itemId
+        }
+      })
+    },
     handleOpen(vendorId) {
       this.getList(vendorId)
     },

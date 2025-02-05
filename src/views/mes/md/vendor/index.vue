@@ -361,7 +361,7 @@
           <Item ref="itemList" @handleSkip="handleSkip" :optType="optType" :vendorId="form.vendorId"></Item>
         </el-tab-pane>
         <el-tab-pane label="采购记录" name="purchase">
-          <Purchase ref="PurchaseList" :optType="optType" :vendorId="form.vendorId"></Purchase>
+          <Purchase ref="PurchaseList" @handleSkip="handleSkip" :optType="optType" :vendorId="form.vendorId"></Purchase>
         </el-tab-pane>
       </el-tabs>
       <div slot="footer" class="dialog-footer">
@@ -557,7 +557,6 @@ export default {
   methods: {
     handleSkip() {
       this.cancel()
-      this.$router.push("/mes/wm/arrivalnotice")
     },
     handleClick(tab) {
       if (tab.name == 'item') {
@@ -653,6 +652,7 @@ export default {
         this.open = true;
         this.title = "查看供应商";
         this.optType = "view";
+        this.activeName = "item"
         this.getBarcodeUrl();
         this.$refs.itemList.handleOpen(vendorId)
       });
@@ -666,7 +666,9 @@ export default {
         this.open = true;
         this.title = "修改供应商";
         this.optType = "edit";
+        this.activeName = "item"
         this.getBarcodeUrl();
+        this.$refs.itemList.handleOpen(vendorId)
       });
     },
     /** 提交按钮 */

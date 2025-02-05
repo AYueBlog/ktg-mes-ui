@@ -260,7 +260,49 @@ export const dynamicRoutes = [
         meta: {title: '打印模板编辑',activeMenu: '/print/printtemplate/edit'}
       }
     ]
-  }
+  },
+  {
+    path: '/mes/md/item',
+    component: Layout,
+    hidden: true,
+    permissions: ['mes:md:mditem:edit'],
+    children: [
+      {
+        path: 'form',
+        component: () => import('@/views/mes/md/mditem/form.vue'),
+        name: 'itemForm',
+        meta: { title: '物料详情', activeMenu: '/mes/md/item/form' }
+      }
+    ]
+  },
+
+  {
+    path: '/mes/wm/purchaseInventory',
+    component: Layout,
+    hidden: true,
+    permissions: ['mes:wm:itemrecpt:edit'],
+    children: [
+      {
+        path: 'form',
+        component: () => import('@/views/mes/wm/itemrecpt/form.vue'),
+        name: 'itemrecptForm',
+        meta: { title: '采购入库详情', activeMenu: '/mes/wm/itemrecpt/form' }
+      }
+    ]
+  },
+  {
+    path: '/mes/wm/saleOutbound',
+    component: Layout,
+    hidden: true,
+    children: [
+      {
+        path: 'form',
+        component: () => import('@/views/mes/wm/productsalse/form.vue'),
+        name: 'productsalseForm',
+        meta: { title: '销售出库详情', activeMenu: '/mes/wm/productsalse/form' }
+      }
+    ]
+  },
 ]
 
 // 防止连续点击多次路由报错

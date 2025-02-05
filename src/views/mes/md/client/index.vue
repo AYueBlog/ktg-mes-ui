@@ -347,10 +347,10 @@
       </el-form>
       <el-tabs type="border-card" v-model="activeName" v-if="optType != 'add'" @tab-click="handleClick">
         <el-tab-pane label="产品清单" name="item">
-          <Item ref="itemList" :optType="optType" :clientId="form.clientId"></Item>
+          <Item ref="itemList" @handleSkip="handleSkip" :optType="optType" :clientId="form.clientId"></Item>
         </el-tab-pane>
         <el-tab-pane label="销售记录" name="salesRecord">
-          <SalesRecord ref="salesRecordList" :optType="optType" :clientId="form.clientId"></SalesRecord>
+          <SalesRecord ref="salesRecordList" @handleSkip="handleSkip" :optType="optType" :clientId="form.clientId"></SalesRecord>
         </el-tab-pane>
       </el-tabs>
       <div slot="footer" class="dialog-footer">
@@ -549,7 +549,6 @@ export default {
   methods: {
     handleSkip() {
       this.cancel()
-      this.$router.push("/mes/wm/arrivalnotice")
     },
     handleClick(tab) {
       if (tab.name === 'item') {
@@ -642,6 +641,8 @@ export default {
         this.open = true;
         this.title = "查看客户";
         this.optType = "view";
+        this.activeName = 'item'
+        this.$refs.itemList.handleOpen(this.form.clientId)
       });
     },
     /** 修改按钮操作 */
@@ -653,6 +654,8 @@ export default {
         this.open = true;
         this.title = "修改客户";
         this.optType = "edit";
+        this.activeName = 'item'
+        this.$refs.itemList.handleOpen(this.form.clientId)
       });
     },
     /** 提交按钮 */

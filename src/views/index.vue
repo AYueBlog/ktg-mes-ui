@@ -24,23 +24,18 @@
                 >{{scope.row.workorderCode}}</el-button>
               </template>
             </el-table-column>
-            <el-table-column label="订单编号" width="140" align="center" prop="sourceCode" />
-            <el-table-column label="工单名称" width="140" align="center" prop="workorderName" :show-overflow-tooltip="true"/>
+            <el-table-column label="订单编号" align="center" prop="sourceCode" />
+            <el-table-column label="工单名称" align="center" prop="workorderName" :show-overflow-tooltip="true"/>
             <el-table-column label="产品编号" width="120" align="center" prop="productCode" />
-            <el-table-column label="产品名称" width="250px" align="center" prop="productName" :show-overflow-tooltip="true"/>
+            <el-table-column label="产品名称" align="center" prop="productName" :show-overflow-tooltip="true"/>
             <el-table-column label="规格型号" width="140" align="center" prop="productSpc" :show-overflow-tooltip="true"/>
             <el-table-column label="单位" width="140" align="center" prop="unitOfMeasure" />
-            <!--                <el-table-column label="生产进度" align="center" width="200px" >-->
-            <!--                    <template slot-scope="scope">-->
-            <!--                        <el-progress :text-inside="true" :stroke-width="20" :percentage="parseFloat(((scope.row.quantityProduced/scope.row.quantity*100).toFixed(2)))>100?100:parseFloat(((scope.row.quantityProduced/scope.row.quantity*100).toFixed(2)))"></el-progress>-->
-            <!--                    </template>-->
-            <!--                </el-table-column>-->
-            <el-table-column label="需求日期" width="140" align="center" prop="requestDate">
+            <el-table-column label="需求日期" align="center" prop="requestDate">
               <template slot-scope="scope">
                 <span>{{ parseTime(scope.row.requestDate, '{y}-{m}-{d}') }}</span>
               </template>
             </el-table-column>
-            <el-table-column label="工序进度" align="center" width="200">
+            <el-table-column label="工序进度" align="center" width="250">
               <template slot-scope="scope">
                   <div style="display: flex;width: 100%;overflow:auto;">
                   <div v-for="(item, index) in scope.row.routeHomg" style="flex-shrink: 0;">

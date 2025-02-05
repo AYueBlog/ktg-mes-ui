@@ -1,16 +1,29 @@
 <template>
   <div class="app-container">
     <el-table v-loading="loading" :data="recordList">
-      <el-table-column label="出库单编号" align="center" prop="salseCode" width="120px" :show-overflow-tooltip="true" />
-      <el-table-column label="出库单名称" align="center" prop="salseName" :show-overflow-tooltip="true" />
-      <el-table-column label="销售订单编号" align="center" prop="soCode" />
-      <el-table-column label="出库日期" align="center" prop="salseDate" width="120px" />
-      <el-table-column label="产品编码" align="center" prop="itemCode" :show-overflow-tooltip="true" />
-      <el-table-column label="产品名称" align="center" prop="itemName" :show-overflow-tooltip="true" />
-      <el-table-column label="规格型号" align="center" prop="specification" />
-      <el-table-column label="单位" align="center" prop="unitOfMeasure" />
-      <el-table-column label="出库数量" align="center" prop="quantitySalse" />
-      <el-table-column label="批次号" align="center" prop="batchCode" />
+      <el-table-column label="出库单编号" width="150px" align="center" prop="salseCode" >
+        <template slot-scope="scope">
+          <el-button
+            size="mini"
+            type="text"
+            @click="handleView(scope.row)"
+          >{{scope.row.salseCode}}</el-button>
+        </template>
+      </el-table-column>
+      <el-table-column label="出库单名称" width="150px" align="center" prop="salseName" />
+      <el-table-column label="销售订单编号" width="120px" align="center" prop="soCode" />
+      <el-table-column label="客户编码" align="center" prop="clientCode" />
+      <el-table-column label="客户名称" align="center" prop="clientName" />
+      <el-table-column label="出库日期" align="center" prop="salseDate" width="180">
+        <template slot-scope="scope">
+          <span>{{ parseTime(scope.row.salseDate, '{y}-{m}-{d}') }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="单据状态" align="center" prop="status">
+        <template slot-scope="scope">
+          <dict-tag :options="dict.type.mes_order_status" :value="scope.row.status"/>
+        </template>
+      </el-table-column>
     </el-table>
 
     <pagination
@@ -27,7 +40,8 @@
 import {getSaleRecord} from "@/api/mes/wm/productsalse";
 
 export default {
-  name: "Bom",
+  name: "productsalseForm",
+  dicts: ['sys_yes_no','mes_item_product', 'mes_order_status'],
   data() {
     return {
       // 遮罩层
@@ -51,6 +65,15 @@ export default {
     this.getList(this.clientId);
   },
   methods: {
+    handleView(row) {
+      this.$emit('handleSkip', row)
+      this.$router.push({
+        path: '/mes/wm/saleOutbound/form',
+        query: {
+          id: row.salseId
+        }
+      })
+    },
     handleOpen(vendorId) {
       this.getList(vendorId)
     },
