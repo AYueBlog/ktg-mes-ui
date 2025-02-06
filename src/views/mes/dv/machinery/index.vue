@@ -216,7 +216,7 @@
               </el-col>
             </el-row>
             <el-row>
-              <el-col :span="24">
+              <el-col :span="12">
                 <el-form-item label="所属车间" prop="workshopId">
                   <el-select v-model="form.workshopId" @change="changeWorkshop" placeholder="请选择车间">
                     <el-option
@@ -224,6 +224,18 @@
                         :key="item.workshopId"
                         :label="item.workshopName"
                         :value="item.workshopId"
+                    ></el-option>
+                  </el-select>
+                </el-form-item>
+              </el-col>
+              <el-col :span="12">
+                <el-form-item label="设备状态" prop="status">
+                  <el-select v-model="form.status" placeholder="请选择设备状态">
+                    <el-option
+                      v-for="item in dict.type.mes_machinery_status"
+                      :key="item.value"
+                      :label="item.label"
+                      :value="item.value"
                     ></el-option>
                   </el-select>
                 </el-form-item>
@@ -299,6 +311,7 @@ import Treeselect from "@riophae/vue-treeselect";
 import "@riophae/vue-treeselect/dist/vue-treeselect.css";
 import BarcodeImg from "@/components/barcodeImg/index.vue"
 import {getBarcodeUrl} from "@/api/mes/wm/barcode";
+import { option } from "runjs";
 
 export default {
   name: "Machinery",
