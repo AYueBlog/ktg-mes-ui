@@ -156,7 +156,9 @@
       <el-tab-pane label="BOM组成">
         <ItemBom :optType="optType" :itemId="form.itemId"></ItemBom>
       </el-tab-pane>
-      <el-tab-pane v-if="form.batchFlag =='Y'" label="批次属性"></el-tab-pane>
+      <el-tab-pane v-if="form.batchFlag =='Y'" label="批次属性">
+        <BatchConfig :itemId="form.itemId" :optType="optType"></BatchConfig>
+      </el-tab-pane>
       <el-tab-pane label="替代品"></el-tab-pane>
       <el-tab-pane label="SIP">
         <SIPTab :itemId="form.itemId" :optType="optType"></SIPTab>
@@ -174,6 +176,7 @@ import BarcodeImg from "@/components/barcodeImg/index.vue";
 import SIPTab from "@/views/mes/md/mditem/components/sip.vue";
 import ItemBom from "@/views/mes/md/mditem/components/itembom.vue";
 import Treeselect from "@riophae/vue-treeselect";
+import BatchConfig from "./components/batch.vue";
 import {genCode} from "@/api/system/autocode/rule";
 import {listAllUnitmeasure} from "@/api/mes/md/unitmeasure";
 import {treeselect} from "@/api/mes/md/itemtype";
@@ -181,7 +184,7 @@ import {getMdItem} from "@/api/mes/md/mdItem";
 
 export default {
   name: "itemForm",
-  components: {ItemBom, SIPTab, Treeselect, BarcodeImg, SOPTab},
+  components: {ItemBom, SIPTab, Treeselect, BarcodeImg, SOPTab, BatchConfig},
   dicts: ['sys_yes_no','mes_item_product'],
   data() {
     return {
