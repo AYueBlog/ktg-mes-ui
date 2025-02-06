@@ -42,3 +42,12 @@ export function delRepair(repairId) {
     method: 'delete'
   })
 }
+
+// 根据设备编码查询设备维修单列表
+export function getRepairList(query) {
+  return request({
+    url: '/mes/dv/repair/getRepairList',
+    method: 'get',
+    params: query
+  })
+}

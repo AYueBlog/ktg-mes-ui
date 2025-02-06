@@ -148,6 +148,7 @@
                 <el-form-item label="负责人" prop="charge">
                   <el-input v-model="form.charge" readonly @click.native="handleCharge" placeholder="请输入负责人" />
                 </el-form-item>
+                <UserSingleSelect ref="userSelect" @onSelected="onUserSelected"></UserSingleSelect>
               </el-col>
             </el-row>
             <el-row>
@@ -188,40 +189,6 @@
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
-
-    <!--  选择  -->
-    <el-dialog :title="userTitle" :visible.sync="userOpen" width="960px" @close="cacelUser" append-to-body>
-      <el-table
-        ref="singleTable"
-        v-loading="loading"
-        :data="userList"
-        highlight-current-row
-        @current-change="handleCurrentChange">
-        <el-table-column label="用户编号" align="center" key="userId" prop="userId" />
-        <el-table-column label="用户名称" align="center" key="userName" prop="userName" :show-overflow-tooltip="true" />
-        <el-table-column label="用户昵称" align="center" key="nickName" prop="nickName" :show-overflow-tooltip="true" />
-        <el-table-column label="部门" align="center" key="deptName" prop="dept.deptName" :show-overflow-tooltip="true" />
-        <el-table-column label="手机号码" align="center" key="phonenumber" prop="phonenumber" width="120" />
-        <el-table-column label="状态" align="center" key="status" />
-        <el-table-column label="创建时间" align="center" prop="createTime" width="160">
-          <template slot-scope="scope">
-            <span>{{ parseTime(scope.row.createTime) }}</span>
-          </template>
-        </el-table-column>
-      </el-table>
-
-      <pagination
-        v-show="userTotal>0"
-        :total="userTotal"
-        :page.sync="userQuery.pageNum"
-        :limit.sync="userQuery.pageSize"
-        @pagination="getUserList"
-      />
-      <div slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="submitForm" v-if="optType !='view'">确 定</el-button>
-        <el-button @click="cancel">取 消</el-button>
-      </div>
-    </el-dialog>
   </div>
 </template>
 
@@ -231,21 +198,17 @@ import {genCode} from "@/api/system/autocode/rule"
 import BarcodeImg from "@/components/barcodeImg/index.vue"
 import {getBarcodeUrl} from "@/api/mes/wm/barcode";
 import {listUser} from "@/api/system/user";
+import UserSingleSelect from "@/components/userSelect/single.vue";
 export default {
-  components:{BarcodeImg},
+  components:{UserSingleSelect, BarcodeImg},
   name: "Workshop",
   dicts: ['sys_yes_no'],
   data() {
     return {
-      userTotal: 0,
-      userTitle: '用户选择',
-      userOpen: false,
       autoGenFlag:false,
       optType: undefined,
       // 遮罩层
       loading: true,
-      // 用户数据
-      userList: [],
       // 选中数组
       ids: [],
       // 非单个禁用
@@ -301,44 +264,22 @@ export default {
           { max: 250, message: '长度必须小于250个字符', trigger: 'blur' }
         ]
       },
-      userQuery: {
-        pageNum: 1,
-        pageSize: 10,
-      }
     };
   },
   created() {
     this.getList();
   },
   methods: {
-    cacelUser(row) {
-      this.$refs.singleTable.setCurrentRow(row);
-      this.userOpen = false
-    },
     /** 选择用户 */
-    handleCurrentChange(val) {
+    onUserSelected(val) {
       if (val) {
         this.form.charge = val.nickName
         this.form.chargeId = val.userId
-        this.cacelUser()
       }
     },
     /** 点击负责人输入框 */
     handleCharge() {
-      this.userOpen = true
-      this.userQuery.pageNum = 1
-      this.userQuery.pageSize = 10
-      this.getUserList()
-    },
-    /** 查询用户列表 */
-    getUserList() {
-      this.loading = true;
-      listUser(this.userQuery, this.dateRange).then(response => {
-          this.userList = response.rows;
-          this.userTotal = response.total;
-          this.loading = false;
-        }
-      );
+      this.$refs.userSelect.showFlag = true;
     },
     /** 查询车间列表 */
     getList() {

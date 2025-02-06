@@ -263,6 +263,17 @@
           </el-col>
         </el-row>
       </el-form>
+      <el-tabs type="border-card" v-model="activeName" v-if="optType != 'add'" @tab-click="handleActive">
+        <el-tab-pane label="点检记录" name="check">
+          <CheckPlan ref="checkList" />
+        </el-tab-pane>
+        <el-tab-pane label="保养记录" name="maintenance">
+          <CheckPlan ref="maintenanceList" />
+        </el-tab-pane>
+        <el-tab-pane label="维修记录" name="repair">
+          <Repair ref="repairList" />
+        </el-tab-pane>
+      </el-tabs>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm" v-if="optType !='view'">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
@@ -309,16 +320,19 @@ import {genCode} from "@/api/system/autocode/rule"
 import { getToken } from "@/utils/auth";
 import Treeselect from "@riophae/vue-treeselect";
 import "@riophae/vue-treeselect/dist/vue-treeselect.css";
-import BarcodeImg from "@/components/barcodeImg/index.vue"
+import BarcodeImg from "@/components/barcodeImg/index.vue";
+import CheckPlan from "@/views/mes/dv/machinery/components/Checkplan.vue"
+import Repair from "@/views/mes/dv/machinery/components/Repair.vue"
 import {getBarcodeUrl} from "@/api/mes/wm/barcode";
 import { option } from "runjs";
 
 export default {
   name: "Machinery",
   dicts: ['sys_yes_no','mes_machinery_status'],
-  components: { Treeselect,BarcodeImg },
+  components: { Treeselect,BarcodeImg, CheckPlan, Repair },
   data() {
     return {
+      activeName: "check",
       //自动生成编码
       autoGenFlag:false,
       optType: undefined,
@@ -346,8 +360,6 @@ export default {
       open: false,
       // 设备类型名称
       machineryTypeName: undefined,
-      //自动生成物料编码标识
-      autoGenFlag: false,
       // 表单参数
       form: {},
       defaultProps: {
@@ -425,6 +437,21 @@ export default {
     this.getTreeselect();
   },
   methods: {
+    handleActive (tab) {
+      const query = {}
+      query.machineryCode = this.form.machineryCode
+      if (tab.name == "check") {
+        query.planType = "CHECK"
+        this.$refs.checkList.getOpen(query)
+      }
+      if (tab.name == "maintenance") {
+        query.planType = "MAINTEN"
+        this.$refs.maintenanceList.getOpen(query)
+      }
+      if (tab.name == "repair") {
+        this.$refs.repairList.getOpen(query)
+      }
+    },
     changeWorkshop(val) {
       const workshop = this.workshopOptions.filter(item => item.workshopId == val)
       this.form.workshopId = workshop[0].workshopId
@@ -532,8 +559,14 @@ export default {
         this.open = true;
         this.title = "查看设备信息";
         this.optType = "view";
+        this.activeName = "check"
+        const query = {
+          machineryCode: this.form.machineryCode,
+          planType: "CHECK"
+        }
         this.$nextTick(()=>{
           this.$refs.barcodeImg.getBarcode();
+          this.$refs.checkList.getOpen(query)
         })
       });
     },
@@ -561,8 +594,14 @@ export default {
         this.open = true;
         this.title = "修改设备";
         this.optType = "edit";
+        this.activeName = "check"
+        const query = {
+          machineryCode: this.form.machineryCode,
+          planType: "CHECK"
+        }
         this.$nextTick(()=>{
           this.$refs.barcodeImg.getBarcode();
+          this.$refs.checkList.getOpen(query)
         })
       });
     },
