@@ -122,6 +122,16 @@
       <el-table-column label="库位位置X" align="center" prop="positionX" />
       <el-table-column label="库位位置y" align="center" prop="positionY" />
       <el-table-column label="库位位置z" align="center" prop="positionZ" />
+      <el-table-column label="允许产品混放" align="center" prop="productMixing" >
+        <template slot-scope="scope">
+          <dict-tag :options="dict.type.sys_yes_no" :value="scope.row.productMixing"/>
+        </template>
+      </el-table-column>
+      <el-table-column label="允许批次混放" align="center" prop="batchMixing" >
+        <template slot-scope="scope">
+          <dict-tag :options="dict.type.sys_yes_no" :value="scope.row.batchMixing"/>
+        </template>
+      </el-table-column>
       <el-table-column label="是否启用" align="center" prop="enableFlag" >
         <template slot-scope="scope">
           <dict-tag :options="dict.type.sys_yes_no" :value="scope.row.enableFlag"/>
@@ -219,6 +229,35 @@
                     >{{dict.label}}</el-radio>
                   </el-radio-group>
                   <el-radio-group v-model="form.enableFlag" v-else>
+                    <el-radio
+                      v-for="dict in dict.type.sys_yes_no"
+                      :key="dict.value"
+                      :label="dict.value"
+                    >{{dict.label}}</el-radio>
+                  </el-radio-group>
+                </el-form-item>
+              </el-col>
+              <el-col :span="12">
+                <el-form-item label="是否冻结" prop="frozenFlag">
+                  <el-switch v-model="form.frozenFlag" active-color="#13ce66" active-text="是" inactive-text="否" active-value="Y" inactive-value="N"></el-switch>
+                </el-form-item>
+              </el-col>
+            </el-row>
+            <el-row>
+              <el-col :span="12">
+                <el-form-item label="允许产品混放" prop="productMixing">
+                  <el-radio-group v-model="form.productMixing">
+                    <el-radio
+                      v-for="dict in dict.type.sys_yes_no"
+                      :key="dict.value"
+                      :label="dict.value"
+                    >{{dict.label}}</el-radio>
+                  </el-radio-group>
+                </el-form-item>
+              </el-col>
+              <el-col :span="12">
+                <el-form-item label="允许批次混放" prop="batchMixing">
+                  <el-radio-group v-model="form.batchMixing">
                     <el-radio
                       v-for="dict in dict.type.sys_yes_no"
                       :key="dict.value"
