@@ -31,7 +31,7 @@
       <el-table-column label="物料编码" align="center" prop="bomItemCode" />
       <el-table-column label="物料名称" align="center" prop="bomItemName" :show-overflow-tooltip="true" />
       <el-table-column label="规格" align="center" prop="bomItemSpec" :show-overflow-tooltip="true" />
-      <el-table-column label="单位" width="60px" align="center" prop="unitOfMeasure" />
+      <el-table-column label="单位" width="60px" align="center" prop="unitName" />
       <el-table-column label="使用比例" width="90px" align="center" prop="quantity" />
       <el-table-column label="备注" align="center" prop="remark" :show-overflow-tooltip="true" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width" v-if="optType !='view'">
@@ -74,8 +74,8 @@
         <el-form-item label="BOM物料规格" prop="bomItemSpec">
           <el-input v-model="form.bomItemSpec" readonly type="textarea" placeholder="请输入内容" />
         </el-form-item>
-        <el-form-item label="BOM物料单位" prop="unitOfMeasure">
-          <el-input v-model="form.unitOfMeasure" readonly placeholder="请输入BOM物料单位" />
+        <el-form-item label="BOM物料单位" prop="unitName">
+          <el-input v-model="form.unitName" readonly placeholder="请输入BOM物料单位" />
         </el-form-item>
         <el-form-item label="物料使用比例" prop="quantity">
           <el-input-number  :precision="4" :step="0.1" :min="0"  v-model="form.quantity" placeholder="请输入物料使用比例" />
@@ -251,7 +251,7 @@ components: { ItemSelect },
     },
     //物料选择弹出框
     onItemSelected(obj){
-        debugger;
+      console.log(obj, '-----obj----===')
         this.form.itemId = this.itemId;
         if(obj != undefined && obj != null){
             obj.forEach(element => {
@@ -261,6 +261,7 @@ components: { ItemSelect },
                 this.form.bomItemSpec = element.specification;
                 this.form.unitOfMeasure = element.unitOfMeasure;
                 this.form.itemOrProduct = element.itemOrProduct;
+                this.form.unitName = element.unitName
                 this.form.quantity = 1;
                 this.form.enableFlag = 'Y';
                 var retFlag = false;
