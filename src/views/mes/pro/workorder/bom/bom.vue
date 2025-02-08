@@ -19,7 +19,7 @@
       <el-table-column label="BOM物料编号" width="120" align="center" prop="itemCode" />
       <el-table-column label="BOM物料名称" width="200" align="center" prop="itemName" :show-overflow-tooltip="true"/>
       <el-table-column label="规格型号" align="center" prop="itemSpc" :show-overflow-tooltip="true"/>
-      <el-table-column label="单位" align="center" prop="unitOfMeasure" />
+      <el-table-column label="单位" align="center" prop="unitName" />
       <el-table-column label="物料/产品" align="center" prop="itemOrProduct" >
         <template slot-scope="scope">
           <dict-tag :options="dict.type.mes_item_product" :value="scope.row.itemOrProduct"/>

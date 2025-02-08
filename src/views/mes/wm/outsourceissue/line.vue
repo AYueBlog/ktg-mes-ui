@@ -41,7 +41,7 @@
       <el-table-column label="产品物料编码" width="120px" align="center" prop="itemCode" />
       <el-table-column label="产品物料名称" width="120px"  align="center" prop="itemName" :show-overflow-tooltip="true"/>
       <el-table-column label="规格型号" align="center" prop="specification" :show-overflow-tooltip="true"/>
-      <el-table-column label="单位" align="center" prop="unitOfMeasure" />
+      <el-table-column label="单位" align="center" prop="unitName" />
       <el-table-column label="领料数量" align="center" prop="quantityIssued" />
       <el-table-column label="批次号" align="center" prop="batchCode" />
       <el-table-column label="仓库名称" align="center" prop="warehouseName" />
@@ -110,8 +110,8 @@
         </el-row>
         <el-row>
             <el-col :span="8">
-              <el-form-item label="单位" prop="unitOfMeasure">
-                <el-input v-model="form.unitOfMeasure" readonly="readonly" />
+              <el-form-item label="单位" prop="unitName">
+                <el-input v-model="form.unitName" readonly="readonly" />
               </el-form-item>
             </el-col>
             <el-col :span="8">
@@ -366,6 +366,7 @@ export default {
           this.form.areaName = obj.areaName;
           this.form.quantityIssued = obj.quantityOnhand;
           this.form.quantityMax = obj.quantityOnhand;
+          this.form.unitName = obj.unitName
         }
     },
   }

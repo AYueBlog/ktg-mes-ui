@@ -12,7 +12,7 @@
           v-hasPermi="['mes:wm:transfer:add']"
         >新增</el-button>
       </el-col>
-   
+
       <el-col :span="1.5">
         <el-button
           type="danger"
@@ -29,21 +29,21 @@
     </el-row>
 
     <el-table v-loading="loading" :data="transferlineList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />        
+      <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="产品物料编码" width="120px" align="center" prop="itemCode" />
       <el-table-column label="产品物料名称" width="150px" align="center" prop="itemName" />
       <el-table-column label="规格型号" align="center" prop="specification" />
-      <el-table-column label="单位" align="center" prop="unitOfMeasure" />
+      <el-table-column label="单位" align="center" prop="unitName" />
       <el-table-column label="转移数量" align="center" prop="quantityTransfer" />
       <el-table-column label="生产工单" align="center" prop="workorderCode" />
-      <el-table-column label="供应商编码" width="100px" align="center" prop="vendorCode" />      
-      <el-table-column label="供应商简称" width="100px" align="center" prop="vendorNick" />      
-      <el-table-column label="批次号" width="150px" align="center" prop="batchCode" />      
-      <el-table-column label="移出仓库" align="center" prop="fromWarehouseName" />  
-      <el-table-column label="移出库区" width="120px" align="center" prop="fromLocationName" />   
-      <el-table-column label="移出库位" align="center" prop="fromAreaName" />   
-      <el-table-column label="移入仓库" align="center" prop="toWarehouseName" />     
-      <el-table-column label="移入库区" width="120px" align="center" prop="toLocationName" />  
+      <el-table-column label="供应商编码" width="100px" align="center" prop="vendorCode" />
+      <el-table-column label="供应商简称" width="100px" align="center" prop="vendorNick" />
+      <el-table-column label="批次号" width="150px" align="center" prop="batchCode" />
+      <el-table-column label="移出仓库" align="center" prop="fromWarehouseName" />
+      <el-table-column label="移出库区" width="120px" align="center" prop="fromLocationName" />
+      <el-table-column label="移出库位" align="center" prop="fromAreaName" />
+      <el-table-column label="移入仓库" align="center" prop="toWarehouseName" />
+      <el-table-column label="移入库区" width="120px" align="center" prop="toLocationName" />
       <el-table-column label="移入库位" align="center" prop="toAreaName" />
       <el-table-column label="操作" v-if="optType != 'view'" width="120px" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
@@ -64,7 +64,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -75,7 +75,7 @@
 
     <!-- 添加或修改转移单行对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="960px" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="100px">       
+      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row>
           <el-col :span="8">
             <el-form-item label="产品物料" prop="itemCode">
@@ -91,8 +91,8 @@
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="单位" prop="unitOfMeasure">
-              <el-input v-model="form.unitOfMeasure" readonly="readonly" />
+            <el-form-item label="单位" prop="unitName">
+              <el-input v-model="form.unitName" readonly="readonly" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -132,7 +132,7 @@
                 :options="warehouseOptions"
                 :props="warehouseProps"
                 @change="handleToWarehouseChanged"
-              >                  
+              >
               </el-cascader>
             </el-form-item>
           </el-col>
@@ -206,40 +206,40 @@ export default {
         pageNum: 1,
         pageSize: 10,
         transferId: this.transferId,
-        materialStockId: null,        
-        itemId: null,        
-        itemCode: null,        
-        itemName: null,        
-        specification: null,        
-        unitOfMeasure: null,        
-        quantityTransfer: null,  
-        quantityMax: null,      
-        workorderId: null,        
-        workorderCode: null,        
-        batchCode: null,        
-        fromWarehouseId:null,        
-        fromWarehouseCode: null,        
-        fromWarehouseName: null,       
-        fromLocationId: null,        
-        fromLocationCode: null,        
-        fromLocationName: null,        
-        fromAreaId: null,        
-        fromAreaCode: null,        
-        fromAreaName: null,        
-        toWarehouseId: null,        
-        toWarehouseCode: null,       
-        toWarehouseName: null,        
-        toLocationId: null,        
-        toLocationCode: null,        
-        toLocationName: null,        
-        toAreaId: null,        
-        toAreaCode: null,        
-        toAreaName: null,        
-        expireDate: null,        
-        vendorId: null,        
-        vendorCode: null,        
-        vendorName: null,        
-        vendorNick: null,      
+        materialStockId: null,
+        itemId: null,
+        itemCode: null,
+        itemName: null,
+        specification: null,
+        unitOfMeasure: null,
+        quantityTransfer: null,
+        quantityMax: null,
+        workorderId: null,
+        workorderCode: null,
+        batchCode: null,
+        fromWarehouseId:null,
+        fromWarehouseCode: null,
+        fromWarehouseName: null,
+        fromLocationId: null,
+        fromLocationCode: null,
+        fromLocationName: null,
+        fromAreaId: null,
+        fromAreaCode: null,
+        fromAreaName: null,
+        toWarehouseId: null,
+        toWarehouseCode: null,
+        toWarehouseName: null,
+        toLocationId: null,
+        toLocationCode: null,
+        toLocationName: null,
+        toAreaId: null,
+        toAreaCode: null,
+        toAreaName: null,
+        expireDate: null,
+        vendorId: null,
+        vendorCode: null,
+        vendorName: null,
+        vendorNick: null,
       },
       // 表单参数
       form: {},
@@ -247,10 +247,10 @@ export default {
       rules: {
         itemCode: [
           { required: true, message: "请选择移出的物资", trigger: "blur" }
-        ],        
+        ],
         toWarehouseId: [
           { required: true, message: "请指定移入仓库", trigger: "blur" }
-        ],        
+        ],
         quantityTransfer: [
           { required: true, message: "转移数量不能为空", trigger: "blur" }
         ],      }
@@ -271,16 +271,16 @@ export default {
       });
     },
     getWarehouseList(){
-      getTreeList().then( response =>{        
+      getTreeList().then( response =>{
         this.warehouseOptions = response.data;
         this.warehouseOptions.map(w =>{
           w.children.map(l =>{
-                  let lstr =JSON.stringify(l.children).replace(/locationId/g,'lId').replace(/areaId/g, 'pId').replace(/areaName/g,'pName');                  
+                  let lstr =JSON.stringify(l.children).replace(/locationId/g,'lId').replace(/areaId/g, 'pId').replace(/areaName/g,'pName');
                   l.children = JSON.parse(lstr);
           });
-            
-          let wstr = JSON.stringify(w.children).replace(/warehouseId/g,'wId').replace(/locationId/g, 'pId').replace(/locationName/g,'pName');  
-          w.children =  JSON.parse(wstr); 
+
+          let wstr = JSON.stringify(w.children).replace(/warehouseId/g,'wId').replace(/locationId/g, 'pId').replace(/locationName/g,'pName');
+          w.children =  JSON.parse(wstr);
 
         });
         let ostr=JSON.stringify(this.warehouseOptions).replace(/warehouseId/g,'pId').replace(/warehouseName/g, 'pName');
@@ -295,50 +295,50 @@ export default {
     // 表单重置
     reset() {
       this.form = {
-        lineId: null,        
-        transferId: this.transferId,        
-        materialStockId: null,        
-        itemId: null,        
-        itemCode: null,        
-        itemName: null,        
-        specification: null,        
-        unitOfMeasure: null,        
-        quantityTransfer: null,        
-        workorderId: null,        
-        workorderCode: null,        
-        batchCode: null,        
-        fromWarehouseId: this.fromWarehouseId,        
-        fromWarehouseCode: null,        
-        fromWarehouseName: null,        
-        fromLocationId: null,        
-        fromLocationCode: null,        
-        fromLocationName: null,        
-        fromAreaId: null,        
-        fromAreaCode: null,        
-        fromAreaName: null,        
-        toWarehouseId: this.toWarehouseId,        
-        toWarehouseCode: null,        
-        toWarehouseName: null,        
-        toLocationId: null,        
-        toLocationCode: null,        
-        toLocationName: null,        
-        toAreaId: null,        
-        toAreaCode: null,        
-        toAreaName: null,        
-        expireDate: null,        
-        vendorId: null,        
-        vendorCode: null,        
-        vendorName: null,        
-        vendorNick: null,        
-        remark: null,        
-        attr1: null,        
-        attr2: null,        
-        attr3: null,        
-        attr4: null,        
-        createBy: null,        
-        createTime: null,        
-        updateBy: null,        
-        updateTime: null      
+        lineId: null,
+        transferId: this.transferId,
+        materialStockId: null,
+        itemId: null,
+        itemCode: null,
+        itemName: null,
+        specification: null,
+        unitOfMeasure: null,
+        quantityTransfer: null,
+        workorderId: null,
+        workorderCode: null,
+        batchCode: null,
+        fromWarehouseId: this.fromWarehouseId,
+        fromWarehouseCode: null,
+        fromWarehouseName: null,
+        fromLocationId: null,
+        fromLocationCode: null,
+        fromLocationName: null,
+        fromAreaId: null,
+        fromAreaCode: null,
+        fromAreaName: null,
+        toWarehouseId: this.toWarehouseId,
+        toWarehouseCode: null,
+        toWarehouseName: null,
+        toLocationId: null,
+        toLocationCode: null,
+        toLocationName: null,
+        toAreaId: null,
+        toAreaCode: null,
+        toAreaName: null,
+        expireDate: null,
+        vendorId: null,
+        vendorCode: null,
+        vendorName: null,
+        vendorNick: null,
+        remark: null,
+        attr1: null,
+        attr2: null,
+        attr3: null,
+        attr4: null,
+        createBy: null,
+        createTime: null,
+        updateBy: null,
+        updateTime: null
       };
       this.resetForm("form");
     },
@@ -371,8 +371,8 @@ export default {
       getTransferline(lineId).then(response => {
         this.form = response.data;
         this.fromWarehouse = response.data.fromWarehouseName+" / "+response.data.fromLocationName+" / "+response.data.fromAreaName;
-        this.warehouseInfo[0] = response.data.toWarehouseId;    
-        this.warehouseInfo[1] = response.data.toLocationId;    
+        this.warehouseInfo[0] = response.data.toWarehouseId;
+        this.warehouseInfo[1] = response.data.toLocationId;
         this.warehouseInfo[2] = response.data.toAreaId;
         this.open = true;
         this.title = "修改转移单行";
@@ -380,9 +380,9 @@ export default {
     },
     /** 提交按钮 */
     submitForm() {
-      debugger; 
+      debugger;
       this.$refs["form"].validate(valid => {
-        if (valid) {         
+        if (valid) {
 
           if (this.form.lineId != null) {
             updateTransferline(this.form).then(response => {
@@ -423,7 +423,7 @@ export default {
           this.form.itemCode = obj.itemCode;
           this.form.itemName = obj.itemName;
           this.form.specification = obj.specification;
-          this.form.unitOfMeasure = obj.unitOfMeasure;  
+          this.form.unitOfMeasure = obj.unitOfMeasure;
           this.form.batchCode = obj.batchCode;
           this.form.quantityTransfer = obj.quantityOnhand;
           this.form.quantityMax = obj.quantityOnhand;
@@ -440,12 +440,13 @@ export default {
           this.form.vendorCode = obj.vendorCode;
           this.form.vendorName = obj.vendorName;
           this.form.workorderId = obj.workorderId;
-          this.form.workorderCode = obj.workorderCode; 
+          this.form.workorderCode = obj.workorderCode;
           this.fromWarehouse = obj.warehouseName +" / "+ obj.locationName +" / "+ obj.areaName;
+          this.form.unitName = obj.unitName
         }
     },
     //选择默认的仓库、库区、库位
-    handleToWarehouseChanged(obj){      
+    handleToWarehouseChanged(obj){
       if(obj !=null){
         this.form.toWarehouseId = obj[0];
         this.form.toLocationId = obj[1];

@@ -42,7 +42,7 @@
       <el-table-column label="产品物料名称" align="center" width="120px" prop="itemName" :show-overflow-tooltip="true"/>
       <el-table-column label="规格型号" align="center" prop="specification" :show-overflow-tooltip="true"/>
       <el-table-column label="最低检测数" align="center" width="100px" prop="quantityCheck" />
-      <el-table-column label="单位" align="center" width="100px" prop="unitOfMeasure" />
+      <el-table-column label="单位" align="center" width="100px" prop="unitName" />
       <el-table-column label="最大不合格数" align="center" prop="quantityUnqualified" />
       <el-table-column label="最大致命缺陷率" align="center" prop="crRate" >
           <template slot-scope="scope">
@@ -126,8 +126,8 @@
                 </el-form-item>
             </el-col>
             <el-col :span="8">
-                <el-form-item label="单位" prop="unitOfMeasure">
-                    <el-input v-model="form.unitOfMeasure" readonly="readonly" />
+                <el-form-item label="单位" prop="unitName">
+                    <el-input v-model="form.unitName" readonly="readonly" />
                 </el-form-item>
             </el-col>
         </el-row>
@@ -351,6 +351,7 @@ export default {
           this.form.itemName = obj.itemName;
           this.form.specification = obj.specification;
           this.form.unitOfMeasure = obj.unitOfMeasure;
+          this.form.unitName = obj.unitName
         }
     },
   }

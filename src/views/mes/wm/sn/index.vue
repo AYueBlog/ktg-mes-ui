@@ -68,7 +68,7 @@
       <el-table-column label="产品编码" align="center" prop="itemCode" />
       <el-table-column label="产品名称" align="center" prop="itemName" />
       <el-table-column label="规格型号" align="center" prop="specification" />
-      <el-table-column label="单位" align="center" prop="unitOfMeasure" />
+      <el-table-column label="单位" align="center" prop="unitName" />
       <el-table-column label="批次号" align="center" prop="batchCode" />
       <el-table-column label="SN码数量" align="center" prop="snNum" >
         <template slot-scope="scope">
@@ -308,6 +308,7 @@ export default {
           this.form.itemName = obj.itemName;
           this.form.specification = obj.specification;
           this.form.unitOfMeasure = obj.unitOfMeasure;
+          this.form.unitName = obj.unitName
         }
     },
   }
