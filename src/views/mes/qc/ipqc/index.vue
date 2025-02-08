@@ -125,7 +125,7 @@
       <el-table-column label="产品物料编码" width="120px" align="center" prop="itemCode" />
       <el-table-column label="产品物料名称" width="150px" align="center" prop="itemName" :show-overflow-tooltip="true"/>
       <el-table-column label="规格型号" align="center" prop="specification" :show-overflow-tooltip="true"/>
-      <el-table-column label="单位" align="center" prop="unitOfMeasure" />
+      <el-table-column label="单位" align="center" prop="unitName" />
       <el-table-column label="检测数量" align="center" prop="quantityCheck" />
       <el-table-column label="检测结果" align="center" prop="checkResult" >
         <template slot-scope="scope">
@@ -265,8 +265,8 @@
                 </el-form-item>
               </el-col>
               <el-col :span="8">
-                <el-form-item label="单位" prop="unitOfMeasure">
-                  <el-input v-model="form.unitOfMeasure" placeholder="请输入单位" />
+                <el-form-item label="单位" prop="unitName">
+                  <el-input v-model="form.unitName" placeholder="请输入单位" />
                 </el-form-item>
               </el-col>
             </el-row>
@@ -677,6 +677,7 @@ export default {
         this.form.itemName = row.productName;
         this.form.specification = row.productSpc;
         this.form.unitOfMeasure = row.unitOfMeasure;
+        this.form.unitName = row.unitName
 
       }
     },
