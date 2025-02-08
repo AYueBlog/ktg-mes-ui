@@ -11,11 +11,11 @@
             <template v-slot="scope">
                 <el-radio v-model="selectedId" :label="scope.row.lineId" @change="handleRowChange(scope.row)">{{""}}</el-radio>
             </template>
-        </el-table-column> 
+        </el-table-column>
         <el-table-column label="物料编码" width="120px" align="center" prop="itemCode" />
         <el-table-column label="物料名称" width="150px" align="center" prop="itemName" />
         <el-table-column label="规格型号" align="center" prop="specification" />
-        <el-table-column label="单位" align="center" prop="unitOfMeasure" />
+        <el-table-column label="单位" align="center" prop="unitName" />
         <el-table-column label="到货数量" align="center" prop="quantityArrival" />
         <el-table-column label="是否检验" align="center" prop="iqcCheck">
           <template slot-scope="scope">
@@ -26,7 +26,7 @@
         <el-table-column label="检验单号" align="center" prop="iqcCode" />
         <el-table-column label="备注" align="center" prop="remark" />
       </el-table>
-      
+
       <pagination
         v-show="total>0"
         :total="total"
@@ -40,7 +40,7 @@
       </div>
     </el-dialog>
   </template>
-  
+
   <script>
   import { listArrivalnoticeline} from "@/api/mes/wm/arrivalnoticeline";
   export default {
@@ -130,4 +130,3 @@
     }
   };
   </script>
-  

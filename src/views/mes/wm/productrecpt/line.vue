@@ -43,7 +43,7 @@
       <el-table-column label="产品物料编码" width="120px" align="center" prop="itemCode" />
       <el-table-column label="产品物料名称" width="150px" align="center" prop="itemName" :show-overflow-tooltip="true"/>
       <el-table-column label="规格型号" width="120px" align="center" prop="specification" :show-overflow-tooltip="true"/>
-      <el-table-column label="单位" align="center" prop="unitOfMeasure" />
+      <el-table-column label="单位" align="center" prop="unitName" />
       <el-table-column label="入库数量" align="center" prop="quantityRecived" />
       <el-table-column label="批次号" align="center" prop="batchCode" />
       <el-table-column label="仓库名称" align="center" prop="warehouseName" />
@@ -97,8 +97,8 @@
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="单位" prop="unitOfMeasure">
-              <el-input v-model="form.unitOfMeasure" placeholder="请输入单位" />
+            <el-form-item label="单位" prop="unitName">
+              <el-input v-model="form.unitName" placeholder="请输入单位" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -388,6 +388,7 @@ export default {
           this.form.batchCode = obj.batchCode;
           this.form.quantityRecived = obj.quantityOnhand;
           this.form.quantityMax = obj.quantityOnhand;
+          this.form.unitName = obj.unitName
         }
     },
     //选择默认的仓库、库区、库位
