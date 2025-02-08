@@ -159,7 +159,7 @@
       <el-table-column label="产品编号" width="120" align="center" prop="productCode" />
       <el-table-column label="产品名称" width="200" align="center" prop="productName" :show-overflow-tooltip="true"/>
       <el-table-column label="规格型号" align="center" prop="productSpc" :show-overflow-tooltip="true"/>
-      <el-table-column label="单位" align="center" prop="unitOfMeasure" />
+      <el-table-column label="单位" align="center" prop="unitName" />
       <el-table-column label="工单数量" align="center" prop="quantity" />
       <el-table-column label="调整数量" align="center" prop="quantityChanged" />
       <el-table-column label="已生产数量" align="center" width="100px" prop="quantityProduced" />
@@ -321,8 +321,8 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="单位" prop="unitOfMeasure">
-              <el-input v-model="form.unitOfMeasure" placeholder="请选择产品" disabled/>
+            <el-form-item label="单位" prop="unitName">
+              <el-input v-model="form.unitName" placeholder="请选择产品" disabled/>
             </el-form-item>
           </el-col>
         </el-row>
@@ -770,12 +770,14 @@ export default {
     },
     //物料选择弹出框
     onItemSelected(obj){
+      console.log(obj, '----------------')
       if(obj != undefined && obj != null){
         this.form.productId = obj.itemId;
         this.form.productCode = obj.itemCode;
         this.form.productName = obj.itemName;
         this.form.productSpc = obj.specification;
-        this.form.unitOfMeasure = obj.unitName;
+        this.form.unitOfMeasure = obj.unitOfMeasure;
+        this.form.unitName = obj.unitName;
       }
     },
     //客户选择弹出框
