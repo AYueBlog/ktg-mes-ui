@@ -42,3 +42,12 @@ export function delCheckplan(planId) {
     method: 'delete'
   })
 }
+
+// 根据设备编码和计划类型查询设备点检计划头列表
+export function getCheckPlan(query) {
+  return request({
+    url: '/mes/dv/checkplan/getCheckPlan',
+    method: 'get',
+    params: query
+  })
+}

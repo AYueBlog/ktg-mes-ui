@@ -31,10 +31,10 @@
       <el-table-column label="产品物料编码" width="120px" align="center" prop="itemCode" />
       <el-table-column label="产品物料名称" width="150px" align="center" prop="itemName" :show-overflow-tooltip="true"/>
       <el-table-column label="规格型号" width="150px" align="center" prop="specification" :show-overflow-tooltip="true"/>
-      <el-table-column label="单位" align="center" prop="unitOfMeasure" />
+      <el-table-column label="单位" align="center" prop="unitName" />
       <el-table-column label="装箱数量" align="center" prop="quantityPackage" />
       <el-table-column label="生产工单编号" width="150px" align="center" prop="workorderCode" />
-      <el-table-column label="批次号" align="center" prop="batchCode" />  
+      <el-table-column label="批次号" align="center" prop="batchCode" />
       <el-table-column label="有效期" align="center" prop="expireDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.expireDate, '{y}-{m}-{d}') }}</span>
@@ -59,7 +59,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -103,8 +103,8 @@
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="单位" prop="unitOfMeasure">
-              <el-input v-model="form.unitOfMeasure" readonly="readonly" />
+            <el-form-item label="单位" prop="unitName">
+              <el-input v-model="form.unitName" readonly="readonly" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -290,6 +290,7 @@ export default {
         this.form.itemName = row.productName;
         this.form.specification = row.specification;
         this.form.unitOfMeasure = row.unitOfMeasure;
+        this.form.unitName = obj.unitName
       }
     },
     /** 新增按钮操作 */

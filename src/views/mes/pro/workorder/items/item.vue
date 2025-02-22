@@ -62,10 +62,20 @@
     },
     props: {
         optType: undefined,
-        workorder: undefined
+        workorder: undefined,
+        itemStatus: undefined
     },
     created() {
       this.getList();
+    },
+    watch: {
+      itemStatus: {
+        handler(newVal, oldVal) {
+          if (newVal) {
+            this.getList()
+          }
+        }
+      }
     },
     methods: {
       /** 查询生产工单BOM组成列表 */

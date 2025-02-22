@@ -340,7 +340,9 @@
         <el-tab-pane label="BOM组成">
           <ItemBom :optType="optType" :itemId="form.itemId"></ItemBom>
         </el-tab-pane>
-        <el-tab-pane v-if="form.batchFlag =='Y'" label="批次属性"></el-tab-pane>
+        <el-tab-pane v-if="form.batchFlag =='Y'" label="批次属性">
+          <BatchConfig :itemId="form.itemId" :optType="optType"></BatchConfig>
+        </el-tab-pane>
         <el-tab-pane label="替代品"></el-tab-pane>
         <el-tab-pane label="SIP">
           <SIPTab :itemId="form.itemId" :optType="optType"></SIPTab>
@@ -402,10 +404,11 @@ import { getBarcodeUrl } from "@/api/mes/wm/barcode";
 import "@riophae/vue-treeselect/dist/vue-treeselect.css";
 import BarcodeImg from "@/components/barcodeImg/index.vue"
 import printLabel from "@/components/printerLabel/index.vue"
+import BatchConfig from "./components/batch.vue";
 export default {
   name: "MdItem",
   dicts: ['sys_yes_no','mes_item_product'],
-  components: { Treeselect,ItemBom,SOPTab,SIPTab,BarcodeImg,printLabel },
+  components: { Treeselect,ItemBom,SOPTab,SIPTab,BarcodeImg,printLabel, BatchConfig },
   data() {
     return {
       // 遮罩层

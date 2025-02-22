@@ -146,8 +146,9 @@
             <el-row>
               <el-col :span="24">
                 <el-form-item label="负责人" prop="charge">
-                  <el-input v-model="form.charge" placeholder="请输入负责人" />
+                  <el-input v-model="form.charge" readonly @click.native="handleCharge" placeholder="请输入负责人" />
                 </el-form-item>
+                <UserSingleSelect ref="userSelect" @onSelected="onUserSelected"></UserSingleSelect>
               </el-col>
             </el-row>
             <el-row>
@@ -196,8 +197,10 @@ import { listWorkshop, getWorkshop, delWorkshop, addWorkshop, updateWorkshop } f
 import {genCode} from "@/api/system/autocode/rule"
 import BarcodeImg from "@/components/barcodeImg/index.vue"
 import {getBarcodeUrl} from "@/api/mes/wm/barcode";
+import {listUser} from "@/api/system/user";
+import UserSingleSelect from "@/components/userSelect/single.vue";
 export default {
-  components:{BarcodeImg},
+  components:{UserSingleSelect, BarcodeImg},
   name: "Workshop",
   dicts: ['sys_yes_no'],
   data() {
@@ -260,13 +263,24 @@ export default {
         remark: [
           { max: 250, message: '长度必须小于250个字符', trigger: 'blur' }
         ]
-      }
+      },
     };
   },
   created() {
     this.getList();
   },
   methods: {
+    /** 选择用户 */
+    onUserSelected(val) {
+      if (val) {
+        this.form.charge = val.nickName
+        this.form.chargeId = val.userId
+      }
+    },
+    /** 点击负责人输入框 */
+    handleCharge() {
+      this.$refs.userSelect.showFlag = true;
+    },
     /** 查询车间列表 */
     getList() {
       this.loading = true;

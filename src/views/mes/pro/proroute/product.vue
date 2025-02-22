@@ -82,7 +82,7 @@
       </el-table-column>
       <el-table-column label="产品物料名称" width="150px" align="center" prop="itemName" :show-overflow-tooltip="true"/>
       <el-table-column label="规格型号" align="center" prop="specification" :show-overflow-tooltip="true"/>
-      <el-table-column label="单位" align="center" prop="unitOfMeasure" />
+      <el-table-column label="单位" align="center" prop="unitName" />
       <el-table-column label="操作" align="center" v-if="optType !='view'" width="100px" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -129,8 +129,8 @@
                 </el-form-item>
             </el-col>
             <el-col :span="8">
-                <el-form-item label="单位" prop="unitOfMeasure">
-                    <el-input v-model="form.unitOfMeasure" placeholder="请选择产品" disabled/>
+                <el-form-item label="单位" prop="unitName">
+                    <el-input v-model="form.unitName" placeholder="请选择产品" disabled/>
                 </el-form-item>
             </el-col>
         </el-row>
@@ -283,6 +283,7 @@ export default {
           this.form.itemName = obj.itemName;
           this.form.specification = obj.specification;
           this.form.unitOfMeasure = obj.unitOfMeasure;
+          this.form.unitName = obj.unitName
         }
     },
     // 取消按钮

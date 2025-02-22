@@ -89,7 +89,7 @@
       <el-table-column label="产品物料编码" align="center" prop="itemCode" />
       <el-table-column label="产品物料名称" align="center" prop="itemName" />
       <el-table-column label="规格型号" align="center" prop="specification" />
-      <el-table-column label="单位" align="center" prop="unitOfMeasure" />
+      <el-table-column label="单位" align="center" prop="unitName" />
       <el-table-column label="流转数量" align="center" prop="quantityTransfered" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
@@ -356,6 +356,7 @@ export default {
       this.$refs.woSelect.handleOpen(this.form.workorderId)
     },
     onWorkorderSelected(row){
+      console.log(row, '-----------------')
       if(row != undefined && row != null){
         this.form.workorderId = row.workorderId;
         this.form.workorderCode = row.workorderCode;
@@ -365,6 +366,7 @@ export default {
         this.form.itemName = row.productName;
         this.form.specification = row.specification;
         this.form.unitOfMeasure = row.unitOfMeasure;
+        this.form.unitName = row.unitName
       }
     },
   }

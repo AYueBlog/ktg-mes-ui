@@ -123,7 +123,7 @@
           <el-table-column label="设备名称" min-width="120" align="left" key="machineryName" prop="machineryName" :show-overflow-tooltip="true" />
           <el-table-column label="品牌" align="left" key="machineryBrand" prop="machineryBrand" :show-overflow-tooltip="true" />
           <el-table-column label="规格型号" align="left" key="machinerySpec" prop="machinerySpec" :show-overflow-tooltip="true" />
-          <el-table-column label="所属车间" align="center" key="machineryTypeName" prop="machineryTypeName"  :show-overflow-tooltip="true" />
+          <el-table-column label="所属车间" align="center" key="workshopName" prop="workshopName"  :show-overflow-tooltip="true" />
           <el-table-column label="设备状态" align="center" key="status" prop="status" >
             <template slot-scope="scope">
               <dict-tag :options="dict.type.mes_machinery_status" :value="scope.row.status"/>
@@ -216,14 +216,26 @@
               </el-col>
             </el-row>
             <el-row>
-              <el-col :span="24">
+              <el-col :span="12">
                 <el-form-item label="所属车间" prop="workshopId">
-                  <el-select v-model="form.workshopId" placeholder="请选择车间">
+                  <el-select v-model="form.workshopId" @change="changeWorkshop" placeholder="请选择车间">
                     <el-option
                         v-for="item in workshopOptions"
                         :key="item.workshopId"
                         :label="item.workshopName"
                         :value="item.workshopId"
+                    ></el-option>
+                  </el-select>
+                </el-form-item>
+              </el-col>
+              <el-col :span="12">
+                <el-form-item label="设备状态" prop="status">
+                  <el-select v-model="form.status" placeholder="请选择设备状态">
+                    <el-option
+                      v-for="item in dict.type.mes_machinery_status"
+                      :key="item.value"
+                      :label="item.label"
+                      :value="item.value"
                     ></el-option>
                   </el-select>
                 </el-form-item>
@@ -251,6 +263,17 @@
           </el-col>
         </el-row>
       </el-form>
+      <el-tabs type="border-card" v-model="activeName" v-if="optType != 'add'" @tab-click="handleActive">
+        <el-tab-pane label="点检记录" name="check">
+          <CheckPlan ref="checkList" />
+        </el-tab-pane>
+        <el-tab-pane label="保养记录" name="maintenance">
+          <CheckPlan ref="maintenanceList" />
+        </el-tab-pane>
+        <el-tab-pane label="维修记录" name="repair">
+          <Repair ref="repairList" />
+        </el-tab-pane>
+      </el-tabs>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm" v-if="optType !='view'">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
@@ -297,15 +320,19 @@ import {genCode} from "@/api/system/autocode/rule"
 import { getToken } from "@/utils/auth";
 import Treeselect from "@riophae/vue-treeselect";
 import "@riophae/vue-treeselect/dist/vue-treeselect.css";
-import BarcodeImg from "@/components/barcodeImg/index.vue"
+import BarcodeImg from "@/components/barcodeImg/index.vue";
+import CheckPlan from "@/views/mes/dv/machinery/components/Checkplan.vue"
+import Repair from "@/views/mes/dv/machinery/components/Repair.vue"
 import {getBarcodeUrl} from "@/api/mes/wm/barcode";
+import { option } from "runjs";
 
 export default {
   name: "Machinery",
   dicts: ['sys_yes_no','mes_machinery_status'],
-  components: { Treeselect,BarcodeImg },
+  components: { Treeselect,BarcodeImg, CheckPlan, Repair },
   data() {
     return {
+      activeName: "check",
       //自动生成编码
       autoGenFlag:false,
       optType: undefined,
@@ -333,8 +360,6 @@ export default {
       open: false,
       // 设备类型名称
       machineryTypeName: undefined,
-      //自动生成物料编码标识
-      autoGenFlag: false,
       // 表单参数
       form: {},
       defaultProps: {
@@ -412,6 +437,27 @@ export default {
     this.getTreeselect();
   },
   methods: {
+    handleActive (tab) {
+      const query = {}
+      query.machineryCode = this.form.machineryCode
+      if (tab.name == "check") {
+        query.planType = "CHECK"
+        this.$refs.checkList.getOpen(query)
+      }
+      if (tab.name == "maintenance") {
+        query.planType = "MAINTEN"
+        this.$refs.maintenanceList.getOpen(query)
+      }
+      if (tab.name == "repair") {
+        this.$refs.repairList.getOpen(query)
+      }
+    },
+    changeWorkshop(val) {
+      const workshop = this.workshopOptions.filter(item => item.workshopId == val)
+      this.form.workshopId = workshop[0].workshopId
+      this.form.workshopName = workshop[0].workshopName
+      this.form.workshopCode = workshop[0].workshopCode
+    },
     /** 查询物料编码列表 */
     getList() {
       this.loading = true;
@@ -513,8 +559,14 @@ export default {
         this.open = true;
         this.title = "查看设备信息";
         this.optType = "view";
+        this.activeName = "check"
+        const query = {
+          machineryCode: this.form.machineryCode,
+          planType: "CHECK"
+        }
         this.$nextTick(()=>{
           this.$refs.barcodeImg.getBarcode();
+          this.$refs.checkList.getOpen(query)
         })
       });
     },
@@ -542,8 +594,14 @@ export default {
         this.open = true;
         this.title = "修改设备";
         this.optType = "edit";
+        this.activeName = "check"
+        const query = {
+          machineryCode: this.form.machineryCode,
+          planType: "CHECK"
+        }
         this.$nextTick(()=>{
           this.$refs.barcodeImg.getBarcode();
+          this.$refs.checkList.getOpen(query)
         })
       });
     },

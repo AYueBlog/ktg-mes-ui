@@ -1,5 +1,5 @@
 <template>
-  <div class="app-container">    
+  <div class="app-container">
     <el-row v-if="optType != 'view'" :gutter="10" class="mb8">
       <el-col :span="1.5">
         <el-button
@@ -41,7 +41,7 @@
       <el-table-column label="产品物料编码" width="120px" align="center" prop="itemCode" />
       <el-table-column label="产品物料名称" width="120px"  align="center" prop="itemName" :show-overflow-tooltip="true"/>
       <el-table-column label="规格型号" align="center" prop="specification" :show-overflow-tooltip="true"/>
-      <el-table-column label="单位" align="center" prop="unitOfMeasure" />
+      <el-table-column label="单位" align="center" prop="unitName" />
       <el-table-column label="领料数量" align="center" prop="quantityIssued" />
       <el-table-column label="批次号" align="center" prop="batchCode" />
       <el-table-column label="仓库名称" align="center" prop="warehouseName" />
@@ -69,7 +69,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -110,8 +110,8 @@
         </el-row>
         <el-row>
             <el-col :span="8">
-              <el-form-item label="单位" prop="unitOfMeasure">
-                <el-input v-model="form.unitOfMeasure" readonly="readonly" />
+              <el-form-item label="单位" prop="unitName">
+                <el-input v-model="form.unitName" readonly="readonly" />
               </el-form-item>
             </el-col>
             <el-col :span="8">
@@ -350,7 +350,7 @@ export default {
           this.form.itemCode = obj.itemCode;
           this.form.itemName = obj.itemName;
           this.form.specification = obj.specification;
-          this.form.unitOfMeasure = obj.unitOfMeasure;  
+          this.form.unitOfMeasure = obj.unitOfMeasure;
           this.form.batchCode = obj.batchCode;
           this.form.warehouseId = obj.warehouseId;
           this.form.warehouseCode = obj.warehouseCode;
@@ -363,6 +363,7 @@ export default {
           this.form.areaName = obj.areaName;
           this.form.quantityIssued = obj.quantityOnhand;
           this.form.quantityMax = obj.quantityOnhand;
+          this.form.unitName = obj.unitName
         }
     },
     /** 导出按钮操作 */

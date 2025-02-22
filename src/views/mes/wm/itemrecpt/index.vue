@@ -550,7 +550,6 @@ export default {
           this.form.vendorCode = obj.vendorCode;
           this.form.vendorName = obj.vendorName;
           this.form.vendorNick = obj.vendorNick;
-          console.log(this.form, '----this.form----')
         }
     },
     //到货通知单选择

@@ -159,7 +159,7 @@
       <el-table-column label="产品编号" width="120" align="center" prop="productCode" />
       <el-table-column label="产品名称" width="200" align="center" prop="productName" :show-overflow-tooltip="true"/>
       <el-table-column label="规格型号" align="center" prop="productSpc" :show-overflow-tooltip="true"/>
-      <el-table-column label="单位" align="center" prop="unitOfMeasure" />
+      <el-table-column label="单位" align="center" prop="unitName" />
       <el-table-column label="工单数量" align="center" prop="quantity" />
       <el-table-column label="调整数量" align="center" prop="quantityChanged" />
       <el-table-column label="已生产数量" align="center" width="100px" prop="quantityProduced" />
@@ -228,7 +228,7 @@
     />
 
     <!-- 添加或修改生产工单对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="960px" append-to-body>
+    <el-dialog :title="title" :visible.sync="open" width="960px" @close="cancel" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row>
           <el-col :span="16">
@@ -321,8 +321,8 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="单位" prop="unitOfMeasure">
-              <el-input v-model="form.unitOfMeasure" placeholder="请选择产品" disabled/>
+            <el-form-item label="单位" prop="unitName">
+              <el-input v-model="form.unitName" placeholder="请选择产品" disabled/>
             </el-form-item>
           </el-col>
         </el-row>
@@ -393,12 +393,12 @@
           </el-col>
         </el-row>
       </el-form>
-      <el-tabs type="border-card" v-if="form.workorderId != null">
-        <el-tab-pane label="BOM组成">
+      <el-tabs type="border-card" v-if="form.workorderId != null" v-model="activeName" @tab-click="handleClickTab">
+        <el-tab-pane label="BOM组成" name="bom">
           <Workorderbom ref="bomlist" :optType="optType" :workorder="form" @handleAddSub="handleSubAdd" ></Workorderbom>
         </el-tab-pane>
-        <el-tab-pane label="物料需求">
-          <WorkorderItemList ref="itemlist"  :workorder="form"></WorkorderItemList>
+        <el-tab-pane label="物料需求" name="item">
+          <WorkorderItemList ref="itemlist"  :workorder="form" :itemStatus="itemStatus"></WorkorderItemList>
         </el-tab-pane>
       </el-tabs>
       <div slot="footer" class="dialog-footer">
@@ -436,6 +436,8 @@ export default {
   },
   data() {
     return {
+      itemStatus: false,
+      activeName: 'bom',
       //自动生成编码
       autoGenFlag:false,
       optType: undefined,
@@ -484,6 +486,10 @@ export default {
       },
       // 表单参数
       form: {},
+      formStatus: "parent",
+      // 生成工单后的表单
+      secondaryForm: {},
+      primaryForm: {},
       // 表单校验
       rules: {
         workorderCode: [
@@ -525,6 +531,13 @@ export default {
     this.getList();
   },
   methods: {
+    handleClickTab(tab) {
+      if (tab.name == 'item') {
+        this.itemStatus = true
+      } else {
+        this.itemStatus = false
+      }
+    },
     /** 查询生产工单列表 */
     getList() {
       this.loading = true;
@@ -556,8 +569,26 @@ export default {
     },
     // 取消按钮
     cancel() {
-      this.open = false;
-      this.reset();
+      if (this.formStatus == 'parent') {
+        this.open = false;
+        this.reset();
+      } else {
+        this.reset()
+        this.formStatus = 'parent'
+        this.getTreeselect();
+        const workorderId = this.primaryForm.workorderId;
+        getWorkorder(workorderId).then(response => {
+          this.form = response.data
+          this.open = true;
+          this.$nextTick(() => {
+            this.$refs.barcodeImg.getBarcode();
+
+          })
+          this.title = "查看工单信息";
+          this.optType = "view";
+        });
+      }
+
     },
     // 表单重置
     reset() {
@@ -606,6 +637,8 @@ export default {
     },
     //从BOM行中直接新增
     handleSubAdd(row){
+      this.primaryForm = this.form
+      this.formStatus = "child"
       this.open = false;
       this.reset();
       this.getTreeselect();
@@ -648,7 +681,6 @@ export default {
         this.form = response.data
         this.open = true;
         this.$nextTick(() => {
-          console.log("2232",this.$refs.barcodeImg)
           this.$refs.barcodeImg.getBarcode();
 
         })
@@ -666,7 +698,6 @@ export default {
       getWorkorder(row.workorderId).then(response => {
         this.form = response.data;
 
-        console.log("3232",this.form)
         this.form.workorderCode = response.data.workorderCode
         this.form.workorderId = response.data.workorderId
         this.open = true;
@@ -739,12 +770,14 @@ export default {
     },
     //物料选择弹出框
     onItemSelected(obj){
+      console.log(obj, '----------------')
       if(obj != undefined && obj != null){
         this.form.productId = obj.itemId;
         this.form.productCode = obj.itemCode;
         this.form.productName = obj.itemName;
         this.form.productSpc = obj.specification;
-        this.form.unitOfMeasure = obj.unitName;
+        this.form.unitOfMeasure = obj.unitOfMeasure;
+        this.form.unitName = obj.unitName;
       }
     },
     //客户选择弹出框
