@@ -152,7 +152,7 @@
               </el-form-item>
             </el-col>
           </el-row>
-          <el-row>
+          <el-row  v-if="optType == 'edit'">
             <el-col :span="24">
               <el-form-item label="产品混放" >
                 <el-tooltip effect="dark" placement="top">
@@ -183,7 +183,7 @@
               </el-form-item>
             </el-col>          
           </el-row>
-          <el-row>
+          <el-row v-if="optType == 'edit'">
             <el-col :span="24">
               <el-form-item label="批次混放">
                 <el-tooltip effect="dark" placement="top">
