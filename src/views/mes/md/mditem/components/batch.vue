@@ -17,6 +17,15 @@
       <el-form-item prop="selectedAttributes">
       <el-row>
         <el-col :span="4">
+          <el-checkbox v-model="form.vendorFlag" v-if="itemProductFlag === 'ITEM'" true-label="Y" false-label="N">供应商</el-checkbox>
+        </el-col>
+        <el-col :span="4">
+          <el-checkbox v-model="form.poCodeFlag" v-if="itemProductFlag === 'ITEM'" true-label="Y" false-label="N">采购订单编号</el-checkbox>
+        </el-col>
+        <el-col :span="4">
+          <el-checkbox v-model="form.lotNumberFlag" v-if="itemProductFlag === 'ITEM'" true-label="Y" false-label="N">生产批号</el-checkbox>
+        </el-col>
+        <el-col :span="4">
           <el-checkbox v-model="form.produceDateFlag" true-label="Y" false-label="N">生产日期</el-checkbox>
         </el-col>
         <el-col :span="4">
@@ -25,39 +34,22 @@
         <el-col :span="4">
           <el-checkbox v-model="form.recptDateFlag" true-label="Y" false-label="N">入库日期</el-checkbox>
         </el-col>
-        <el-col :span="4">
-          <el-checkbox v-model="form.vendorFlag" true-label="Y" false-label="N">供应商</el-checkbox>
-        </el-col>
-        <el-col :span="4">
-          <el-checkbox v-model="form.clientFlag" true-label="Y" false-label="N">客户</el-checkbox>
-        </el-col>
-        <el-col :span="4">
-          <el-checkbox v-model="form.coCodeFlag" true-label="Y" false-label="N">销售订单编号</el-checkbox>
-        </el-col>
       </el-row>
       <el-row>
         <el-col :span="4">
-          <el-checkbox v-model="form.poCodeFlag" true-label="Y" false-label="N">采购订单编号</el-checkbox>
+          <el-checkbox v-model="form.clientFlag"  v-if="itemProductFlag === 'PRODUCT'" true-label="Y" false-label="N">客户</el-checkbox>
         </el-col>
         <el-col :span="4">
-          <el-checkbox v-model="form.workorderFlag" true-label="Y" false-label="N">生产工单</el-checkbox>
+          <el-checkbox v-model="form.coCodeFlag"  v-if="itemProductFlag === 'PRODUCT'" true-label="Y" false-label="N">销售订单编号</el-checkbox>
         </el-col>
         <el-col :span="4">
-          <el-checkbox v-model="form.taskFlag" true-label="Y" false-label="N">生产任务</el-checkbox>
+          <el-checkbox v-model="form.workorderFlag" v-if="itemProductFlag === 'PRODUCT'" true-label="Y" false-label="N">生产工单</el-checkbox>
         </el-col>
         <el-col :span="4">
-          <el-checkbox v-model="form.workstationFlag" true-label="Y" false-label="N">工作站</el-checkbox>
+          <el-checkbox v-model="form.taskFlag"  v-if="itemProductFlag === 'PRODUCT'" true-label="Y" false-label="N">生产任务</el-checkbox>
         </el-col>
         <el-col :span="4">
-          <el-checkbox v-model="form.toolFlag" true-label="Y" false-label="N">工具</el-checkbox>
-        </el-col>
-        <el-col :span="4">
-          <el-checkbox v-model="form.moldFlag" true-label="Y" false-label="N">模具</el-checkbox>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="4">
-          <el-checkbox v-model="form.lotNumberFlag" true-label="Y" false-label="N">生产批号</el-checkbox>
+          <el-checkbox v-model="form.workstationFlag" v-if="itemProductFlag === 'PRODUCT'" true-label="Y" false-label="N">工作站</el-checkbox>
         </el-col>
         <el-col :span="4">
           <el-checkbox v-model="form.qualityStatusFlag" true-label="Y" false-label="N">质量状态</el-checkbox>
@@ -75,6 +67,7 @@ export default {
   name: "Batchconfig",
   props: {
     itemId: null,
+    itemProductFlag: null,
     optType: null
   },
   data() {

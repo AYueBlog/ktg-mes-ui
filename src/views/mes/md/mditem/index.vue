@@ -341,7 +341,7 @@
           <ItemBom :optType="optType" :itemId="form.itemId"></ItemBom>
         </el-tab-pane>
         <el-tab-pane v-if="form.batchFlag =='Y'" label="批次属性">
-          <BatchConfig :itemId="form.itemId" :optType="optType"></BatchConfig>
+          <BatchConfig :itemId="form.itemId"  :itemProductFlag="form.itemOrProduct" :optType="optType"></BatchConfig>
         </el-tab-pane>
         <el-tab-pane label="替代品"></el-tab-pane>
         <el-tab-pane label="SIP">

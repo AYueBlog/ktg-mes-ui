@@ -398,6 +398,8 @@ export default {
         locationId: this.locationId,
         area: null,
         maxLoa: null,
+        productMixing: 'N',
+        batchMixing: 'N',
         positionX: null,
         positionY: null,
         positionZ: null,
