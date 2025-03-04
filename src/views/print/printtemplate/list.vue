@@ -262,7 +262,7 @@ export default {
     // 表单重置
     reset() {
       this.form = {
-        templateId: null,        templateCode: null,        templateName: null,        templateType: null,        templateJson: null, paperType: null, templatePic: null,  templateWidth: 1, templateHeight: 1,      isDefault: 'Y',        enableFlag: 'Y',        remark: null,        attr1: null,        attr2: null,        attr3: null,        attr4: null,        createBy: null,        createTime: null,        updateBy: null,        updateTime: null,        templatePic: null      };
+        templateId: null,        templateCode: null,        templateName: null,        templateType: null,        templateJson: null, paperType: null,  templateWidth: 1, templateHeight: 1,      isDefault: 'Y',        enableFlag: 'Y',        remark: null,        attr1: null,        attr2: null,        attr3: null,        attr4: null,        createBy: null,        createTime: null,        updateBy: null,        updateTime: null,        templatePic: null      };
       this.resetForm("form");
     },
     /** 搜索按钮操作 */

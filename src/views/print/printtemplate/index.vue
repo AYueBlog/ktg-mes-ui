@@ -19,7 +19,7 @@
                 />
                 <el-input-number v-model="paperHeight" style="width: 120px; text-align: center; border-left: 0"
                       controls-position="right"   placeholder="高(mm)"/>
-              </div>                
+              </div>
               <el-button type="primary" style="width: 290px; margin-top: 10px;" @click="otherPaper">确定</el-button>
             <el-button slot="reference" :type="'other'==curPaperType?'primary':''">自定义纸张</el-button>
           </el-popover>
@@ -84,7 +84,7 @@
     </div>
     <el-row :gutter="8">
       <el-col :span="4">
-        <el-card style="height: 100vh">
+        <el-card class="ep-drag-container">
           <el-row>
             <el-col :span="24" class="rect-printElement-types hiprintEpContainer">
               <el-row class="drag_item_title">基础组件</el-row>
@@ -117,7 +117,7 @@
                 </el-col>
                 <el-col :span="12" class="drag_item_box">
                   <div>
-                    <a class="ep-draggable-item" tid="defaultModule.table" style>
+                    <a class="ep-draggable-item" tid="defaultModule.date" style>
                       <svg-icon icon-class="date" class="draggable-item-svg"/>
                       <p class="glyphicon-class">日期时间</p>
                     </a>
@@ -183,7 +183,7 @@
               <el-row style="height: 100px;">
                 <el-col :span="12" class="drag_item_box">
                   <div>
-                    <a class="ep-draggable-item" tid="defaultModule.qrcode">
+                    <a class="ep-draggable-item" tid="defaultModule.itemCode">
                       <svg-icon icon-class="itemcode" class="draggable-item-svg"/>
                       <p class="glyphicon-class">物料编码</p>
                     </a>
@@ -191,7 +191,7 @@
                 </el-col>
                 <el-col :span="12" class="drag_item_box">
                   <div>
-                    <a class="ep-draggable-item" tid="defaultModule.qrcode">
+                    <a class="ep-draggable-item" tid="defaultModule.itemName">
                       <svg-icon icon-class="itemname" class="draggable-item-svg"/>
                       <p class="glyphicon-class">物料名称</p>
                     </a>
@@ -201,7 +201,7 @@
               <el-row style="height: 100px;">
                 <el-col :span="12" class="drag_item_box">
                   <div>
-                    <a class="ep-draggable-item" tid="defaultModule.qrcode">
+                    <a class="ep-draggable-item" tid="defaultModule.workorderCode">
                       <svg-icon icon-class="workordercode" class="draggable-item-svg"/>
                       <p class="glyphicon-class">工单编号</p>
                     </a>
@@ -209,7 +209,7 @@
                 </el-col>
                 <el-col :span="12" class="drag_item_box">
                   <div>
-                    <a class="ep-draggable-item" tid="defaultModule.qrcode">
+                    <a class="ep-draggable-item" tid="defaultModule.workorderName">
                       <svg-icon icon-class="workordername" class="draggable-item-svg"/>
                       <p class="glyphicon-class">工单名称</p>
                     </a>
@@ -219,7 +219,7 @@
               <el-row style="height: 100px;">
                 <el-col :span="12" class="drag_item_box">
                   <div>
-                    <a class="ep-draggable-item" tid="defaultModule.qrcode">
+                    <a class="ep-draggable-item" tid="defaultModule.vendorCode">
                       <svg-icon icon-class="vendorcode" class="draggable-item-svg"/>
                       <p class="glyphicon-class">供应商编号</p>
                     </a>
@@ -227,7 +227,7 @@
                 </el-col>
                 <el-col :span="12" class="drag_item_box">
                   <div>
-                    <a class="ep-draggable-item" tid="defaultModule.qrcode">
+                    <a class="ep-draggable-item" tid="defaultModule.vendorName">
                       <svg-icon icon-class="vendorname" class="draggable-item-svg"/>
                       <p class="glyphicon-class">供应商名称</p>
                     </a>
@@ -237,7 +237,7 @@
               <el-row style="height: 100px;">
                 <el-col :span="12" class="drag_item_box">
                   <div>
-                    <a class="ep-draggable-item" tid="defaultModule.qrcode">
+                    <a class="ep-draggable-item" tid="defaultModule.clientCode">
                       <svg-icon icon-class="clientcode" class="draggable-item-svg"/>
                       <p class="glyphicon-class">客户编号</p>
                     </a>
@@ -245,7 +245,7 @@
                 </el-col>
                 <el-col :span="12" class="drag_item_box">
                   <div>
-                    <a class="ep-draggable-item" tid="defaultModule.qrcode">
+                    <a class="ep-draggable-item" tid="defaultModule.clientName">
                       <svg-icon icon-class="clientname" class="draggable-item-svg"/>
                       <p class="glyphicon-class">客户名称</p>
                     </a>
@@ -294,7 +294,7 @@
                 <el-option label="请选择字典生成" value="" />
               </el-select>
             </el-form-item>
-          </el-col>          
+          </el-col>
           <el-col :span="12">
             <el-form-item label="是否默认" prop="isDefault">
               <el-input v-model="form.isDefault" placeholder="请输入是否默认" />
@@ -328,6 +328,7 @@ import {getTemplate,addTemplate, updateTemplate, uploadShotCut } from "@/api/pri
 import fontSize from "./font-size.js";
 import scale from "./scale.js";
 import html2canvas from "html2canvas";
+import provider from "@/views/print/printtemplate/ProviderData"
 // disAutoConnect();
 
 let hiprintTemplate;
@@ -350,7 +351,7 @@ export default {
         templateType: null,
         templateName: null,
         templateJson: null,
-        paperType: this.$route.params.paperType,        
+        paperType: this.$route.params.paperType,
         templateWidth: null,
         templateHeight: null,
         templatePic: null,
@@ -362,7 +363,7 @@ export default {
           { required: true, message: "模板编号不能为空", trigger: "blur" }
         ],        templateType: [
           { required: true, message: "模板类型不能为空", trigger: "change" }
-        ],      
+        ],
       },
       template: null,
       curPaper: {
@@ -415,8 +416,8 @@ export default {
           width: 80,
           height: 50
         },
-        '96': {
-          width: 90,
+        '86': {
+          width: 80,
           height: 60
         }
       },
@@ -456,9 +457,9 @@ export default {
         getTemplate(templateId).then(response => {
             this.form = response.data;
             if (hiprintTemplate) {
-              try {                                            
+              try {
                 this.setPaper(this.form.paperType);
-                hiprintTemplate.update(JSON.parse(this.form.templateJson));
+                hiprintTemplate.update(this.handleUnitChange(JSON.parse(this.form.templateJson), "view"));
               } catch (e) {
                 this.$message.error(`更新失败: ${e}`)
               }
@@ -469,7 +470,7 @@ export default {
   methods: {
     init() {
       hiprint.init({
-        providers: [new defaultElementTypeProvider()]
+        providers: [provider]
       });
       // 还原配置
       hiprint.setConfig()
@@ -633,7 +634,7 @@ export default {
     },
 
     setPaper(type){
-      if (Object.keys(this.paperTypes).includes(type)) {          
+      if (Object.keys(this.paperTypes).includes(type)) {
           this.curPaper = {type: type, width: this.paperTypes[type].width, height: this.paperTypes[type].height}
           hiprintTemplate.setPaper(this.paperTypes[type].width, this.paperTypes[type].height)
       }
@@ -711,7 +712,7 @@ export default {
     },
     handleSave(){
       if(this.form.templateId !=null){
-        
+
         this.saveTemplate();
       }else{
         this.open = true;
@@ -722,7 +723,8 @@ export default {
     saveTemplate(){
       let that = this;
       if (hiprintTemplate) {
-        this.form.templateJson = JSON.stringify(hiprintTemplate.getJson() || {});        
+        // this.form.templateJson = JSON.stringify(hiprintTemplate.getJson() || {});
+        this.form.templateJson = JSON.stringify(this.handleUnitChange(hiprintTemplate.getJson(), "save"))
       }
       //保存缩略图
       html2canvas(document.getElementById("hiprint-printTemplate")).then(function(canvas){
@@ -733,7 +735,7 @@ export default {
           // link.download = '测试图片.png';
           // document.body.appendChild(link);
           // link.click();
-          // document.body.removeChild(link);          
+          // document.body.removeChild(link);
           let fileName = `${new Date().getTime()}.jpg`;
           let file = new File([blob],fileName,{type: 'image/jpg'});
           let formData = new FormData();
@@ -756,9 +758,39 @@ export default {
       });
 
     },
+    // 处理画布中 pt 与 mm 之间的转换
+    handleUnitChange(data, changeType) {
+      let elements = data.panels[0].printElements
+      if (changeType == "save") {
+        elements.forEach(item => {
+          let type =  item.printElementType.type
+          let option = item.options
+            option.left = Math.round(window.hinnn.pt.toMm(option.left))
+            option.top = Math.round(window.hinnn.pt.toMm(option.top))
+            option.height = Math.round(window.hinnn.pt.toMm(option.height))
+            option.width = Math.round(window.hinnn.pt.toMm(option.width))
+            if (type == "text") {
+              option.fontSize = Math.round(window.hinnn.pt.toMm(option.fontSize))
+            }
+        })
+      } else {
+        elements.forEach(item => {
+          let type =  item.printElementType.type
+          let option = item.options
+          option.left = Math.round(window.hinnn.mm.toPt(option.left))
+          option.top = Math.round(window.hinnn.mm.toPt(option.top))
+          option.height = Math.round(window.hinnn.mm.toPt(option.height))
+          option.width = Math.round(window.hinnn.mm.toPt(option.width))
+          if (type == "text") {
+            option.fontSize = Math.round(window.hinnn.mm.toPt(option.fontSize))
+          }
+        })
+      }
+      return data;
+    },
     //当前模板的打印测试
     printText(){
-      
+
     },
     onlyPrint2() {
       let that = this;
@@ -1019,6 +1051,11 @@ export default {
   height: 1200px;
   overflow: hidden;
   overflow-x: auto;
+  overflow-y: auto;
+}
+
+.ep-drag-container {
+  height: 100vh;
   overflow-y: auto;
 }
 
