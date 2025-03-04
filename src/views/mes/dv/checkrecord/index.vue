@@ -226,7 +226,6 @@ import MachinerySelectSingle from "@/components/machinerySelect/single.vue";
 import CheckplanSelect from "@/components/dvplanSelect/index.vue";
 import CheckRecordLine from "./line.vue";
 import UserSingleSelect from "@/components/userSelect/single.vue"
-import {formatDate} from "../../../../utils/dateUtils";
 export default {
   name: "Checkrecord",
   dicts: ['mes_order_status'],
@@ -270,6 +269,9 @@ export default {
           { required: true, message: "点检时间不能为空", trigger: "blur" }
         ],      }
     };
+  },
+  created() {
+    this.getList();
   },
   methods: {
     /** 查询设备点检记录列表 */
