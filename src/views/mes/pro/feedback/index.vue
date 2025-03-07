@@ -121,11 +121,12 @@
       <el-table-column label="产品物料编码" width="120px" align="center" prop="itemCode" />
       <el-table-column label="产品物料名称" width="150px" align="center" prop="itemName" />
       <el-table-column label="规格型号" align="center" prop="specification" />
+      <el-table-column label="单位" align="center" prop="unitName" />
       <el-table-column label="报工数量" align="center" prop="quantityFeedback" />
       <el-table-column label="报工人" align="center" prop="nickName" />
       <el-table-column label="报工时间" align="center" prop="feedbackTime" width="180">
         <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.feedbackTime, '{y}-{m}-{d}') }}</span>
+          <span>{{ parseTime(scope.row.feedbackTime, '{y}-{m}-{d} {h}:{i}:{s}') }}</span>
         </template>
       </el-table-column>
       <el-table-column label="审核人" align="center" prop="recordNick" />
@@ -216,8 +217,8 @@
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="单位" prop="unitOfMeasure">
-              <el-input v-model="form.unitOfMeasure" readonly="readonly" />
+            <el-form-item label="单位" prop="unitName">
+              <el-input v-model="form.unitName" readonly="readonly" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -270,9 +271,9 @@
             <el-form-item label="报工时间" prop="feedbackTime">
               <el-date-picker clearable
                 v-model="form.feedbackTime"
-                type="date"
-                value-format="yyyy-MM-dd"
-                placeholder="请选择报工时间">
+                type="datetime"                
+                value-format="yyyy-MM-dd HH:mm:ss"
+                placeholder="请选择日期时间">
               </el-date-picker>
             </el-form-item>
           </el-col>
@@ -379,9 +380,12 @@ export default {
         ],
         workorderCode: [
           { required: true, message: "生产工单不能为空", trigger: "blur" }
-        ],
+        ],        
         nickName: [
           { required: true, message: "请选择报工人", trigger: "blur"}
+        ],
+        recordNick: [
+          { required: true, message: "请选择审核人", trigger: "blur"}
         ],
         feedbackTime: [
           { required: true, message: "请选择报工时间", trigger: "blur"}
@@ -435,6 +439,8 @@ export default {
         itemCode: null,
         itemName: null,
         specification: null,
+        unitOfMeasure: null,
+        unitName: null,
         quantity: 0,
         quantityUncheck: 0,
         quantityFeedback: 0,
@@ -443,7 +449,7 @@ export default {
         userName: null,
         nickName: null,
         feedbackChannel: null,
-        feedbackTime: new Date(),
+        feedbackTime: this.formatDate(new Date(),"yyyy-MM-dd HH:mm:ss"),
         recordUser: null,
         recordNick: null,
         status: "PREPARE",
@@ -594,13 +600,13 @@ export default {
         this.form.itemName = row.productName;
         this.form.specification = row.productSpc;
         this.form.unitOfMeasure = row.unitOfMeasure;
+        this.form.unitName = row.unitName;
       }
     },
     handleTaskSelect(){
       this.$refs.taskSelect.handleOpen(this.form.taskId)
     },
     onTaskSelected(row){
-      debugger;
       if(row != undefined && row != null){
         this.form.taskId = row.taskId;
         this.form.taskCode = row.taskCode;
