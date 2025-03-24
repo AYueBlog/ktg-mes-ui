@@ -2,6 +2,10 @@
   <div>
     <el-card>
     <div style="display: flex;flex-direction: column">
+      <div @click="goBack">
+        <span class="el-icon-back"></span>
+        返回
+      </div>
       <div style="margin-bottom: 10px">
         <el-button-group>
           <template v-for="(value,type) in paperTypes"  >
@@ -9,7 +13,7 @@
               {{ type }}
             </el-button>
           </template>
-          
+
           <el-popover v-model="paperPopVisible" title="设置纸张宽高(mm)" trigger="click">
               <div>
                 <el-input-number v-model="paperWidth" style=" width: 120px; text-align: center"
@@ -468,6 +472,9 @@ export default {
     }
   },
   methods: {
+    goBack() {
+      this.$router.go(-1)
+    },
     init() {
       hiprint.init({
         providers: [provider]
@@ -668,47 +675,8 @@ export default {
       }
     },
     preView() {
-      // 测试, 点预览更新拖拽元素
-      hiprint.updateElementType('defaultModule.text', (type) => {
-        type.title = '这是更新后的元素';
-        return type
-      })
-      // 测试, 通过socket刷新打印机列表； 默认只有连接的时候才会获取到最新的打印机列表
-      hiprint.refreshPrinterList((list) => {
-        console.log('refreshPrinterList')
-        console.log(list)
-      });
-      // 测试, 获取IP、IPV6、MAC地址、DNS
-      // 参数格式：
-      // 1. 类型（ip、ipv6、mac、dns、all、interface、vboxnet）
-      // 2. 回调 data => {addr, e}  addr: 返回的数据 e:错误信息
-      // 3. 其他参数 ...args
-      hiprint.getAddress('ip', (data) => {
-        console.log('ip')
-        console.log(data)
-      })
-      hiprint.getAddress('ipv6', (data) => {
-        console.log('ipv6')
-        console.log(data)
-      })
-      hiprint.getAddress('mac', (data) => {
-        console.log('mac')
-        console.log(data)
-      })
-      hiprint.getAddress('dns', (data) => {
-        console.log('dns')
-        console.log(data)
-      })
-      hiprint.getAddress('all', (data) => {
-        console.log('all')
-        console.log(data)
-      })
-      // 各个平台不一样, 用法见: https://www.npmjs.com/package/address
-      hiprint.getAddress('interface', (data) => {
-        console.log('interface')
-        console.log(data)
-      }, 'IPv4', 'eth1')
-      this.$refs.preView.show(hiprintTemplate)
+      let {width} = this.curPaper
+      this.$refs.preView.show(hiprintTemplate, printData, width)
     },
     handleSave(){
       if(this.form.templateId !=null){

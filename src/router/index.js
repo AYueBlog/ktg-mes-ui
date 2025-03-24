@@ -248,18 +248,11 @@ export const dynamicRoutes = [
     ]
   },
   {
-    path: '/print/pt',
-    component: Layout,
-    hidden: true,
+    path: '/print/pt/edit',
+    component: () => import("@/views/print/printtemplate/index"),
+    name: 'printTemplateEdit',
+    meta: {title: '打印模板编辑',activeMenu: '/print/printtemplate/edit'},
     permissions: ['print:template:edit'],
-    children: [
-      {
-        path: 'edit',
-        component: () => import("@/views/print/printtemplate/index"),
-        name: 'printTemplateEdit',
-        meta: {title: '打印模板编辑',activeMenu: '/print/printtemplate/edit'}
-      }
-    ]
   },
   {
     path: '/mes/md/item',
