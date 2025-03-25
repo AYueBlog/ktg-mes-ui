@@ -17,6 +17,18 @@ export function getProductrecpt(recptId) {
   })
 }
 
+/**
+ * 检查入库数量与上架数量是否一致
+ * @param  recptId 
+ * @returns 
+ */
+export function checkQuantity(recptId) {
+  return request({
+    url: '/mes/wm/productrecpt/checkQuantity/' + recptId,
+    method: 'get'
+  })
+}
+
 // 新增产品入库录
 export function addProductrecpt(data) {
   return request({

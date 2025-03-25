@@ -28,7 +28,7 @@
 </template>
 
 <script>
-import {getItem} from "@/api/mes/wm/productsalse";
+import {getItem} from "@/api/mes/wm/productsales";
 
 export default {
   name: "Bom",

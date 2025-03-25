@@ -107,7 +107,7 @@
       </el-table-column>
       <el-table-column label="单据状态" align="center" prop="status">
         <template slot-scope="scope">
-          <dict-tag :options="dict.type.mes_order_status" :value="scope.row.status"/>
+          <dict-tag :options="dict.type.mes_rtvendor_status" :value="scope.row.status"/>
         </template>
       </el-table-column>
       <el-table-column label="操作" width="200" align="center" class-name="small-padding fixed-width">
@@ -116,10 +116,18 @@
             size="mini"
             type="text"
             icon="el-icon-video-play"
-            v-if="scope.row.status =='PREPARE'"
+            v-if="scope.row.status =='APPROVED'"
             @click="handleExecute(scope.row)"
             v-hasPermi="['mes:wm:rtvendor:edit']"
           >执行退货</el-button>
+          <el-button
+            size="mini"
+            type="text"
+            icon="el-icon-shopping-cart-2"
+            v-if="scope.row.status =='APPROVING'"
+            @click="handleStocking(scope.row)"
+            v-hasPermi="['mes:wm:rtvendor:edit']"
+          >执行拣货</el-button>        
           <el-button
             size="mini"
             type="text"
@@ -187,13 +195,6 @@
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="批次号" prop="batchCode">
-              <el-input v-model="form.batchCode" placeholder="请输入批次号" />
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row>
-          <el-col :span="12">
             <el-form-item label="退货日期" prop="rtDate">
               <el-date-picker clearable
                 v-model="form.rtDate"
@@ -203,16 +204,23 @@
               </el-date-picker>
             </el-form-item>
           </el-col>
-          <el-col :span="12">
-            <el-form-item label="单据状态" prop="status">
-              <el-select v-model="form.status" disabled placeholder="请选择单据状态">
-                <el-option
-                  v-for="dict in dict.type.mes_order_status"
-                  :key="dict.value"
-                  :label="dict.label"
-                  :value="dict.value"
-                ></el-option>
-              </el-select>
+        </el-row>
+        <el-row>
+          <el-col :span="24">
+            <el-form-item label="退货原因" prop="rtReason">
+              <el-input v-model="form.rtReason" type="textarea" placeholder="请输入内容" />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row>
+          <el-col :span="8">
+            <el-form-item label="运单号" prop="transportCode">
+              <el-input v-model="form.transportCode" placeholder="请输入运单号" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="联系人" prop="transportTel">
+              <el-input v-model="form.transportTel" placeholder="请输入联系人" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -225,26 +233,33 @@
         </el-row>
       </el-form>
       <el-divider v-if="form.rtId !=null" content-position="center">物料信息</el-divider>
-      <el-card shadow="always" v-if="form.rtId !=null" class="box-card">
+      <el-card shadow="always" v-if="form.rtId !=null && form.status == 'PREPARE'" class="box-card">
         <Rtvendorline ref=line :rtId="form.rtId" :batchCode="form.batchCdoe" :vendorId="form.vendorId" :optType="optType"></Rtvendorline>
       </el-card>
+      <el-card shadow="always" v-if="form.rtId !=null && form.status != 'PREPARE'" class="box-card">
+        <RtvendorDetail ref=detail :rtId="form.rtId" :batchCode="form.batchCdoe" :optType="optType"></RtvendorDetail>
+      </el-card>
       <div slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="submitForm" v-if="form.status =='PREPARE' && optType !='view' ">保 存</el-button>
-        <el-button @click="cancel">取 消</el-button>
+        <el-button type="primary" @click="saveForm" v-if="form.status =='PREPARE' && optType !='view' ">保 存</el-button>
+        <el-button type="warning" @click="submitToStock" v-if="form.status =='PREPARE' && form.rtId !=null && optType !='view' ">提 交</el-button>
+        <el-button type="warning" @click="submitToExecute" v-if="form.status =='APPROVING' && form.rtId !=null && optType !='view' ">提 交</el-button>
+        <el-button type="danger" @click="cancel"  v-if="form.status !='PREPARE' && form.status !='FINISHED' && optType !='view' " >取 消</el-button>
+        <el-button @click="close">关 闭</el-button>
       </div>
     </el-dialog>
   </div>
 </template>
 
 <script>
-import { listRtvendor, getRtvendor, delRtvendor, addRtvendor, updateRtvendor,execute } from "@/api/mes/wm/rtvendor";
+import { listRtvendor, getRtvendor, checkQuantity, delRtvendor, addRtvendor, updateRtvendor,execute } from "@/api/mes/wm/rtvendor";
 import {genCode} from "@/api/system/autocode/rule"
 import VendorSelect from "@/components/vendorSelect/single.vue";
 import Rtvendorline from "./line.vue"
+import RtvendorDetail from "./detail.vue"
 export default {
   name: "Rtvendor",
-  components:{VendorSelect,Rtvendorline},
-  dicts: ['mes_order_status'],
+  components:{VendorSelect,Rtvendorline,RtvendorDetail},
+  dicts: ['mes_rtvendor_status'],
   data() {
     return {
       //自动生成编码
@@ -322,8 +337,8 @@ export default {
         this.loading = false;
       });
     },
-    // 取消按钮
-    cancel() {
+    // 关闭按钮
+    close() {
       this.open = false;
       this.reset();
     },
@@ -338,6 +353,9 @@ export default {
         vendorCode: null,
         vendorName: null,
         vendorNick: null,
+        rtReason: null,
+        transportCode: null,
+        transportTel: null,
         rtDate: new Date(),
         status: "PREPARE",
         remark: null,
@@ -346,6 +364,7 @@ export default {
         updateBy: null,
         updateTime: null
       };
+      this.autoGenFlag = false;
       this.resetForm("form");
     },
     /** 搜索按钮操作 */
@@ -368,7 +387,7 @@ export default {
     handleAdd() {
       this.reset();
       this.open = true;
-      this.title = "添加供应商退货";
+      this.title = "添加采购退货";
       this.optType = "add";
     },
     // 查询明细按钮操作
@@ -389,12 +408,28 @@ export default {
       getRtvendor(rtId).then(response => {
         this.form = response.data;
         this.open = true;
-        this.title = "修改供应商退货";
+        this.title = "修改采购退货单";
         this.optType = "edit";
       });
     },
-    /** 提交按钮 */
-    submitForm() {
+
+
+    /**
+     * 拣货按钮操作
+     */
+     handleStocking(row){
+      this.reset();
+      const rtId = row.rtId || this.ids
+      getRtvendor(rtId).then(response => {
+        this.form = response.data;
+        this.open = true;
+        this.title = "采购退货单拣货";
+        this.optType = "edit";
+      });
+    },
+
+    /** 保存按钮 */
+    saveForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
           if (this.form.rtId != null) {
@@ -413,13 +448,58 @@ export default {
         }
       });
     },
-    //确认单据
-    doconfirm(){
-      let that = this;
-      this.$modal.confirm('是否完成供应商退货编制？【完成后将不能更改】').then(function(){
-        that.form.status = 'CONFIRMED';
-        that.submitForm();
+
+    //提交按钮(提交到待拣货状态)
+    submitToStock(){
+      this.$refs["form"].validate(valid => {
+        if (valid) {
+          this.form.status = 'APPROVING';
+          updateRtvendor(this.form).then(response => {
+              this.$modal.msgSuccess("提交成功");
+              this.open = false;
+              this.getList();
+          } 
+         ).catch(() => {
+            this.form.status = 'PREPARE';
+         });;          
+        }
       });
+
+    },
+
+    submitToExecute(){
+      let that = this;
+      checkQuantity(this.form.rtId).then( response =>{
+          debugger;
+          if(response.data){
+            that.form.status = 'APPROVED';
+            updateRtvendor(that.form).then(response => {
+              that.$modal.msgSuccess("提交成功");
+              that.open = false;
+              that.getList();
+            } 
+            ).catch(() => {
+              that.form.status = 'APPROVING';
+            });    
+          }else{
+            this.$modal.confirm('退货数量与拣货数量不一致，确认提交?').then(function() {
+              that.form.status = 'APPROVED';
+              updateRtvendor(that.form).then(response => {
+                that.$modal.msgSuccess("提交成功");
+                that.open = false;
+                that.getList();
+              } 
+              ).catch(() => {
+                that.form.status = 'APPROVING';
+              });    
+            }).catch(() => {
+
+            });
+          }
+        }
+      );
+
+
     },
     //执行退货
     handleExecute(row){
@@ -431,6 +511,26 @@ export default {
         this.$modal.msgSuccess("退货成功");
       }).catch(() => {});
     },
+
+    //取消
+    cancel(){
+      let that = this;
+      this.$modal.confirm('确认撤销退货单？').then(function() {        
+        const oldStatus = that.form.status;
+        that.form.status = 'CANCELED';
+          updateRtvendor(that.form).then(response => {
+            that.$modal.msgSuccess("撤销成功");
+            that.open = false;
+            that.getList();
+          } 
+          ).catch(() => {
+            that.form.status = oldStatus;
+          });
+          return true;
+      }).catch(() => {});
+    },
+
+
     /** 删除按钮操作 */
     handleDelete(row) {
       const rtIds = row.rtId || this.ids;

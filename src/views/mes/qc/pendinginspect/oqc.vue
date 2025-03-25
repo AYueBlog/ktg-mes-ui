@@ -28,24 +28,20 @@
         <el-row>
           <el-col :span="8">
             <el-form-item label="产品编码" prop="itemCode">
-              <el-input v-if="form.oqcId ==null " readonly v-model="form.itemCode" placeholder="请选择产品" >
-                <el-button slot="append" @click="handleSelectProduct" icon="el-icon-search"></el-button>
+              <el-input v-model="form.itemCode"  readonly="readonly">
               </el-input>
-              <!--如果已经保存过，则产品不允许再修改，需要修改就删除重做-->
-              <el-input v-else v-model="form.itemCode"/>                
-              <ItemSelect ref="itemSelect" @onSelected="onItemSelected" > </ItemSelect>
             </el-form-item>
           </el-col>
 
           <el-col :span="8">
             <el-form-item label="产品名称" prop="itemName">
-              <el-input readonly="readonly" v-model="form.itemName"></el-input>            
+              <el-input v-model="form.itemName" readonly="readonly" ></el-input>            
             </el-form-item>
           </el-col>
 
           <el-col :span="8">
-            <el-form-item label="单位" prop="unitOfMeasure">
-              <el-input readonly="readonly" v-model="form.unitOfMeasure"/>
+            <el-form-item label="单位" prop="unitName">
+              <el-input v-model="form.unitName" readonly="readonly" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -61,11 +57,9 @@
         <el-row>
           <el-col :span="8">
             <el-form-item label="客户编号" prop="clientCode">
-              <el-input v-model="form.clientCode" readonly placeholder="请输选择客户" >
-                <el-button slot="append" @click="handleSelectClient" icon="el-icon-search"></el-button>
+              <el-input v-model="form.clientCode" readonly="readonly" >
               </el-input>
             </el-form-item>
-            <ClientSelect ref="clientSelect" @onSelected="onClientSelected" > </ClientSelect>
           </el-col>
 
           <el-col :span="8">
@@ -76,20 +70,20 @@
 
           <el-col :span="8">
             <el-form-item label="批次号" prop="batchCode">
-              <el-input v-model="form.batchCode" placeholder="请输入批次号" />
+              <el-input v-model="form.batchCode" readonly="readonly" />
             </el-form-item>
           </el-col>
         </el-row>
 
         <el-row>
           <el-col :span="8">
-            <el-form-item label="发货数量" prop="quantityOut">
-              <el-input-number :min="1" v-model="form.quantityOut" placeholder="请输入发货数量" />
+            <el-form-item label="检测数量" prop="quantityCheck">
+              <el-input-number :min="0" v-model="form.quantityCheck" />
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="检测数量" prop="quantityCheck">
-              <el-input-number :min="1" v-model="form.quantityCheck" placeholder="请输入本次检测数量" />
+            <el-form-item label="合格品数量" prop="quantityQualified">
+              <el-input-number :min="0" v-model="form.quantityQualified" />
             </el-form-item>
           </el-col>
           <el-col :span="8">
@@ -99,16 +93,6 @@
           </el-col>
         </el-row>
         <el-row>
-          <el-col :span="8">
-            <el-form-item label="出货日期" prop="outDate">
-              <el-date-picker clearable
-                v-model="form.outDate"
-                type="date"
-                value-format="yyyy-MM-dd"
-                placeholder="请选择出货日期">
-              </el-date-picker>
-            </el-form-item>
-          </el-col>
           <el-col :span="8">
             <el-form-item label="检测日期" prop="inspectDate">
               <el-date-picker clearable
@@ -130,6 +114,9 @@
                 ></el-option>
               </el-select>
             </el-form-item>
+          </el-col>
+          <el-col :span="8">
+
           </el-col>
         </el-row>
         <el-row>
@@ -178,13 +165,26 @@
           </el-collapse-item>
         </el-collapse>        
       </el-form>
-      <el-divider v-if="form.oqcId !=null" content-position="center">检测项</el-divider> 
-      <el-card shadow="always" v-if="form.oqcId !=null" class="box-card">
+      <el-tabs type="border-card" v-if="form.rqcId != null">
+        <el-tab-pane label="检测项">
           <Oqcline ref=line :oqcId="form.oqcId" :optType="optType"></Oqcline>
-      </el-card>
+        </el-tab-pane>
+        <el-tab-pane label="检测结果">
+          <QCResutl ref="qcResult" :qcId="form.oqcId" :qcType="'OQC'" :optType="optType"></QCResutl>
+        </el-tab-pane>
+      </el-tabs>
+      <el-form label-width="100px">
+        <el-form-item style="text-align: center;margin-left:-120px;margin-top:30px;">
+          <el-button type="primary" @click="cancel" v-if="form.status !='PREPARE' ">返回</el-button>
+          <el-button type="primary" @click="submitForm" v-if="form.status =='PREPARE' ">保 存</el-button>
+          <el-button type="success" @click="handleFinish" v-if="form.status =='PREPARE' && form.oqcId !=null">完成</el-button>
+          <el-button @click="cancel">取 消</el-button>
+        </el-form-item>
+      </el-form>
     </div>
 </template>
 <script>
+import { listOqc, getOqc, delOqc, addOqc, updateOqc } from "@/api/mes/qc/oqc";
 import {genCode} from "@/api/system/autocode/rule";
 import Oqcline from "../oqc/line.vue";
 export default {
@@ -195,30 +195,29 @@ export default {
   },
   data(){
     return {
-        //自动生成编码
-        autoGenFlag:false,
-        optType: undefined,
+      autoGenFlag:false,
+      optType: 'add',
         // 表单参数
       form: {},
       // 表单校验
       rules: {
         oqcCode: [
           { required: true, message: "出货检验单编号不能为空", trigger: "blur" }
-        ],
-        clientCode: [
-          { required: true, message: "客户不能为空", trigger: "blur" }
-        ],       
+        ], 
         itemCode: [
           { required: true, message: "产品不能为空", trigger: "blur" }
         ],
-        quantityOut: [
-          { required: true, message: "发货数量不能为空", trigger: "blur" }
-        ],
         quantityCheck: [
-          { required: true, message: "本次检测数量不能为空", trigger: "blur" }
+          { required: true, message: "检测数量不能为空", trigger: "blur" }
         ],
-        outDate: [
-          { required: true, message: "请选择出货日期", trigger: "blur" }
+        quantityQualified: [
+          { required: true, message: "合格品数量不能为空", trigger: "blur" }
+        ],
+        quantityUnqualified: [
+          { required: true, message: "不合格品数量不能为空", trigger: "blur" }
+        ],
+        checkResult: [
+          { required: true, message: "检测结果", trigger: "blur" }
         ],
         inspectDate: [
           { required: true, message: "请选择检测日期", trigger: "blur" }
@@ -227,35 +226,41 @@ export default {
     }
   },
   created() {
-
+    this.reset();
   },
   methods: {
     // 取消按钮
     cancel() {
-
+      const obj = { path: "/mes/qc/pendinginspect" };
+      this.$tab.closeOpenPage(obj);
     },
     // 表单重置
     reset() {
       this.form = {
         oqcId: null,
         oqcCode: null,
-        oqcName: null,
+        oqcName: '销售出库单【'+this.$route.params.sourceDocCode+'】出货检验单',
+        sourceDocId: this.$route.params.sourceDocId,
+        sourceDocType: this.$route.params.sourceDocType,
+        sourceDocCode: this.$route.params.sourceDocCode,
+        sourceLineId: this.$route.params.sourceLineId,
         templateId: null,
         clientId: null,
         clientCode: null,
         clientName: null,
-        batchCode: null,
-        itemId: null,
-        itemCode: null,
-        itemName: null,
-        specification: null,
-        unitOfMeasure: null,
+        itemId: this.$route.params.itemId,
+        itemCode: this.$route.params.itemCode,
+        itemName: this.$route.params.itemName,
+        specification: this.$route.params.specification,        
+        unitOfMeasure: this.$route.params.unitOfMeasure,
+        unitName: this.$route.params.unitName,
+        batchCode: this.$route.params.batchCode,
         quantityMinCheck: null,
         quantityMaxUnqualified: null,
         quantityOut: null,
-        quantityCheck: null,
-        quantityUnqualified: null,
-        quantityQuanlified: null,
+        quantityCheck: this.$route.params.quantityCheck,
+        quantityUnqualified: 0,
+        quantityQualified: 0,
         crRate: null,
         majRate: null,
         minRate: null,
@@ -264,7 +269,7 @@ export default {
         minQuantity: null,
         checkResult: null,
         outDate: null,
-        inspectDate: null,
+        inspectDate: new Date(),
         inspector: null,
         status: "PREPARE",
         remark: null,
@@ -290,6 +295,7 @@ export default {
             });
           } else {
             addOqc(this.form).then(response => {
+              this.form.oqcId = response.data;
               this.$modal.msgSuccess("新增成功");
             });
           }
@@ -317,7 +323,7 @@ export default {
     //自动生成编码
     handleAutoGenChange(autoGenFlag){
       if(autoGenFlag){
-        genCode('OQC_CODE').then(response =>{
+        genCode('QC_OQC_CODE').then(response =>{
           this.form.oqcCode = response;
         });
       }else{

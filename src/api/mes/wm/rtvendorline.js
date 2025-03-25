@@ -9,6 +9,16 @@ export function listRtvendorline(query) {
   })
 }
 
+// 查询供应商退货行列表(含明细)
+export function listWithDetail(query) {
+  return request({
+    url: '/mes/wm/rtvendorline/listWithDetail',
+    method: 'get',
+    params: query
+  })
+}
+
+
 // 查询供应商退货行详细
 export function getRtvendorline(lineId) {
   return request({

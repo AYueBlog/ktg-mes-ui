@@ -33,9 +33,6 @@
       <el-table-column label="单位" align="center" prop="unitName" />
       <el-table-column label="入库数量" align="center" prop="quantityRecived" />
       <el-table-column label="批次号" align="center" prop="batchCode" />
-      <el-table-column label="仓库" align="center" prop="warehouseName" />
-      <el-table-column label="库区" align="center" prop="locationName" />
-      <el-table-column label="库位" align="center" prop="areaName" />
       <el-table-column label="操作" align="center" width="100px" v-if="optType != 'view'" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -96,13 +93,13 @@
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="入库仓库" prop="warehouseId">
-              <el-cascader v-model="warehouseInfo"
-                :options="warehouseOptions"
-                :props="warehouseProps"
-                @change="handleWarehouseChanged"
-              >
-              </el-cascader>
+            <el-form-item label="生产日期期" prop="produceDate">
+              <el-date-picker clearable
+                v-model="form.produceDate"
+                type="date"
+                value-format="yyyy-MM-dd"
+                placeholder="请选择生产日期">
+              </el-date-picker>
             </el-form-item>
           </el-col>
           <el-col :span="8">
@@ -118,12 +115,14 @@
         </el-row>
         <el-row>
           <el-col :span="8">
-            <el-form-item label="入库批次号" prop="batchCode">
-              <el-input v-model="form.batchCode" placeholder="请输入入库批次号" />
+            <el-form-item label="生产批号" prop="lotNumber">
+              <el-input v-model="form.lotNumber" placeholder="请输入生产批号" />
             </el-form-item>
           </el-col>
-
           <el-col :span="8">
+            <el-form-item label="批次号" prop="batchCode">
+              <el-input v-model="form.batchCode" readonly="readonly"/>
+            </el-form-item>
           </el-col>
         </el-row>
         <el-row>
@@ -197,6 +196,7 @@ export default {
         itemName: null,
         specification: null,
         unitOfMeasure: null,
+        unitName: null,
         quantityRecived: null,
         batchCode: null,
         warehouseId: null,
@@ -209,6 +209,8 @@ export default {
         areaCode: null,
         areaName: null,
         expireDate: null,
+        produceDate: null,
+        lotNumber: null,
       },
       // 表单参数
       form: {},
@@ -253,8 +255,8 @@ export default {
               return el.warehouseCode.indexOf('VIR') == -1;
           });;
         }
+        debugger;
         this.warehouseOptions.map(w =>{
-          debugger;
           w.children.map(l =>{
                   let lstr =JSON.stringify(l.children).replace(/locationId/g,'lId').replace(/areaId/g, 'pId').replace(/areaName/g,'pName');
                   l.children = JSON.parse(lstr);
@@ -266,7 +268,6 @@ export default {
         });
         let ostr=JSON.stringify(this.warehouseOptions).replace(/warehouseId/g,'pId').replace(/warehouseName/g, 'pName');
         this.warehouseOptions = JSON.parse(ostr);
-        debugger;
       });
     },
     //选择仓库、库区、库位
@@ -294,7 +295,9 @@ export default {
         itemName: null,
         specification: null,
         unitOfMeasure: null,
+        unitName: null,
         quantityRecived: 1,
+        batchId: null,
         batchCode: null,
         warehouseId: this.warehouseId,
         warehouseCode: null,
@@ -309,6 +312,8 @@ export default {
         iqcId: null,
         iqcCode: null,
         expireDate: null,
+        produceDate: null,
+        lotNumber: null,
         remark: null,
         attr1: null,
         attr2: null,
@@ -393,6 +398,7 @@ export default {
           this.form.itemName = obj.itemName;
           this.form.specification = obj.specification;
           this.form.unitOfMeasure = obj.unitOfMeasure;
+          this.form.unitName = obj.unitName;
           this.form.quantityRecived = obj.quantityQuanlified;
           this.form.unitName = obj.unitName
         }
@@ -415,12 +421,14 @@ export default {
           if (this.form.lineId != null) {
             updateItemrecptline(this.form).then(response => {
               this.$modal.msgSuccess("修改成功");
+              this.form = response.data;
               this.open = false;
               this.getList();
             });
           } else {
             addItemrecptline(this.form).then(response => {
               this.$modal.msgSuccess("新增成功");
+              this.form = response.data;
               this.open = false;
               this.getList();
             });

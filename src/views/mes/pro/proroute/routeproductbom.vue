@@ -30,7 +30,7 @@
       <el-table-column label="产品物料编码" align="center" prop="itemCode" />
       <el-table-column label="产品物料名称" align="center" prop="itemName" />
       <el-table-column label="规格型号" align="center" prop="specification" />
-      <el-table-column label="单位" align="center" prop="unitOfMeasure" />
+      <el-table-column label="单位" align="center" prop="unitName" />
       <el-table-column label="用料比例" align="center" prop="quantity" />
       <el-table-column label="操作" align="center" v-if="optType!='view'" class-name="small-padding fixed-width">
         <template slot-scope="scope">
@@ -87,8 +87,8 @@
         </el-row>
         <el-row>
           <el-col :span="12">
-            <el-form-item label="单位" prop="unitOfMeasure">
-              <el-input v-model="form.unitOfMeasure" placeholder="请选择物料/产品" disabled/>
+            <el-form-item label="单位" prop="unitName">
+              <el-input v-model="form.unitName" placeholder="请选择物料/产品" disabled/>
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -202,6 +202,7 @@ export default {
         itemName: null,
         specification: null,
         unitOfMeasure: null,
+        unitName: null,
         quantity: null,
         remark: null,
         attr1: null,
@@ -293,6 +294,7 @@ export default {
       this.form.itemName = row.bomItemName;
       this.form.specification = row.bomItemSpec;
       this.form.unitOfMeasure = row.unitOfMeasure;
+      this.form.unitName = row.unitName;
       this.form.quantity = row.quantity;
     }
   }

@@ -140,7 +140,8 @@ export default {
         pageSize: 10,
         itemCode: undefined,
         itemName: undefined,
-        itemTypeId: 0
+        itemTypeId: 0,
+        enableFlag: 'Y'
       },
       // 列信息
       columns: [
@@ -168,6 +169,7 @@ export default {
     handleOpen(id) {
       this.showFlag = true
       this.selectedItemId = id
+      this.getList();
     },
     /** 查询物料编码列表 */
     getList() {

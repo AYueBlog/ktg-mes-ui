@@ -52,6 +52,7 @@
     data() {
       return {
         showFlag:false,
+        selectedId: null,
         // 遮罩层
         loading: true,
         // 非单个禁用

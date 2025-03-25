@@ -90,7 +90,7 @@
 
     <el-table v-loading="loading" :data="arrivalnoticeList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="入库单编号" align="center" width="180px" prop="noticeCode" >
+      <el-table-column label="通知单编号" align="center" width="180px" prop="noticeCode" >
         <template slot-scope="scope">
           <el-button
             type="text"
@@ -317,7 +317,8 @@ export default {
     reset() {
       this.form = {
         noticeId: null,        noticeCode: null,        noticeName: null,        poCode: null,        vendorId: null,        vendorCode: null,        vendorName: null,        vendorNick: null,        arrivalDate: new Date(),        status: "PREPARE",        remark: null,        attr1: null,        attr2: null,        attr3: null,        attr4: null,        createBy: null,        createTime: null,        updateBy: null,        updateTime: null      };
-      this.resetForm("form");
+        this.autoGenFlag = false;
+        this.resetForm("form");
     },
     /** 搜索按钮操作 */
     handleQuery() {

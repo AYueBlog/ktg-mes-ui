@@ -17,6 +17,18 @@ export function getRtvendor(rtId) {
   })
 }
 
+/**
+ * 检查退货数量与拣货数量是否一致
+ * @param  rtId 
+ * @returns 
+ */
+export function checkQuantity(rtId) {
+  return request({
+    url: '/mes/wm/rtvendor/checkQuantity/' + rtId,
+    method: 'get'
+  })
+}
+
 // 新增供应商退货
 export function addRtvendor(data) {
   return request({

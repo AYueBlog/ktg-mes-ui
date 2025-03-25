@@ -43,10 +43,17 @@
       <el-table-column label="规格型号" align="center" prop="specification" :show-overflow-tooltip="true"/>
       <el-table-column label="单位" align="center" prop="unitName" />
       <el-table-column label="退料数量" align="center" prop="quantityRt" />
-      <el-table-column label="领料批次号" width="120px" align="center" prop="batchCode" />
-      <el-table-column label="仓库名称" width="100px" align="center" prop="warehouseName" />
-      <el-table-column label="库区名称" width="100px" align="center" prop="locationName" />
-      <el-table-column label="库位名称" align="center" prop="areaName" />
+      <el-table-column label="批次号" width="120px" align="center" prop="batchCode" />
+      <el-table-column label="是否检验" width="100px" align="center" prop="qcFlag" >
+        <template slot-scope="scope">
+          <dict-tag :options="dict.type.sys_yes_no" :value="scope.row.qcFlag"/>
+        </template>
+      </el-table-column>
+      <el-table-column label="质量状态" width="100px" align="center" prop="qualityStatus">
+        <template slot-scope="scope">
+          <dict-tag :options="dict.type.mes_quality_status" :value="scope.row.qualityStatus"/>
+        </template>
+      </el-table-column>
       <el-table-column label="操作" width="100px" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -119,13 +126,14 @@
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="接收仓库" prop="warehouseId">
-              <el-cascader v-model="warehouseInfo"
-                :options="warehouseOptions"
-                :props="warehouseProps"
-                @change="handleWarehouseChanged"
-              >
-              </el-cascader>
+            <el-form-item label="是否质检"  prop="qcFlag">
+              <el-radio-group v-model="form.qcFlag">
+                <el-radio
+                  v-for="dict in dict.type.sys_yes_no"
+                  :key="dict.value"
+                  :label="dict.value"
+                >{{dict.label}}</el-radio>
+              </el-radio-group>
             </el-form-item>
           </el-col>
         </el-row>
@@ -145,8 +153,10 @@ import {getTreeList} from "@/api/mes/wm/warehouse"
 export default {
   name: "Rtissueline",
   components: {StockSelect},
+  dicts: ['sys_yes_no','mes_quality_status'],
   props: {
     rtId: null,
+    rtType: null,
     optType: null
   },
   data() {
@@ -181,24 +191,15 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        rtId: this.rtId,
-        materialStockId: null,
+        rtId: this.rtId,        
         itemId: null,
         itemCode: null,
         itemName: null,
         specification: null,
         unitOfMeasure: null,
         quantityRt: null,
-        batchCode: null,
-        warehouseId: null,
-        warehouseCode: null,
-        warehouseName: null,
-        locationId: null,
-        locationCode: null,
-        locationName: null,
-        areaId: null,
-        areaCode: null,
-        areaName: null,
+        batchId: null,
+        batchCode: null
       },
       // 表单参数
       form: {},
@@ -210,8 +211,8 @@ export default {
         quantityRt: [
           { required: true, message: "退料数量不能为空", trigger: "blur" }
         ],
-        warehouseId: [
-          { required: true, message: "接收仓库不能为空", trigger: "blur" }
+        qcFlag: [
+          { required: true, message: "请选择是否检验", trigger: "blur" }
         ]
       }
     };
@@ -269,16 +270,12 @@ export default {
         unitOfMeasure: null,
         quantityRt: null,
         quantityMax: null,
+        batchId: null,
         batchCode: null,
-        warehouseId: null,
-        warehouseCode: null,
-        warehouseName: null,
-        locationId: null,
-        locationCode: null,
-        locationName: null,
-        areaId: null,
-        areaCode: null,
-        areaName: null,
+        ipqcId: null,
+        ipqcCode: null,
+        qcFlag: 'N',
+        qualityStatus: null,
         remark: null,
         attr1: null,
         attr2: null,
@@ -375,6 +372,7 @@ export default {
           this.form.itemName = obj.itemName;
           this.form.specification = obj.specification;
           this.form.unitOfMeasure = obj.unitOfMeasure;
+          this.form.batchId = obj.batchId;
           this.form.batchCode = obj.batchCode;
           this.form.quantityRt = obj.quantityOnhand;
           this.form.quantityMax = obj.quantityOnhand;

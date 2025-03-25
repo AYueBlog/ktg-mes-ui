@@ -9,6 +9,16 @@ export function listTransferline(query) {
   })
 }
 
+// 查询转移单行列表
+export function listWithDetail(query) {
+  return request({
+    url: '/mes/wm/transferline/listWithDetail',
+    method: 'get',
+    params: query
+  })
+}
+
+
 // 查询转移单行详细
 export function getTransferline(lineId) {
   return request({

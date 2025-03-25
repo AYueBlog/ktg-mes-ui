@@ -116,19 +116,15 @@
         <el-table-column label="产品物料编码" width="120px" align="center" prop="itemCode" />
         <el-table-column label="产品物料名称" width="150px" align="center" prop="itemName" :show-overflow-tooltip="true"/>
         <el-table-column label="规格型号" align="center" prop="specification" :show-overflow-tooltip="true"/>
-        <el-table-column label="单位" align="center" prop="unitOfMeasure" />
+        <el-table-column label="单位" align="center" prop="unitName" />
         <el-table-column label="入库批次号" width="100px" align="center" prop="batchCode" :show-overflow-tooltip="true"/>
         <el-table-column label="仓库" align="center" prop="warehouseName" />
         <el-table-column label="库区" align="center" prop="locationName" />
         <el-table-column label="库位" align="center" prop="areaName" />
-        <el-table-column label="供应商编号" width="100px" align="center" prop="vendorCode" />
-        <el-table-column label="供应商名称" width="120px" align="center" prop="vendorName" :show-overflow-tooltip="true"/>
-        <el-table-column label="供应商简称" width="100px" align="center" prop="vendorNick" />
-        <el-table-column label="生产工单号" width="150px" align="center" prop="workorderCode" />
         <el-table-column label="在库数量" align="center" prop="quantityOnhand" />
-        <el-table-column label="库存有效期" align="center" prop="expireDate" width="180">
+        <el-table-column label="入库日期" align="center" prop="recptDate" width="180">
           <template slot-scope="scope">
-            <span>{{ parseTime(scope.row.expireDate, '{y}-{m}-{d}') }}</span>
+            <span>{{ parseTime(scope.row.recptDate, '{y}-{m}-{d}') }}</span>
           </template>
         </el-table-column>
       </el-table>
@@ -197,6 +193,8 @@ export default {
         itemName: null,
         specification: null,
         unitOfMeasure: null,
+        unitName: null,
+        batchId: this.batchId,
         batchCode: this.batchCode,
         warehouseId: this.warehouseId,
         warehouseCode: this.warehouseCode,
@@ -224,6 +222,7 @@ export default {
   },
   props:{
     vendorId: null,
+    batchId: null,
     batchCode: null,
     warehouseId: null,
     warehouseCode: null,
@@ -235,6 +234,44 @@ export default {
     itemId: null,
     itemCode: null
   },
+  watch:{
+    itemId(newVal){
+      this.queryParams.itemId = newVal;
+    },
+    itemCode(newVal){
+      this.queryParams.itemCode = newVal;
+    },
+    batchId(){
+      this.queryParams.batchId = newVal;
+    },
+    batchCode(newVal){
+      this.queryParams.batchCode = newVal;
+    },
+    warehouseId(newVal){
+      this.queryParams.warehouseId = newVal;
+    },
+    warehouseCode(newVal){
+      this.queryParams.warehouseCode = newVal;
+    },
+    locationId(newVal){
+      this.queryParams.locationId = newVal;
+    },
+    locationCode(newVal){
+      this.queryParams.locationCode = newVal;
+    },
+    areaId(newVal){
+      this.queryParams.areaId = newVal;
+    },
+    areaCode(newVal){
+      this.queryParams.areaCode = newVal;
+    },
+    workorderId(newVal){
+      this.queryParams.workorderId = newVal;
+    },
+    vendorId(newVal){
+      this.queryParams.vendorId = newVal;
+    },
+  },
   created() {
     this.getList();
     this.getTreeselect();
@@ -242,8 +279,8 @@ export default {
   methods: {
     handleOpen(id) {
       this.showFlag = true
-      this.getList()
       this.selectedId = id
+      this.getList()
     },
     /** 查询库存记录列表 */
     getList() {

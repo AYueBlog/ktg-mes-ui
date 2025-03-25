@@ -17,6 +17,19 @@ export function getIssueheader(issueId) {
   })
 }
 
+/**
+ * 检查领料数量与拣货数量是否一致
+ * @param  issueId 
+ * @returns 
+ */
+export function checkQuantity(issueId) {
+  return request({
+    url: '/mes/wm/issueheader/checkQuantity/' + issueId,
+    method: 'get'
+  })
+}
+
+
 // 新增生产领料单头
 export function addIssueheader(data) {
   return request({

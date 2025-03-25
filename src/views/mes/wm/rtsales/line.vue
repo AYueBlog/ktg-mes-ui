@@ -8,7 +8,7 @@
           icon="el-icon-plus"
           size="mini"
           @click="handleAdd"
-          v-hasPermi="['mes:wm:rtsalse:add']"
+          v-hasPermi="['mes:wm:rtsales:add']"
         >新增</el-button>
       </el-col>
       <el-col :span="1.5">
@@ -19,44 +19,41 @@
           size="mini"
           :disabled="multiple"
           @click="handleDelete"
-          v-hasPermi="['mes:wm:rtsalse:remove']"
+          v-hasPermi="['mes:wm:rtsales:remove']"
         >删除</el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="rtsalselineList" @selection-change="handleSelectionChange">
+    <el-table v-loading="loading" :data="rtsaleslineList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="产品编码" width="120" align="center" prop="itemCode" />
-      <el-table-column label="产品名称" width="150" align="center" prop="itemName" />
+      <el-table-column label="产品名称" width="200" align="center" prop="itemName" :show-overflow-tooltip="true"/>
       <el-table-column label="规格型号" width="150" align="center" prop="specification" :show-overflow-tooltip="true"/>
       <el-table-column label="单位" align="center" prop="unitName" />
       <el-table-column label="退货数量" align="center" prop="quantityRted" />
       <el-table-column label="批次号" align="center" prop="batchCode" />
-      <el-table-column label="仓库" align="center" prop="warehouseName" />
-      <el-table-column label="库区" align="center" prop="locationName" />
-      <el-table-column label="库位" align="center" prop="areaName" />
-      <el-table-column label="有效期" align="center" prop="expireDate" width="180">
+      <el-table-column label="质量状态" width="100px" align="center" prop="qualityStatus">
         <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.expireDate, '{y}-{m}-{d}') }}</span>
+          <dict-tag :options="dict.type.mes_quality_status" :value="scope.row.qualityStatus"/>
         </template>
       </el-table-column>
-      <el-table-column label="备注" align="center" prop="remark" />
-      <el-table-column label="操作" align="center" v-if="optType != 'view'" class-name="small-padding fixed-width">
+      <el-table-column label="备注" align="center" prop="remark" :show-overflow-tooltip="true"/>
+      <el-table-column label="操作" width="150px" align="center" v-if="optType != 'view'" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
             size="mini"
             type="text"
             icon="el-icon-edit"
             @click="handleUpdate(scope.row)"
-            v-hasPermi="['mes:wm:rtsalse:edit']"
+            v-hasPermi="['mes:wm:rtsales:edit']"
           >修改</el-button>
           <el-button
             size="mini"
             type="text"
             icon="el-icon-delete"
             @click="handleDelete(scope.row)"
-            v-hasPermi="['mes:wm:rtsalse:remove']"
+            v-hasPermi="['mes:wm:rtsales:remove']"
           >删除</el-button>
         </template>
       </el-table-column>
@@ -107,20 +104,13 @@
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="批次号" prop="batchCode">
-              <el-input v-model="form.batchCode" placeholder="请输入批次号" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="入库仓库" prop="warehouseId">
-              <el-cascader v-model="warehouseInfo"
-                :options="warehouseOptions"
-                :props="warehouseProps"
-                @change="handleWarehouseChanged"
-              >
-              </el-cascader>
-            </el-form-item>
-          </el-col>
+              <el-form-item label="批次号" prop="batchCode">
+                <el-input v-model="form.batchCode" readonly="readonly" placeholder="请选择批次号" >
+                  <el-button slot="append" @click="handleSelectBatch" icon="el-icon-search"></el-button>
+                </el-input>
+              </el-form-item>
+              <BatchSelect ref="batchSelect" :itemId="form.itemId" :clientId="clientId" :coCode="coCode" @onSelected="onBatchSelected" ></BatchSelect>
+            </el-col>
         </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -132,25 +122,21 @@
 </template>
 
 <script>
-import { listRtsalseline, getRtsalseline, delRtsalseline, addRtsalseline, updateRtsalseline } from "@/api/mes/wm/rtsalseline";
+import { listRtsalesline, getRtsalesline, delRtsalesline, addRtsalesline, updateRtsalesline } from "@/api/mes/wm/rtsalesline";
 import ItemSelect  from "@/components/itemSelect/single.vue";
-import {getTreeList} from "@/api/mes/wm/warehouse"
+import BatchSelect from "@/components/batchSelect/single.vue";
 export default {
-  name: "Rtsalseline",
-  components: {ItemSelect},
+  name: "Rtsalesline",
+  components: {ItemSelect,BatchSelect},
+  dicts:['mes_quality_status'],
   props: {
     rtId: null,
+    clientId: null,
+    coCode: null,
     optType: null,
   },
   data() {
     return {
-      warehouseInfo:[],
-      warehouseOptions:[],
-      warehouseProps:{
-        multiple: false,
-        value: 'pId',
-        label: 'pName',
-      },
       // 遮罩层
       loading: true,
       // 选中数组
@@ -164,7 +150,7 @@ export default {
       // 总条数
       total: 0,
       // 产品销售退货行表格数据
-      rtsalselineList: [],
+      rtsaleslineList: [],
       // 弹出层标题
       title: "",
       // 是否显示弹出层
@@ -180,17 +166,9 @@ export default {
         specification: null,
         unitOfMeasure: null,
         quantityRted: null,
+        batchId: null,
         batchCode: null,
-        warehouseId: null,
-        warehouseCode: null,
-        warehouseName: null,
-        locationId: null,
-        locationCode: null,
-        locationName: null,
-        areaId: null,
-        areaCode: null,
-        areaName: null,
-        expireDate: null,
+        qualityStatus: null,
       },
       // 表单参数
       form: {},
@@ -202,9 +180,6 @@ export default {
         itemId: [
           { required: true, message: "产品不能为空", trigger: "blur" }
         ],
-        warehouseId: [
-          { required: true, message: "请选择入库仓库", trigger: "blur" }
-        ],
         quantityRted: [
           { required: true, message: "退货数量不能为空", trigger: "blur" }
         ],
@@ -213,53 +188,22 @@ export default {
   },
   created() {
     this.getList();
-    this.getWarehouseList();
   },
   methods: {
     /** 查询产品销售退货行列表 */
     getList() {
       this.loading = true;
-      listRtsalseline(this.queryParams).then(response => {
-        this.rtsalselineList = response.rows;
+      listRtsalesline(this.queryParams).then(response => {
+        this.rtsaleslineList = response.rows;
         this.total = response.total;
         this.loading = false;
       });
-    },
-    getWarehouseList(){
-      getTreeList().then( response =>{
-        if(response.data){
-          this.warehouseOptions = response.data.filter((el) =>{
-              return el.warehouseCode.indexOf('VIR') == -1;
-          });;
-        }
-        this.warehouseOptions.map(w =>{
-          w.children.map(l =>{
-                  let lstr =JSON.stringify(l.children).replace(/locationId/g,'lId').replace(/areaId/g, 'pId').replace(/areaName/g,'pName');
-                  l.children = JSON.parse(lstr);
-          });
-
-          let wstr = JSON.stringify(w.children).replace(/warehouseId/g,'wId').replace(/locationId/g, 'pId').replace(/locationName/g,'pName');
-          w.children =  JSON.parse(wstr);
-
-        });
-        let ostr=JSON.stringify(this.warehouseOptions).replace(/warehouseId/g,'pId').replace(/warehouseName/g, 'pName');
-        this.warehouseOptions = JSON.parse(ostr);
-      });
-    },
-    //选择默认的仓库、库区、库位
-    handleWarehouseChanged(obj){
-      if(obj !=null){
-        this.form.warehouseId = obj[0];
-        this.form.locationId = obj[1];
-        this.form.areaId = obj[2];
-      }
     },
     handleSelectProduct(){
       this.$refs.itemSelect.showFlag = true;
     },
     //物料选择弹出框
     onItemSelected(obj){
-        debugger;
         if(obj != undefined && obj != null){
           this.form.itemId = obj.itemId;
           this.form.itemCode = obj.itemCode;
@@ -269,6 +213,26 @@ export default {
           this.form.unitName = obj.unitName
         }
     },
+    handleSelectBatch(){
+      this.$refs.batchSelect.showFlag = true;
+    },
+    
+    onBatchSelected(obj){
+        if(obj != undefined && obj != null){
+          if(this.form.itemId == null || this.form.itemId != obj.itemId){
+            this.form.itemId = obj.itemId;
+            this.form.itemCode = obj.itemCode;
+            this.form.itemName = obj.itemName;
+            this.form.specification = obj.specification;
+            this.form.unitOfMeasure = obj.unitOfMeasure;
+            this.form.unitName = obj.unitName;
+          }
+
+          this.form.batchId = obj.batchId;
+          this.form.batchCode = obj.batchCode;
+        }
+    },
+
     // 取消按钮
     cancel() {
       this.open = false;
@@ -284,19 +248,11 @@ export default {
         itemName: null,
         specification: null,
         unitOfMeasure: null,
-        quantityRted: null,
+        unitName: null,
+        quantityRted: 0,
+        batchId: null,
         batchCode: null,
-        warehouseId: null,
-        warehouseCode: null,
-        warehouseName: null,
-        locationId: null,
-        locationCode: null,
-        locationName: null,
-        areaId: null,
-        areaCode: null,
-        areaName: null,
-        expireDate: null,
-        remark: null,
+        qualityStatus: null,        
         attr1: null,
         attr2: null,
         attr3: null,
@@ -334,7 +290,7 @@ export default {
     handleUpdate(row) {
       this.reset();
       const lineId = row.lineId || this.ids
-      getRtsalseline(lineId).then(response => {
+      getRtsalesline(lineId).then(response => {
         this.form = response.data;
         this.open = true;
         this.title = "修改产品销售退货行";
@@ -345,13 +301,13 @@ export default {
       this.$refs["form"].validate(valid => {
         if (valid) {
           if (this.form.lineId != null) {
-            updateRtsalseline(this.form).then(response => {
+            updateRtsalesline(this.form).then(response => {
               this.$modal.msgSuccess("修改成功");
               this.open = false;
               this.getList();
             });
           } else {
-            addRtsalseline(this.form).then(response => {
+            addRtsalesline(this.form).then(response => {
               this.$modal.msgSuccess("新增成功");
               this.open = false;
               this.getList();
@@ -364,7 +320,7 @@ export default {
     handleDelete(row) {
       const lineIds = row.lineId || this.ids;
       this.$modal.confirm('是否确认删除产品销售退货行编号为"' + lineIds + '"的数据项？').then(function() {
-        return delRtsalseline(lineIds);
+        return delRtsalesline(lineIds);
       }).then(() => {
         this.getList();
         this.$modal.msgSuccess("删除成功");
@@ -372,9 +328,9 @@ export default {
     },
     /** 导出按钮操作 */
     handleExport() {
-      this.download('wm/rtsalseline/export', {
+      this.download('wm/rtsalesline/export', {
         ...this.queryParams
-      }, `rtsalseline_${new Date().getTime()}.xlsx`)
+      }, `rtsalesline_${new Date().getTime()}.xlsx`)
     }
   }
 };

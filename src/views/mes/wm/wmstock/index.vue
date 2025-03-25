@@ -43,10 +43,10 @@
             @keyup.enter.native="handleQuery"
           />
         </el-form-item>
-        <el-form-item label="入库批次号" prop="batchCode">
+        <el-form-item label="批次号" prop="batchCode">
           <el-input
             v-model="queryParams.batchCode"
-            placeholder="请输入入库批次号"
+            placeholder="请输入批次号"
             clearable
             @keyup.enter.native="handleQuery"
           />
@@ -59,29 +59,31 @@
             @keyup.enter.native="handleQuery"
           />
         </el-form-item>
-        <el-form-item label="供应商编号" prop="vendorCode">
+        <el-form-item label="库区名称" prop="locationName">
           <el-input
-            v-model="queryParams.vendorCode"
-            placeholder="请输入供应商编号"
+            v-model="queryParams.locationName"
+            placeholder="请输入库区名称"
             clearable
             @keyup.enter.native="handleQuery"
           />
         </el-form-item>
-        <el-form-item label="供应商名称" prop="vendorName">
+        <el-form-item label="库位编码" prop="areaCode">
           <el-input
-            v-model="queryParams.vendorName"
-            placeholder="请输入供应商名称"
+            v-model="queryParams.areaCode"
+            placeholder="请输入库位编码"
             clearable
             @keyup.enter.native="handleQuery"
           />
         </el-form-item>
-        <el-form-item label="库存有效期" prop="expireDate">
-          <el-date-picker clearable
-            v-model="queryParams.expireDate"
-            type="date"
-            value-format="yyyy-MM-dd"
-            placeholder="请选择库存有效期">
-          </el-date-picker>
+        <el-form-item label="是否冻结" prop="frozenFlag">
+          <el-select v-model="queryParams.frozenFlag" placeholder="请选择">
+            <el-option
+              v-for="dict in dict.type.sys_yes_no"
+              :key="dict.value"
+              :label="dict.label"
+              :value="dict.value"
+            ></el-option>
+          </el-select>
         </el-form-item>
         <el-form-item>
           <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -109,23 +111,14 @@
         <el-table-column label="产品物料名称" width="150px" align="center" prop="itemName" :show-overflow-tooltip="true"/>
         <el-table-column label="规格型号" align="center" prop="specification" :show-overflow-tooltip="true"/>
         <el-table-column label="在库数量" align="center" prop="quantityOnhand" />
-        <el-table-column label="单位" align="center" prop="unitOfMeasure" />
-        <el-table-column label="入库批次号" width="100px" align="center" prop="batchCode" :show-overflow-tooltip="true"/>
+        <el-table-column label="单位" align="center" prop="unitName" />
+        <el-table-column label="批次号" width="150px" align="center" prop="batchCode" :show-overflow-tooltip="true"/>
         <el-table-column label="仓库" align="center" prop="warehouseName" />
         <el-table-column label="库区" align="center" prop="locationName" />
         <el-table-column label="库位" align="center" prop="areaName" />
-        <el-table-column label="供应商编号" width="100px" align="center" prop="vendorCode" />
-        <el-table-column label="供应商名称" width="120px" align="center" prop="vendorName" :show-overflow-tooltip="true"/>
-        <el-table-column label="供应商简称" width="100px" align="center" prop="vendorNick" />
-        <el-table-column label="生产工单" width="100px" prop="workorderCode" />
         <el-table-column label="入库日期" align="center" prop="recptDate" width="120">
           <template slot-scope="scope">
             <span>{{ parseTime(scope.row.recptDate, '{y}-{m}-{d}') }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="库存有效期" align="center" prop="expireDate" width="120">
-          <template slot-scope="scope">
-            <span>{{ parseTime(scope.row.expireDate, '{y}-{m}-{d}') }}</span>
           </template>
         </el-table-column>
         <el-table-column label="是否冻结" align="center" width="100">
@@ -161,6 +154,7 @@ import Treeselect from "@riophae/vue-treeselect";
 import "@riophae/vue-treeselect/dist/vue-treeselect.css";
 export default {
   name: "Wmstock",
+  dicts: ['sys_yes_no'],
   components: { Treeselect },
   data() {
     return {
@@ -175,6 +169,10 @@ export default {
       // 显示搜索条件
       showSearch: true,
       itemTypeName: null,
+      defaultProps: {
+        children: "children",
+        label: "label"
+      },
       // 总条数
       total: 0,
       //物料产品分类树
