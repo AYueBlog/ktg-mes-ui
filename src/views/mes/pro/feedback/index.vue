@@ -111,12 +111,23 @@
     </el-row>
     <el-table v-loading="loading" :data="feedbackList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
+      <el-table-column label="报工单号" align="center" prop="feedbackCode" width="150px">
+        <template slot-scope="scope">
+          <el-button
+            size="mini"
+            type="text"
+            @click="handleView(scope.row)"
+            v-hasPermi="['mes:pro:feedback:query']"
+          >{{scope.row.feedbackCode}}</el-button>
+        </template>
+      </el-table-column>
       <el-table-column label="报工类型" align="center" prop="feedbackType">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.mes_feedback_type" :value="scope.row.feedbackType"/>
         </template>
       </el-table-column>
-      <el-table-column label="工作站" width="120px" align="center" prop="workstationName" />
+      <el-table-column label="工作站"  align="center" prop="workstationName" />
+      <el-table-column label="工序" width="150px" align="center" prop="processName" />
       <el-table-column label="生产工单编号" width="150px" align="center" prop="workorderCode" />
       <el-table-column label="产品物料编码" width="120px" align="center" prop="itemCode" />
       <el-table-column label="产品物料名称" width="150px" align="center" prop="itemName" />
@@ -132,7 +143,7 @@
       <el-table-column label="审核人" align="center" prop="recordNick" />
       <el-table-column label="状态" align="center" prop="status">
         <template slot-scope="scope">
-          <dict-tag :options="dict.type.mes_order_status" :value="scope.row.status"/>
+          <dict-tag :options="dict.type.mes_feedback_status" :value="scope.row.status"/>
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" width="100px" class-name="small-padding fixed-width">
@@ -140,10 +151,11 @@
           <el-button
             size="mini"
             type="text"
-            icon="el-icon-query"
-            @click="handleView(scope.row)"
-            v-hasPermi="['mes:pro:feedback:query']"
-          >查看</el-button>
+            icon="el-icon-check"
+            @click="handleApprove(scope.row)"
+            v-if="scope.row.status =='APPROVING' && scope.row.recordNick == user.nickName"
+            v-hasPermi="['mes:pro:feedback:approve']"
+          >审核</el-button>        
           <el-button
             size="mini"
             type="text"
@@ -188,6 +200,13 @@
               </el-select>
             </el-form-item>
           </el-col>
+          <el-col :span="16">
+            <el-form-item label="报工单号" prop="feedbackCode">
+              <el-input v-model="form.feedbackCode" readonly="readonly" placeholder="系统自动生成"/>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row>
           <el-col :span="8">
             <el-form-item label="生产工单" prop="workorderCode">
               <el-input v-model="form.workorderCode" placeholder="请选择生产工单" >
@@ -197,12 +216,20 @@
             <WorkorderSelect ref="woSelect" @onSelected="onWorkorderSelected"></WorkorderSelect>
           </el-col>
           <el-col :span="8">
+            <el-form-item label="工作站" prop="workstationName">
+              <el-input v-model="form.workstationName" placeholder="请选择工作站" >
+                <el-button slot="append" icon="el-icon-search" @click="handleWorkstationSelect"></el-button>
+              </el-input>
+            </el-form-item>
+            <WorkstationSelect ref="wsSelect" @onSelected="onWorkstationSelected"></WorkstationSelect>
+          </el-col>
+          <el-col :span="8">
             <el-form-item label="生产任务" prop="taskCode">
               <el-input v-model="form.taskCode" placeholder="请选择生产任务" >
                 <el-button slot="append" icon="el-icon-search" @click="handleTaskSelect"></el-button>
               </el-input>
             </el-form-item>
-            <ProtaskSelect ref="taskSelect" :workorderId="form.workorderId" @onSelected="onTaskSelected"> </ProtaskSelect>
+            <ProtaskSelect ref="taskSelect" :workorderId="form.workorderId" :workstationId="form.workstationId" @onSelected="onTaskSelected"> </ProtaskSelect>
           </el-col>
         </el-row>
         <el-row>
@@ -248,13 +275,11 @@
         </el-row>
         <el-row v-else>
           <el-col :span="8">
-            <el-form-item label="报工数量" prop="quantityFeedback">
+            <el-form-item label="报工数量" v-if="form.isCheck == 'N'" prop="quantityFeedback">
               <el-input readonly="readonly" v-model="form.quantityFeedback" />
             </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="待检测数量" prop="quantityUncheck">
-              <el-input-number :min="0" :max="99999999" @change="handleQuantityChanged" v-model="form.quantityUncheck" placeholder="请输入待检测数量" />
+            <el-form-item label="报工数量" v-else="form.isCheck == 'N'" prop="quantityFeedback">
+              <el-input-number :min="0" :max="99999" v-model="form.quantityFeedback" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -294,11 +319,19 @@
           </el-col>
         </el-row>
       </el-form>
+      <el-tabs type="border-card"  v-model="activeName"  v-if="form.recordId != null && form.status !='PREPARE' && form.status !='APPROVING' ">
+        <el-tab-pane label="BOM物资消耗" name="consume">
+          <ItemConsume :feedbackId="form.recordId"></ItemConsume>
+        </el-tab-pane>
+        <el-tab-pane label="产品产出" name="produce">
+          <ProductProduce :feedbackId="form.recordId"></ProductProduce>
+        </el-tab-pane>
+      </el-tabs>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm" v-if="form.status =='PREPARE' && optType !='view' ">保 存</el-button>
         <el-button type="primary" @click="handleSubmit" v-if="form.status =='PREPARE' && optType !='view' && form.recordId !=null ">提交审批</el-button>
-        <el-button type="success" @click="handleExecute" v-if="form.status =='APPROVING'  && form.recordId !=null && form.recordNick == user.nickName">审批通过</el-button>
-        <el-button type="danger" @click="handleReject" v-if="form.status =='APPROVING'  && form.recordId !=null && form.recordNick == user.nickName">审批不通过</el-button>
+        <el-button type="success" @click="approve" v-if="form.status =='APPROVING'  && form.recordId !=null && form.recordNick == user.nickName">审批通过</el-button>
+        <el-button type="danger"  @click="handleReject" v-if="form.status =='APPROVING'  && form.recordId !=null && form.recordNick == user.nickName">审批不通过</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
@@ -311,14 +344,18 @@ import WorkorderSelect from "@/components/workorderSelect/single.vue"
 import WorkstationSelect from "@/components/workstationSelect/simpletableSingle.vue"
 import UserSingleSelect from "@/components/userSelect/single.vue"
 import ProtaskSelect from "@/components/TaskSelect/taskSelectSingle.vue"
+import ProductProduce from './produce.vue';
+import ItemConsume from './consume.vue'
 import {getUserProfile} from "@/api/system/user";
+
 export default {
   name: "Feedback",
-  components: {WorkorderSelect,WorkstationSelect,UserSingleSelect,ProtaskSelect},
-  dicts: ['mes_order_status', 'mes_feedback_type'],
+  components: {WorkorderSelect,WorkstationSelect,UserSingleSelect,ProtaskSelect,ItemConsume,ProductProduce},
+  dicts: ['mes_feedback_status', 'mes_feedback_type'],
   data() {
     return {
       user: {}, // 当前登录用户
+      activeName: "consume", // 选项卡名称
       optType: undefined,
       // 遮罩层
       loading: true,
@@ -377,10 +414,10 @@ export default {
         ],
         taskCode: [
           { required: true, message: "请选择生产任务", trigger: "blur" }
+        ],       
+        quantityFeedback: [
+          { required: true, message: "请填写报工数量", trigger: "blur" }
         ],
-        workorderCode: [
-          { required: true, message: "生产工单不能为空", trigger: "blur" }
-        ],        
         nickName: [
           { required: true, message: "请选择报工人", trigger: "blur"}
         ],
@@ -398,7 +435,7 @@ export default {
   },
   created() {
     this.getList();
-    getUserProfile().then(response => {
+    getUserProfile().then(response => {      
       this.user = response.data;
     });
   },
@@ -421,6 +458,7 @@ export default {
     reset() {
       this.form = {
         recordId: null,
+        feedbackCode: null,
         feedbackType: null,
         workstationId: null,
         workstationCode: null,
@@ -441,8 +479,6 @@ export default {
         specification: null,
         unitOfMeasure: null,
         unitName: null,
-        quantity: 0,
-        quantityUncheck: 0,
         quantityFeedback: 0,
         quantityQualified: 0,
         quantityUnquanlified: 0,
@@ -463,10 +499,13 @@ export default {
         updateBy: null,
         updateTime: null
       };
+      this.form.userId = this.user.userId;
+      this.form.userName = this.user.userName;
+      this.form.nickName = this.user.nickName;
       this.resetForm("form");
     },
     handleQuantityChanged(){
-      this.form.quantityFeedback = this.form.quantityQualified + this.form.quantityUnquanlified + this.form.quantityUncheck;
+      this.form.quantityFeedback = this.form.quantityQualified + this.form.quantityUnquanlified;
     },
     /** 搜索按钮操作 */
     handleQuery() {
@@ -502,6 +541,32 @@ export default {
         this.optType = "edit";
       });
     },
+
+    handleView(){
+      this.reset();
+      const recordId = row.recordId || this.ids
+      getFeedback(recordId).then(response => {
+        this.form = response.data;
+        this.open = true;
+        this.title = "查看生产报工记录";
+        this.optType = "view";
+      });
+    },
+
+    /**
+     * 审批审核
+     */
+    handleApprove(row){
+      this.reset();
+      const recordId = row.recordId || this.ids
+      getFeedback(recordId).then(response => {
+        this.form = response.data;
+        this.open = true;
+        this.title = "生产报工审核";
+        this.optType = "edit";
+      });
+    },
+
     // 查询明细按钮操作
     handleView(row){
       this.reset();
@@ -549,7 +614,7 @@ export default {
       });
     },
     //审批通过执行
-    handleExecute(){
+    approve(){
       const recordIds = this.form.recordId;
       this.$modal.confirm('确认执行报工？').then(function() {
         return execute(recordIds)//执行报工
@@ -603,6 +668,17 @@ export default {
         this.form.unitName = row.unitName;
       }
     },
+    //选择工作站
+    handleWorkstationSelect(){
+      this.$refs.wsSelect.handleOpen(this.form.workstationId)
+    },
+    onWorkstationSelected(row){
+      if(row != undefined && row != null){
+        this.form.workstationId = row.workstationId;
+        this.form.workstationCode = row.workstationCode;
+        this.form.workstationName = row.workstationName;
+      }
+    },
     handleTaskSelect(){
       this.$refs.taskSelect.handleOpen(this.form.taskId)
     },
@@ -614,18 +690,25 @@ export default {
         this.form.workstationId = row.workstationId;
         this.form.workstationCode = row.workstationCode;
         this.form.workstationName = row.workstationName;
+        this.form.workorderId = row.workorderId;
+        this.form.workorderCode = row.workorderCode;
+        this.form.workorderName = row.workorderName;
+        this.form.itemId = row.itemId;
+        this.form.itemCode = row.itemCode;
+        this.form.itemName = row.itemName;
+        this.form.specification = row.specification;
+        this.form.unitOfMeasure = row.unitOfMeasure;
+        this.form.unitName = row.unitName;
         this.form.processId = row.processId;
         this.form.processCode = row.processCode;
         this.form.processName = row.processName;
         this.form.routeId = row.routeId;
         this.form.routeCode = row.routeCode;
-        this.form.isCheck = row.isCheck;
-        if(row.isCheck == 'N'){
-          this.form.quantityUncheck = 0;
-        }else {
-          this.form.quantityQualified =0;
-          this.form.quantityUnquanlified = 0;
-        }
+        this.form.isCheck = row.isCheck;        
+
+        this.form.quantityFeedback = 0;
+        this.form.quantityQualified =0;
+        this.form.quantityUnquanlified = 0;
       }
     },
     //点击人员选择按钮

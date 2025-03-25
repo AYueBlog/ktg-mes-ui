@@ -694,7 +694,7 @@ export default {
     //自动生成编码
     handleAutoGenChange(autoGenFlag){
       if(autoGenFlag){
-        genCode('QC_IPQC_CODE').then(response =>{
+        genCode('QC_PQC_CODE').then(response =>{
           this.form.ipqcCode = response;
         });
       }else{

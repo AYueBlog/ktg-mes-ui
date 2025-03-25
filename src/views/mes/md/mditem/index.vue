@@ -131,9 +131,16 @@
           </el-table-column>
 
           <el-table-column label="所属分类" align="center" key="itemTypeName" prop="itemTypeName" v-if="columns[5].visible" width="120" />
-          <el-table-column label="是否启用" align="center" key="enableFlag" v-if="columns[6].visible">
+          <el-table-column label="是否启用" align="center" width="100">
             <template slot-scope="scope">
-              <dict-tag :options="dict.type.sys_yes_no" :value="scope.row.enableFlag"/>
+              <el-switch
+                v-model="scope.row.enableFlag"
+                active-text="是"
+                inactive-text="否"
+                active-value="Y"
+                inactive-value="N"
+                @change="handleEnableFlagChange(scope.row)"
+              ></el-switch>
             </template>
           </el-table-column>
           <el-table-column label="设置安全库存" align="center" key="safeStockFlag" v-if="columns[7].visible">
@@ -158,6 +165,7 @@
                 type="text"
                 icon="el-icon-edit"
                 @click="handleUpdate(scope.row)"
+                v-if="scope.row.enableFlag == 'N'"
                 v-hasPermi="['mes:md:mditem:edit']"
               >修改</el-button>
               <el-button
@@ -165,6 +173,7 @@
                 type="text"
                 icon="el-icon-delete"
                 @click="handleDelete(scope.row)"
+                v-if="scope.row.enableFlag == 'N'"
                 v-hasPermi="['mes:md:mditem:remove']"
               >删除</el-button>
               <printLabel :businessId="scope.row.itemId" :businessCode="scope.row.itemCode" labelText="标签打印" businessType = "ITEM"></printLabel>
@@ -266,14 +275,7 @@
         <el-row>
           <el-col :span="8">
             <el-form-item label="是否启用">
-              <el-radio-group v-model="form.enableFlag" disabled v-if="optType=='view'">
-                <el-radio
-                  v-for="dict in dict.type.sys_yes_no"
-                  :key="dict.value"
-                  :label="dict.value"
-                >{{dict.label}}</el-radio>
-              </el-radio-group>
-              <el-radio-group v-model="form.enableFlag" v-else>
+              <el-radio-group v-model="form.enableFlag" disabled>
                 <el-radio
                   v-for="dict in dict.type.sys_yes_no"
                   :key="dict.value"
@@ -570,7 +572,7 @@ export default {
         unitName: undefined,
         enableFlag: undefined,
         itemOrProduct: undefined,
-        enableFlag: 'Y',
+        enableFlag: 'N',
         safeStockFlag: 'N',
         highValue: 'N',
         batchFlag: 'Y',
@@ -640,6 +642,21 @@ export default {
         })
       });
     },
+    /**
+     * 启用状态变更
+     * @param row
+     */
+     handleEnableFlagChange(row){
+      let text = row.enableFlag === "N" ? "禁用" : "启用";
+      this.$modal.confirm('确认要"' + text + '""' + row.itemName + '"物料吗？').then(function() {
+        return updateMdItem(row);
+      }).then(() => {
+        this.$modal.msgSuccess(text + "成功");
+      }).catch(function() {
+        row.enableFlag = row.enableFlag === "N" ? "Y" : "N";
+      });
+    },
+
     /** 提交按钮 */
     submitForm: function() {
       this.$refs["form"].validate(valid => {
@@ -647,14 +664,13 @@ export default {
           if (this.form.itemId != undefined) {
             updateMdItem(this.form).then(response => {
               this.$modal.msgSuccess("修改成功");
-              this.open = false;
+              this.form = response.data;
               this.getList();
             });
           } else {
-            debugger;
             addMdItem(this.form).then(response => {
               this.$modal.msgSuccess("新增成功");
-              this.open = false;
+              this.form = response.data;
               this.getList();
             });
           }

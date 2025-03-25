@@ -84,7 +84,7 @@
         <el-row>
             <el-col :span="12">
                 <el-form-item label="检测项" prop="indexId">
-                    <el-input v-model="form.indexName" placeholder="请选择检测项" >
+                    <el-input v-model="form.indexName" readonly="readonly" placeholder="请选择检测项" >
                         <el-button slot="append" @click="handleSelectIndex" icon="el-icon-search"></el-button>
                     </el-input>
                     <IndexSelect ref="indexSelect" @onSelected="onIndexSelected" ></IndexSelect>
@@ -92,7 +92,7 @@
             </el-col>
             <el-col :span="12">
                 <el-form-item label="检测工具" prop="qcTool">
-                    <el-input v-model="form.qcTool" placeholder="请输入检测工具" />
+                    <el-input v-model="form.qcTool" readonly="readonly" />
                 </el-form-item>
             </el-col>
         </el-row>

@@ -9,6 +9,17 @@ export function listRtissueline(query) {
   })
 }
 
+
+// 查询生产退料单行列表(含明细)
+export function listWithDetail(query) {
+  return request({
+    url: '/mes/wm/rtissueline/listWithDetail',
+    method: 'get',
+    params: query
+  })
+}
+
+
 // 查询生产退料单行详细
 export function getRtissueline(lineId) {
   return request({

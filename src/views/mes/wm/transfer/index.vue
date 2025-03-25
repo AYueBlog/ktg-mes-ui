@@ -27,22 +27,7 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="移出仓库" prop="fromWarehouseName">
-        <el-input
-          v-model="queryParams.fromWarehouseName"
-          placeholder="请输入移出仓库名称"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="移入仓库" prop="toWarehouseName">
-        <el-input
-          v-model="queryParams.toWarehouseName"
-          placeholder="请输入移入仓库名称"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
+      
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -102,8 +87,11 @@
           <dict-tag :options="dict.type.mes_transfer_type" :value="scope.row.transferType"/>
         </template>
       </el-table-column>
-      <el-table-column label="移出仓库" align="center" prop="fromWarehouseName" />
-      <el-table-column label="移入仓库" align="center" prop="toWarehouseName" />
+      <el-table-column label="是否配送" align="center" prop="deliveryFlag">
+        <template slot-scope="scope">
+          <dict-tag :options="dict.type.sys_yes_no" :value="scope.row.deliveryFlag"/>
+        </template>
+      </el-table-column>
       <el-table-column label="转移日期" align="center" prop="transferDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.transferDate, '{y}-{m}-{d}') }}</span>
@@ -111,7 +99,7 @@
       </el-table-column>
       <el-table-column label="单据状态" align="center" prop="status">
         <template slot-scope="scope">
-          <dict-tag :options="dict.type.mes_order_status" :value="scope.row.status"/>
+          <dict-tag :options="dict.type.mes_transfer_status" :value="scope.row.status"/>
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
@@ -119,27 +107,27 @@
           <el-button
             size="mini"
             type="text"
+            icon="el-icon-truck"
+            v-if="(scope.row.status =='UNCONFIRMED' && scope.row.transferType == 'OUTER')"
+            @click="handleConfirm(scope.row)"
+            v-hasPermi="['mes:wm:transfer:edit']"
+          >到货确认</el-button>
+          <el-button
+            size="mini"
+            type="text"
+            icon="el-icon-shopping-cart-full"
+            v-if="(scope.row.status =='UNSTOCK')"
+            @click="handleStocking(scope.row)"
+            v-hasPermi="['mes:wm:transfer:edit']"
+          >执行上架</el-button>
+          <el-button
+            size="mini"
+            type="text"
             icon="el-icon-video-play"
-            v-if="(scope.row.status =='PREPARE' && scope.row.transferType == 'INNER')"
+            v-if="(scope.row.status =='UNEXECUTE')"
             @click="handleExecute(scope.row)"
             v-hasPermi="['mes:wm:transfer:edit']"
           >执行转移</el-button>
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-video-play"
-            v-if="(scope.row.status =='PREPARE' && scope.row.transferType == 'OUTER')"
-            @click="handleTransOut(scope.row)"
-            v-hasPermi="['mes:wm:transfer:edit']"
-          >执行移出</el-button>
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-video-play"
-            v-if="(scope.row.status =='CONFIRMED' && scope.row.transferType == 'OUTER')"
-            @click="handleExecute(scope.row)"
-            v-hasPermi="['mes:wm:transfer:edit']"
-          >执行移入</el-button>
           <el-button
             size="mini"
             type="text"
@@ -204,54 +192,6 @@
               </el-radio-group>
             </el-form-item>
           </el-col>
-          <el-col :span="16" v-if="form.transferType == 'OUTER'">
-            <el-form-item label="目的地" prop="destination">
-              <el-input v-model="form.destination" placeholder="请输入目的地" />
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row v-if="form.transferType == 'OUTER'">
-          <el-col :span="8">
-            <el-form-item label="承运商" prop="carrier">
-              <el-input v-model="form.carrier" placeholder="请输入承运商" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="托运单号" prop="bookingNote">
-              <el-input v-model="form.bookingNote" placeholder="请输入托运单号" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="收货人" prop="receiver">
-              <el-input v-model="form.receiver" placeholder="收货人" />
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row>
-          <el-col :span="8">
-            <el-form-item label="移出仓库" prop="fromWarehouseId">
-              <el-select v-model="form.fromWarehouseId" placeholder="请选择移出仓库" clearable>
-                <el-option
-                  v-for="dict in warehouseList"
-                  :key="dict.warehosueId"
-                  :label="dict.warehouseName"
-                  :value="dict.warehouseId"
-                />
-              </el-select>
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="移入仓库" prop="toWarehouseId">
-              <el-select v-model="form.toWarehouseId" placeholder="请选择移入仓库" clearable>
-                <el-option
-                  v-for="dict in warehouseList"
-                  :key="dict.warehosueId"
-                  :label="dict.warehouseName"
-                  :value="dict.warehouseId"
-                />
-              </el-select>
-            </el-form-item>
-          </el-col>
           <el-col :span="8">
             <el-form-item label="转移日期" prop="transferDate">
               <el-date-picker clearable
@@ -260,6 +200,47 @@
                 value-format="yyyy-MM-dd"
                 placeholder="请选择转移日期">
               </el-date-picker>
+            </el-form-item>
+          </el-col>
+          <el-col v-if="form.transferType == 'OUTER'" :span="8">
+            <el-form-item label="是否配送" prop="deliveryFlag">
+              <el-switch
+                v-model="form.deliveryFlag"
+                active-text="是"
+                inactive-text="否"
+                active-value="Y"
+                inactive-value="N"
+                @change="handleDeliveryFlagChange()"
+              ></el-switch>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row v-if="form.deliveryFlag == 'Y'">
+          <el-col :span="8">
+            <el-form-item label="收货人" prop="recipient">
+              <el-input v-model="form.recipient" placeholder="情输入收货人" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="联系方式" prop="tel">
+              <el-input v-model="form.tel" placeholder="情输入联系方式" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="承运商" prop="carrier">
+              <el-input v-model="form.carrier" placeholder="请输入承运商" />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row v-if="form.deliveryFlag == 'Y'">
+          <el-col :span="8">
+            <el-form-item label="运输单号" prop="shippingNumber">
+              <el-input v-model="form.shippingNumber" placeholder="请输入运输单号" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="16">
+            <el-form-item label="目的地" prop="destination">
+              <el-input v-model="form.destination" placeholder="请输入目的地" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -273,12 +254,18 @@
 
       </el-form>
       <el-divider v-if="form.transferId !=null" content-position="center">物料信息</el-divider>
-        <el-card shadow="always" v-if="form.transferId !=null" class="box-card">
-          <Transferline ref=line :transferId="form.transferId" :fromWarehouseId="form.fromWarehouseId" :toWarehouseId="form.toWarehouseId" :optType="optType"></Transferline>
+        <el-card shadow="always" v-if="form.transferId !=null && (form.status == 'PREPARE' || form.status == 'UNCONFIRMED' )"  class="box-card">
+          <Transferline ref=line :transferId="form.transferId" :optType="optType"></Transferline>
         </el-card>
-      <div slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="submitForm" v-if="form.status =='PREPARE' && optType !='view' ">确 定</el-button>
-        <el-button @click="cancel">取 消</el-button>
+        <el-card shadow="always" v-if="form.transferId !=null && form.status != 'PREPARE' && form.status != 'UNCONFIRMED'" class="box-card">
+          <TransferDetail ref=line :transferId="form.transferId" :optType="optType"></TransferDetail>
+        </el-card>
+        <div slot="footer" class="dialog-footer">
+        <el-button type="primary" @click="saveForm" v-if="form.status =='PREPARE' && optType !='view' ">保 存</el-button>
+        <el-button type="warning" @click="submitToStock" v-if="(form.status =='PREPARE' || form.status == 'UNCONFIRMED' )&& form.transferId !=null && optType !='view' ">提 交</el-button>        
+        <el-button type="warning" @click="submitToExecute" v-if="form.status =='UNSTOCK' && form.transferId !=null && optType !='view' ">提 交</el-button>
+        <el-button type="danger" @click="cancel"  v-if="form.status !='PREPARE' && form.status !='FINISHED' && optType !='view' " >取 消</el-button>
+        <el-button @click="close">关 闭</el-button>
       </div>
     </el-dialog>
   </div>
@@ -289,10 +276,11 @@ import { listTransfer, getTransfer, delTransfer, addTransfer, updateTransfer, ex
 import {listWarehouse} from "@/api/mes/wm/warehouse";
 import {genCode} from "@/api/system/autocode/rule";
 import Transferline from "./line.vue";
+import TransferDetail from "./detail.vue";
 export default {
   name: "Transfer",
-  components: {Transferline},
-  dicts: ['mes_transfer_type','mes_order_status'],
+  components: {Transferline,TransferDetail},
+  dicts: ['mes_transfer_type','mes_transfer_status','sys_yes_no'],
   data() {
     return {
       //自动生成编码
@@ -321,7 +309,7 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        transferCode: null,        transferName: null,        transferType: null,        destination: null,        carrier: null,        bookingNote: null,        fromWarehouseId: null,        fromWarehouseCode: null,        fromWarehouseName: null,        toWarehouseId: null,        toWarehouseCode: null,        toWarehouseName: null,        transferDate: null,        status: null,      },
+        transferCode: null,        transferName: null,        transferType: null,  deliveryFlag: null, recipient: null, tel: null, destination: null,        carrier: null,        shippingNumber: null,    transferDate: null,        status: null,      },
       // 表单参数
       form: {},
       // 表单校验
@@ -339,12 +327,6 @@ export default {
         ],
         transferDate: [
           { required: true, message: "请选择转移时间", trigger: "blur" }
-        ],
-        fromWarehouseId: [
-          { required: true, message: "请选择转出仓库", trigger: "blur" }
-        ],
-        toWarehouseId: [
-          { required: true, message: "请选择转入仓库", trigger: "blur" }
         ],
         remark: [
           { max: 250, message: '长度必须小于250个字符', trigger: 'blur' }
@@ -372,8 +354,8 @@ export default {
         this.warehouseList = response.rows;
       });
     },
-    // 取消按钮
-    cancel() {
+    // 关闭按钮
+    close() {
       this.open = false;
       this.reset();
     },
@@ -384,16 +366,14 @@ export default {
         transferCode: null,
         transferName: null,
         transferType: "INNER",
+        deliveryFlag: "N",
+        confirmFlag: 'N',
+        recipient: null,
+        tel: null,
         destination: null,
         carrier: null,
-        bookingNote: null,
-        fromWarehouseId: null,
-        fromWarehouseCode: null,
-        fromWarehouseName: null,
-        toWarehouseId: null,
-        toWarehouseCode: null,
-        toWarehouseName: null,
-        transferDate: null,
+        shippingNumber: null,
+        transferDate: new Date(),
         status: "PREPARE",
         remark: null,
         attr1: null,
@@ -453,8 +433,31 @@ export default {
         this.optType = "edit";
       });
     },
-    /** 提交按钮 */
-    submitForm() {
+    /** 到货确认按钮操作 */
+    handleConfirm(row) {
+      this.reset();
+      const transferId = row.transferId || this.ids
+      getTransfer(transferId).then(response => {
+        this.form = response.data;
+        this.form.confirmFlag = 'Y';
+        this.open = true;
+        this.title = "修改转移单";
+        this.optType = "confirm";
+      });
+    },
+    /** 执行上架按钮操作 */
+    handleStocking(row){
+      this.reset();
+      const transferId = row.transferId || this.ids
+      getTransfer(transferId).then(response => {
+        this.form = response.data;
+        this.open = true;
+        this.title = "修改转移单";
+        this.optType = "edit";
+      });
+    },
+    /** 保存按钮 */
+    saveForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
           debugger;
@@ -474,17 +477,52 @@ export default {
         }
       });
     },
-    handleTransOut(row){
-      const transferId = row.transferId
-      getTransfer(transferId).then(response => {
-        this.form = response.data;
-        this.form.status = 'CONFIRMED';
-        updateTransfer(this.form).then(response => {
-              this.$modal.msgSuccess("修改成功");
-              this.open = false;
-              this.getList();
-            });
+    //提交按钮(提交到待上架状态)，如果需要培训，后台会更新到UNCONFIRMED状态
+    submitToStock(){
+      this.$refs["form"].validate(valid => {
+        if (valid) {
+          this.form.status = 'UNSTOCK';
+          updateTransfer(this.form).then(response => {
+            this.$modal.msgSuccess("提交成功");
+            this.open = false;
+            this.getList();
+          } 
+         ).catch(() => {
+            this.form.status = 'PREPARE';
+         });;          
+        }
       });
+    },
+    //提交到待执行转移状态
+    submitToExecute(){
+      let oldStatus = this.form.status;
+      this.form.status = 'UNEXECUTE';
+        updateTransfer(this.form).then(response => {
+          this.$modal.msgSuccess("提交成功");
+          this.open = false;
+          this.getList();
+        } 
+        ).catch(() => {
+          this.form.status = oldStatus;
+        });;       
+    },
+
+    //取消
+    cancel(){
+      let that = this;
+      this.$modal.confirm('确认撤销转移单？').then(function() {        
+        const oldStatus = that.form.status;
+        that.form.status = 'CANCELED';
+        updateTransfer(that.form).then(response => {
+            that.$modal.msgSuccess("撤销成功");
+            that.open = false;
+            that.getList();
+          } 
+          ).catch(() => {
+            that.form.status = oldStatus;
+          });
+          return true;
+      }).catch(() => {});
     },
     /** 删除按钮操作 */
     handleDelete(row) {

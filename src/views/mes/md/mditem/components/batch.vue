@@ -1,9 +1,9 @@
 <template>
   <div class="app-container">
     <el-row :gutter="10" class="mb8">
-      <el-col :span="1.5">
+      <el-col :span="2" :offset="22">
         <el-button
-          type="primary"
+          type="danger"
           plain
           icon="el-icon-save"
           size="mini"
@@ -26,13 +26,7 @@
           <el-checkbox v-model="form.lotNumberFlag" v-if="itemProductFlag === 'ITEM'" true-label="Y" false-label="N">生产批号</el-checkbox>
         </el-col>
         <el-col :span="4">
-          <el-checkbox v-model="form.produceDateFlag" true-label="Y" false-label="N">生产日期</el-checkbox>
-        </el-col>
-        <el-col :span="4">
-          <el-checkbox v-model="form.expireDateFlag" true-label="Y" false-label="N">有效期</el-checkbox>
-        </el-col>
-        <el-col :span="4">
-          <el-checkbox v-model="form.recptDateFlag" true-label="Y" false-label="N">入库日期</el-checkbox>
+          <el-checkbox v-model="form.expireDateFlag" v-if="itemProductFlag === 'ITEM'" true-label="Y" false-label="N">有效期</el-checkbox>
         </el-col>
       </el-row>
       <el-row>
@@ -46,13 +40,10 @@
           <el-checkbox v-model="form.workorderFlag" v-if="itemProductFlag === 'PRODUCT'" true-label="Y" false-label="N">生产工单</el-checkbox>
         </el-col>
         <el-col :span="4">
-          <el-checkbox v-model="form.taskFlag"  v-if="itemProductFlag === 'PRODUCT'" true-label="Y" false-label="N">生产任务</el-checkbox>
-        </el-col>
-        <el-col :span="4">
           <el-checkbox v-model="form.workstationFlag" v-if="itemProductFlag === 'PRODUCT'" true-label="Y" false-label="N">工作站</el-checkbox>
         </el-col>
         <el-col :span="4">
-          <el-checkbox v-model="form.qualityStatusFlag" true-label="Y" false-label="N">质量状态</el-checkbox>
+          <el-checkbox v-model="form.produceDateFlag" true-label="Y" false-label="N">生产日期</el-checkbox>
         </el-col>
       </el-row>
     </el-form-item>

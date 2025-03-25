@@ -9,6 +9,14 @@ export function listItemrecptline(query) {
   })
 }
 
+export function listWithDetail(query) {
+  return request({
+    url: '/mes/wm/itemrecptline/listWithDetail',
+    method: 'get',
+    params: query
+  })
+}
+
 // 查询物料入库单行详细
 export function getItemrecptline(lineId) {
   return request({

@@ -30,14 +30,9 @@
         <el-row>
           <el-col :span="8">
             <el-form-item label="产品物料编码" prop="itemCode">
-              <el-input v-if="form.iqcId ==null " v-model="form.itemCode" readonly placeholder="请选择物料" >
-                <el-button slot="append" @click="handleSelectProduct" icon="el-icon-search"></el-button>
-              </el-input>
-              <!--如果已经保存过，则产品不允许再修改，需要修改就删除重做-->
-              <el-input v-else v-model="form.itemCode">                
+              <el-input v-model="form.itemCode" readonly="readonly">
               </el-input>
             </el-form-item>
-            <ItemSelect ref="itemSelect" @onSelected="onItemSelected" > </ItemSelect>
           </el-col>
           <el-col :span="8">
             <el-form-item label="产品物料名称" prop="itemName">
@@ -45,19 +40,17 @@
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="单位" prop="unitOfMeasure">
-              <el-input v-model="form.unitOfMeasure" readonly="readonly" />
+            <el-form-item label="单位" prop="unitName">
+              <el-input v-model="form.unitName" readonly="readonly" />
             </el-form-item>
           </el-col>
         </el-row>
         <el-row>
           <el-col :span="8">
             <el-form-item label="供应商编码" prop="vendorCode">
-              <el-input v-model="form.vendorCode" readonly placeholder="请选择供应商" >
-                <el-button slot="append" @click="handleSelectVendor" icon="el-icon-search"></el-button>
+              <el-input v-model="form.vendorCode" readonly="readonly" >                
               </el-input>
             </el-form-item>
-            <VendorSelect ref="vendorSelect" @onSelected="onVendorSelected" />
           </el-col>
           <el-col :span="8">
             <el-form-item label="供应商简称" prop="vendorNick">
@@ -174,9 +167,9 @@
       </el-form>
       <el-form label-width="100px">
       <el-form-item style="text-align: center;margin-left:-120px;margin-top:30px;">
-        <el-button type="primary" @click="cancel" v-if="optType =='view' || form.status !='PREPARE' ">返回</el-button>
-        <el-button type="primary" @click="submitForm" v-if="form.status =='PREPARE' && optType !='view' ">保 存</el-button>
-        <el-button type="success" @click="handleFinish" v-if="form.status =='PREPARE' && optType !='view'  && form.iqcId !=null">完成</el-button>
+        <el-button type="primary" @click="cancel" v-if="form.status !='PREPARE' ">返回</el-button>
+        <el-button type="primary" @click="submitForm" v-if="form.status =='PREPARE' ">保 存</el-button>
+        <el-button type="success" @click="handleFinish" v-if="form.status =='PREPARE' && form.iqcId !=null">完成</el-button>
         <el-button @click="cancel">取 消</el-button>
       </el-form-item>
     </el-form>
@@ -195,6 +188,11 @@ export default {
     dicts: ['mes_ipqc_type','mes_qc_result','mes_order_status'],
     data(){
         return {
+            autoGenFlag: false,
+            optType: 'add',
+            acceptImg:  require('@/assets/images/accept.png'),
+            rejectImg: require('@/assets/images/reject.png'),
+            prepareImg: require('@/assets/images/prepare.png'),
             // 表单参数
             form: {},
             // 表单校验
@@ -256,10 +254,11 @@ export default {
           itemName: this.$route.params.itemName,
           specification: this.$route.params.specification,
           unitOfMeasure: this.$route.params.unitOfMeasure,
+          unitName: this.$route.params.unitName,
           quantityMinCheck: null,
           quantityMaxUnqualified: null,
-          quantityRecived: this.$route.params.quantityUncheck,
-          quantityCheck: null,
+          quantityRecived: this.$route.params.quantityCheck,
+          quantityCheck: this.$route.params.quantityCheck,
           quantityQualified: null,
           quantityUnqualified: null,
           crRate: null,

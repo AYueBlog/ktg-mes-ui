@@ -36,15 +36,20 @@
       <el-table v-loading="loading" :data="pendingList" @selection-change="handleSelectionChange">
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column label="来源单据编号" align="center" prop="sourceDocCode" />        
-        <el-table-column label="检测项型" align="center" prop="qcType">
+        <el-table-column label="检测类型" align="center" prop="qcType">
           <template slot-scope="scope">
             <dict-tag :options="dict.type.mes_qc_type" :value="scope.row.qcType"/>
           </template>
         </el-table-column>
+        <el-table-column label="详细检测类型" align="center" prop="qcType">
+          <template slot-scope="scope">
+            <dict-tag :options="dict.type.mes_qc_detail_type" :value="scope.row.qcDetailType"/>
+          </template>
+        </el-table-column>
         <el-table-column label="物资编码" align="center" prop="itemCode" />
         <el-table-column label="物资名称" align="center" prop="itemName" />
-        <el-table-column label="待检数量" align="center" prop="quantityUncheck" />
-        <el-table-column label="位置" align="center" prop="address" />
+        <el-table-column label="待检数量" align="center" prop="quantityCheck" />
+        <el-table-column label="单位" align="center" prop="unitName" />
 
         <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
           <template slot-scope="scope">
@@ -60,10 +65,18 @@
               size="mini"
               type="text"
               icon="el-icon-edit"
-              v-if="scope.row.qcType == 'IPQC'"
+              v-if="scope.row.qcType == 'PQC'"
               @click="handleAddPQC(scope.row)"
               v-hasPermi="['mes:qc:ipqc:edit']"
             >过程检验</el-button>
+            <el-button
+              size="mini"
+              type="text"
+              icon="el-icon-edit"
+              v-if="scope.row.qcType == 'RQC'"
+              @click="handleAddRQC(scope.row)"
+              v-hasPermi="['mes:qc:rqc:edit']"
+            >退料检验</el-button>
             <el-button
               size="mini"
               type="text"
@@ -91,7 +104,7 @@
   import { listPending } from "@/api/mes/qc/pending";
   export default {
     name: "Qcpending",
-    dicts: ['mes_qc_type'],
+    dicts: ['mes_qc_type','mes_qc_detail_type'],
     data() {
       return {
         //自动生成编码
@@ -165,6 +178,10 @@
       /** 生成过程检验单 */
       handleAddPQC(row) {        
         this.$router.push({name: 'pqcadd', params: row});
+      },
+      /** 生成过程检验单 */
+      handleAddRQC(row) {        
+        this.$router.push({name: 'rqcadd', params: row});
       },
       /** 生成出货检验单 */      
       handleAddOQC(row) {

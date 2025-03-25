@@ -291,7 +291,7 @@ export default {
     // 表单重置
     reset() {
       this.form = {
-        recordId: null,        planId: null,        planCode: null,        planName: null,        planType: null,        machineryId: null,        machineryCode: null,        machineryName: null,        machineryBrand: null,        machinerySpec: null,        checkTime: formatDate(new Date(),"yyyy-MM-dd HH:mm:ss"),        status: "PREPARE",        remark: null,        attr1: null,        attr2: null,        attr3: null,        attr4: null,        createBy: null,        createTime: null,        updateBy: null,        updateTime: null      };
+        recordId: null,        planId: null,        planCode: null,        planName: null,        planType: null,        machineryId: null,        machineryCode: null,        machineryName: null,        machineryBrand: null,        machinerySpec: null,        checkTime: this.formatDate(new Date(),"yyyy-MM-dd HH:mm:ss"),        status: "PREPARE",        remark: null,        attr1: null,        attr2: null,        attr3: null,        attr4: null,        createBy: null,        createTime: null,        updateBy: null,        updateTime: null      };
       this.form.userId= this.$store.state.user.id;
       this.form.nickName= this.$store.state.user.nick;
       this.form.userName= this.$store.state.user.name;

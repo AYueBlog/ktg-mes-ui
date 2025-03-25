@@ -114,7 +114,7 @@
       <el-table-column label="采购订单号" align="center" prop="poCode" />
       <el-table-column label="单据状态" align="center" prop="status" >
         <template slot-scope="scope">
-          <dict-tag :options="dict.type.mes_order_status" :value="scope.row.status"/>
+          <dict-tag :options="dict.type.mes_itemrecpt_status" :value="scope.row.status"/>
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
@@ -123,10 +123,18 @@
             size="mini"
             type="text"
             icon="el-icon-video-play"
-            v-if="scope.row.status =='PREPARE'"
+            v-if="scope.row.status =='APPROVED'"
             @click="handleExecute(scope.row)"
             v-hasPermi="['mes:wm:itemrecpt:edit']"
           >执行入库</el-button>
+          <el-button
+            size="mini"
+            type="text"
+            icon="el-icon-shopping-cart-full"
+            v-if="scope.row.status =='APPROVING'"
+            @click="handleStocking(scope.row)"
+            v-hasPermi="['mes:wm:itemrecpt:edit']"
+          >执行上架</el-button>          
           <el-button
             size="mini"
             type="text"
@@ -229,12 +237,18 @@
         </el-row>
       </el-form>
       <el-divider v-if="form.recptId !=null" content-position="center">物料信息</el-divider>
-        <el-card shadow="always" v-if="form.recptId !=null" class="box-card">
+        <el-card shadow="always" v-if="form.recptId !=null && form.status == 'PREPARE'" class="box-card">
           <Itemrecptline ref=line :recptId="form.recptId" :noticeId="form.noticeId" :optType="optType"></Itemrecptline>
         </el-card>
+        <el-card v-if="form.recptId !=null && form.status !='PREPARE'" class="box-card">
+          <ItemrecptDetail ref="detail" :recptId="form.recptId" :optType="optType"></ItemrecptDetail>
+        </el-card>
       <div slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="submitForm" v-if="form.status =='PREPARE' && optType !='view' ">保 存</el-button>
-        <el-button @click="cancel">取 消</el-button>
+        <el-button type="primary" @click="saveForm" v-if="form.status =='PREPARE' && optType !='view' ">保 存</el-button>
+        <el-button type="warning" @click="submitToStock" v-if="form.status =='PREPARE' && form.recptId !=null && optType !='view' ">提 交</el-button>
+        <el-button type="warning" @click="submitToExecute" v-if="form.status =='APPROVING' && form.recptId !=null && optType !='view' ">提 交</el-button>
+        <el-button type="danger" @click="cancel"  v-if="form.status !='PREPARE' && form.status !='FINISHED' && optType !='view' " >取 消</el-button>
+        <el-button @click="close">关 闭</el-button>
       </div>
     </el-dialog>
   </div>
@@ -248,10 +262,11 @@ import VendorSelect from "@/components/vendorSelect/single.vue";
 import IqcSelect from "@/components/iqcSelect/single.vue";
 import NoticeSelect from "@/components/noticeSelect/single.vue"
 import Itemrecptline from "./line.vue";
+import ItemrecptDetail from "./detail.vue";
 export default {
   name: "Itemrecpt",
-  dicts:['mes_order_status'],
-  components :{VendorSelect,IqcSelect,Itemrecptline,NoticeSelect},
+  dicts:['mes_itemrecpt_status'],
+  components :{VendorSelect,IqcSelect,Itemrecptline,ItemrecptDetail, NoticeSelect},
   data() {
     return {
       //自动生成编码
@@ -366,8 +381,8 @@ export default {
         this.warehouseOptions = JSON.parse(ostr);
       });
     },
-    // 取消按钮
-    cancel() {
+    // 关闭按钮
+    close() {
       this.open = false;
       this.reset();
     },
@@ -459,6 +474,19 @@ export default {
       });
     },
 
+    /**
+     * 上架按钮操作
+     */
+    handleStocking(row){
+      const recptIds = row.recptId
+      getItemrecpt(recptIds).then(response => {
+        this.form = response.data;
+        this.open = true;
+        this.title = "入库单上架";
+        this.optType = "edit";
+      });
+    },
+
     //执行入库
     handleExecute(row){
       const recptIds = row.recptId || this.ids;
@@ -469,8 +497,8 @@ export default {
         this.$modal.msgSuccess("入库成功");
       }).catch(() => {});
     },
-    /** 提交按钮 */
-    submitForm() {
+    /** 保存按钮 */
+    saveForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
           if (this.form.recptId != null) {
@@ -489,6 +517,56 @@ export default {
         }
       });
     },
+
+    //提交按钮(提交到待上架状态)
+    submitToStock(){
+      this.$refs["form"].validate(valid => {
+        if (valid) {
+          this.form.status = 'APPROVING';
+          updateItemrecpt(this.form).then(response => {
+            this.$modal.msgSuccess("提交成功");
+            this.open = false;
+            this.getList();
+          } 
+         ).catch(() => {
+            this.form.status = 'PREPARE';
+         });;          
+        }
+      });
+
+    },
+
+    submitToExecute(){
+      this.form.status = 'APPROVED';
+        updateItemrecpt(this.form).then(response => {
+          this.$modal.msgSuccess("提交成功");
+          this.open = false;
+          this.getList();
+        } 
+        ).catch(() => {
+          this.form.status = 'APPROVING';
+        });;       
+    },
+
+    //取消
+    cancel(){
+      let that = this;
+      this.$modal.confirm('确认撤销入库单？').then(function() {        
+        const oldStatus = that.form.status;
+        that.form.status = 'CANCELED';
+          updateItemrecpt(that.form).then(response => {
+            that.$modal.msgSuccess("撤销成功");
+            that.open = false;
+            that.getList();
+          } 
+          ).catch(() => {
+            that.form.status = oldStatus;
+          });
+          return true;
+      }).catch(() => {});
+    },
+
+
     doconfirm(){
       let that = this;
       this.$modal.confirm('是否完成入库单编制？【完成后将不能更改】').then(function(){
@@ -540,7 +618,6 @@ export default {
     },
     //供应商选择
     handleSelectVendor(){
-      this.$refs.form.resetFields()
       this.$refs.vendorSelect.handleOpen(this.form.vendorId)
     },
     //供应商选择弹出框

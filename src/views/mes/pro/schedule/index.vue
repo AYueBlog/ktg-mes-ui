@@ -261,12 +261,12 @@
         </el-step>
       </el-steps>
       <el-card v-for=" (item,index) in processOptions " :key="index" v-if="activeProcess == index && form.workorderId !=null">
-        <ProTask :workorderId="form.workorderId" :routeId="item.routeId" :processId="item.processId" :colorCode="item.colorCode" :optType="optType"></ProTask>
+        <ProTask ref="proTask" :key="item.processId" :workorderId="form.workorderId" :routeId="item.routeId" :processId="item.processId" :colorCode="item.colorCode" :optType="optType"></ProTask>
       </el-card>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm" v-if="form.status =='PREPARE' && optType !='view' ">确 定</el-button>
         <el-button type="success" @click="handleFinish" v-if="form.status =='PREPARE' && optType !='view'  && form.workorderId !=null">完成</el-button>
-        <el-button @click="cancel">取 消</el-button>
+        <el-button @click="cancel">关 闭</el-button>
       </div>
     </el-dialog>
   </div>
@@ -378,6 +378,8 @@ export default {
     getProcess(){
         listProductprocess(this.form.productId).then(response =>{
             this.processOptions = response.data;
+            this.activeProcess = 0;
+            this.$refs.proTask.getList();
         });
     },
 
@@ -497,11 +499,11 @@ export default {
       this.getTreeselect();
       const workorderId = row.workorderId || this.ids;
       getWorkorder(workorderId).then(response => {
-        this.form = response.data;
-        this.getProcess();
+        this.form = response.data;        
         this.open = true;
         this.title = "查看工单信息";
         this.optType = "view";
+        this.getProcess();
       });
     },
     /** 修改按钮操作 */
@@ -512,11 +514,11 @@ export default {
         this.form.parentId = row.workorderId;
       }
       getWorkorder(row.workorderId).then(response => {
-        this.form = response.data;
-        this.getProcess();
+        this.form = response.data;        
         this.open = true;
         this.title = "生产排产";
         this.optType="edit";
+        this.getProcess();
       });
     },
     /** 提交按钮 */

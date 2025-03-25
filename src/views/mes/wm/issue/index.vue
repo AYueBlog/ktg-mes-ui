@@ -111,14 +111,14 @@
       <el-table-column label="工作站" align="center" prop="workstationName" />
       <el-table-column label="客户编号" align="center" prop="clientCode" />
       <el-table-column label="客户名称" align="center" prop="clientName" />
-      <el-table-column label="领料日期" align="center" prop="issueDate" width="180">
+      <el-table-column label="需求时间" align="center" prop="requiredTime" width="180">
         <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.issueDate, '{y}-{m}-{d} {h}:{i}') }}</span>
+          <span>{{ parseTime(scope.row.requiredTime, '{y}-{m}-{d} {h}:{i}:{s}') }}</span>
         </template>
       </el-table-column>
       <el-table-column label="单据状态" align="center" prop="status">
         <template slot-scope="scope">
-          <dict-tag :options="dict.type.mes_order_status" :value="scope.row.status"/>
+          <dict-tag :options="dict.type.mes_issue_status" :value="scope.row.status"/>
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
@@ -127,10 +127,18 @@
             size="mini"
             type="text"
             icon="el-icon-video-play"
-            v-if="scope.row.status =='PREPARE'"
+            v-if="scope.row.status =='APPROVED'"
             @click="handleExecute(scope.row)"
             v-hasPermi="['mes:wm:issueheader:edit']"
           >执行领出</el-button>
+          <el-button
+            size="mini"
+            type="text"
+            icon="el-icon-shopping-cart-2"
+            v-if="scope.row.status =='APPROVING'"
+            @click="handleStocking(scope.row)"
+            v-hasPermi="['mes:wm:issueheader:edit']"
+          >执行拣货</el-button>   
           <el-button
             size="mini"
             type="text"
@@ -185,13 +193,12 @@
         </el-row>
         <el-row>
           <el-col :span="8">
-             <el-form-item label="领料日期" prop="issueDate">
+             <el-form-item label="需求时间" prop="requiredTime">
               <el-date-picker clearable
-                v-model="form.issueDate"
-                type="datetime"
-                default-time="12:00:00"
-                value-format="yyyy-MM-dd HH:mm"
-                placeholder="请选择领料日期时间">
+                v-model="form.requiredTime"
+                type="datetime"                
+                value-format="yyyy-MM-dd HH:mm:ss"
+                placeholder="请选择需求日期时间">
               </el-date-picker>
             </el-form-item>
           </el-col>
@@ -241,28 +248,35 @@
         </el-row>
       </el-form>
       <el-divider v-if="form.issueId !=null" content-position="center">物料信息</el-divider>
-      <el-card shadow="always" v-if="form.issueId !=null" class="box-card">
+      <el-card shadow="always" v-if="form.issueId !=null && form.status =='PREPARE'" class="box-card">
         <Issueline ref="line" :issueId="form.issueId" :warehouseId="form.warehouseId" :locationId="form.locationId" :areaId="form.areaId" :optType="optType"></Issueline>
       </el-card>
+      <el-card shadow="always" v-if="form.issueId !=null && form.status !='PREPARE'" class="box-card">
+        <IssueDetail ref="detail" :issueId="form.issueId" :optType="optType"></IssueDetail>
+      </el-card>
       <div slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="submitForm" v-if="form.status =='PREPARE' && optType !='view' ">确 定</el-button>
-        <el-button @click="cancel">取 消</el-button>
+        <el-button type="primary" @click="saveForm" v-if="form.status =='PREPARE' && optType !='view' ">保 存</el-button>
+        <el-button type="warning" @click="submitToStock" v-if="form.status =='PREPARE' && form.issueId !=null && optType !='view' ">提 交</el-button>
+        <el-button type="warning" @click="submitToExecute" v-if="form.status =='APPROVING' && form.issueId !=null && optType !='view' ">提 交</el-button>
+        <el-button type="danger" @click="cancel"  v-if="form.status !='PREPARE' && form.status !='FINISHED' && optType !='view' " >取 消</el-button>
+        <el-button @click="close">关 闭</el-button>
       </div>
     </el-dialog>
   </div>
 </template>
 
 <script>
-import { listIssueheader, getIssueheader, delIssueheader, addIssueheader, updateIssueheader, execute } from "@/api/mes/wm/issueheader";
+import { listIssueheader, getIssueheader, checkQuantity, delIssueheader, addIssueheader, updateIssueheader, execute } from "@/api/mes/wm/issueheader";
 import WorkstationSelect from "@/components/workstationSelect/simpletableSingle.vue"
 import WorkorderSelect from "@/components/workorderSelect/single.vue"
 import {getTreeList} from "@/api/mes/wm/warehouse"
 import {genCode} from "@/api/system/autocode/rule"
 import Issueline from "./line.vue";
+import IssueDetail from "./detail.vue";
 export default {
   name: "Issueheader",
-  dicts: ['mes_order_status'],
-  components: {Issueline,WorkstationSelect,WorkorderSelect},
+  dicts: ['mes_issue_status'],
+  components: {Issueline,IssueDetail,WorkstationSelect,WorkorderSelect},
   data() {
     return {
       autoGenFlag:false,
@@ -328,8 +342,8 @@ export default {
           { required: true, message: "领料单名称不能为空", trigger: "blur" },
           { max: 100, message: "字段过长", trigger: "blur" }
         ],
-        issueDate: [
-          { required: true, message: "请指定领出日期", trigger: "blur" }
+        requiredTime: [
+          { required: true, message: "请指定需求日期时间", trigger: "blur" }
         ],
         workorderCode: [
         { required: true, message: "请指定生产工单", trigger: "blur" }
@@ -375,8 +389,8 @@ export default {
         this.warehouseOptions = JSON.parse(ostr);
       });
     },
-    // 取消按钮
-    cancel() {
+    // 关闭按钮
+    close() {
       this.open = false;
       this.reset();
     },
@@ -406,7 +420,8 @@ export default {
         areaId: null,
         areaCode: null,
         areaName: null,
-        issueDate: null,
+        requiredTime: null,
+        issueDate: this.formatDate(new Date(),"yyyy-MM-dd HH:mm:ss"),
         status: 'PREPARE',
         remark: null,
         attr1: null,
@@ -449,16 +464,27 @@ export default {
       this.reset();
       const issueId = row.issueId || this.ids
       getIssueheader(issueId).then(response => {
-        debugger;
         this.form = response.data;
-        this.warehouseInfo[0] = response.data.warehouseId;
-        this.warehouseInfo[1] = response.data.locationId;
-        this.warehouseInfo[2] = response.data.areaId;
         this.open = true;
         this.title = "修改生产领料单";
         this.optType = "edit";
       });
     },
+
+    /**
+     * 拣货按钮操作
+     */
+     handleStocking(row){
+      this.reset();
+      const issueId = row.issueId || this.ids
+      getIssueheader(issueId).then(response => {
+        this.form = response.data;
+        this.open = true;
+        this.title = "领料单拣货";
+        this.optType = "edit";
+      });
+    },
+
      // 查询明细按钮操作
     handleView(row){
       this.reset();
@@ -473,8 +499,8 @@ export default {
         this.optType = "view";
       });
     },
-    /** 提交按钮 */
-    submitForm() {
+    /** 保存按钮 */
+    saveForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
           if (this.form.issueId != null) {
@@ -493,6 +519,75 @@ export default {
         }
       });
     },
+
+    //提交按钮(提交到待上架状态)
+    submitToStock(){
+      this.$refs["form"].validate(valid => {
+        if (valid) {
+          this.form.status = 'APPROVING';
+          updateIssueheader(this.form).then(response => {
+            this.$modal.msgSuccess("提交成功");
+            this.open = false;
+            this.getList();
+          } 
+         ).catch(() => {
+            this.form.status = 'PREPARE';
+         });;          
+        }
+      });
+
+    },
+
+    submitToExecute(){
+      let that = this;
+      checkQuantity(this.form.issueId).then( response =>{
+        if(response.data){
+            that.form.status = 'APPROVED';
+            updateIssueheader(that.form).then(response => {
+              that.$modal.msgSuccess("提交成功");
+              that.open = false;
+              that.getList();
+            } 
+            ).catch(() => {
+              that.form.status = 'APPROVING';
+            });    
+          }else{
+            this.$modal.confirm('领料数量与拣货数量不一致，确认提交?').then(function() {
+              that.form.status = 'APPROVED';
+              updateIssueheader(that.form).then(response => {
+                that.$modal.msgSuccess("提交成功");
+                that.open = false;
+                that.getList();
+              } 
+              ).catch(() => {
+                that.form.status = 'APPROVING';
+              });    
+            }).catch(() => {
+
+            });
+          }
+        }
+      );   
+    },
+
+    //取消
+    cancel(){
+      let that = this;
+      this.$modal.confirm('确认撤销领料单？').then(function() {        
+        const oldStatus = that.form.status;
+        that.form.status = 'CANCELED';
+          updateIssueheader(that.form).then(response => {
+            that.$modal.msgSuccess("撤销成功");
+            that.open = false;
+            that.getList();
+          } 
+          ).catch(() => {
+            that.form.status = oldStatus;
+          });
+          return true;
+      }).catch(() => {});
+    },
+
     //执行出库
     handleExecute(row){
       const issueIds = row.issueId || this.ids;

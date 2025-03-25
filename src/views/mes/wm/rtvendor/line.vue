@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <el-row :gutter="10" class="mb8">
+    <el-row v-if="optType!='view'" :gutter="10" class="mb8">
       <el-col :span="1.5">
         <el-button
           type="primary"
@@ -33,9 +33,6 @@
       <el-table-column label="单位" align="center" prop="unitName" />
       <el-table-column label="退货数量" align="center" prop="quantityRted" />
       <el-table-column label="批次号" align="center" prop="batchCode" />
-      <el-table-column label="仓库" align="center" prop="warehouseName" />
-      <el-table-column label="库区" align="center" prop="locationName" />
-      <el-table-column label="库位" align="center" prop="areaName" />
       <el-table-column label="备注" align="center" prop="remark" :show-overflow-tooltip="true"/>
       <el-table-column label="操作" width="100px"  v-if="optType != 'view'" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
@@ -72,10 +69,10 @@
             <el-col :span="8">
                 <el-form-item label="产品物料编码" prop="itemCode">
                     <el-input v-model="form.itemCode" readonly="readonly" placeholder="请选择产品物料编码" >
-                      <el-button slot="append" @click="handleSelectStock" icon="el-icon-search"></el-button>
+                      <el-button slot="append" @click="handleSelectProduct" icon="el-icon-search"></el-button>
                     </el-input>
                 </el-form-item>
-                <StockSelect ref="stockSelect" :batchCode="batchCode" :vendorId="vendorId" @onSelected="onStockSelected"></StockSelect>
+                <ItemSelect ref="itemSelect" @onSelected="onItemSelected" > </ItemSelect>
             </el-col>
             <el-col :span="8">
                 <el-form-item label="产品物料名称" prop="itemName">
@@ -83,8 +80,8 @@
                 </el-form-item>
             </el-col>
             <el-col :span="8">
-              <el-form-item label="退货数量" prop="quantityRted">
-                <el-input-number :max="form.quantityMax" v-model="form.quantityRted" placeholder="请输入退货数量" />
+              <el-form-item label="单位" prop="unitName">
+                <el-input v-model="form.unitName" readonly="readonly" />
               </el-form-item>
             </el-col>
         </el-row>
@@ -96,35 +93,18 @@
             </el-col>
         </el-row>
         <el-row>
-            <el-col :span="8">
-              <el-form-item label="单位" prop="unitName">
-                <el-input v-model="form.unitName" readonly="readonly" />
+          <el-col :span="8">
+              <el-form-item label="退货数量" prop="quantityRted">
+                <el-input-number :max="form.quantityMax" v-model="form.quantityRted" placeholder="请输入退货数量" />
               </el-form-item>
             </el-col>
             <el-col :span="8">
               <el-form-item label="批次号" prop="batchCode">
-                <el-input v-model="form.batchCode" readonly="readonly" />
+                <el-input v-model="form.batchCode" readonly="readonly" placeholder="请选择批次号" >
+                  <el-button slot="append" @click="handleSelectBatch" icon="el-icon-search"></el-button>
+                </el-input>
               </el-form-item>
-            </el-col>
-            <el-col :span="8">
-
-            </el-col>
-        </el-row>
-        <el-row>
-            <el-col :span="8">
-              <el-form-item label="仓库" prop="warehouseName">
-                <el-input v-model="form.warehouseName" readonly="readonly" />
-              </el-form-item>
-            </el-col>
-            <el-col :span="8">
-              <el-form-item label="库区" prop="locationName">
-                <el-input v-model="form.locationName" readonly="readonly" />
-              </el-form-item>
-            </el-col>
-            <el-col :span="8">
-              <el-form-item label="库位" prop="areaName">
-                <el-input v-model="form.areaName" readonly="readonly" />
-              </el-form-item>
+              <BatchSelect ref="batchSelect" :itemId="form.itemId" :vendorId="vendorId" @onSelected="onBatchSelected" ></BatchSelect>
             </el-col>
         </el-row>
         <el-row>
@@ -145,10 +125,11 @@
 
 <script>
 import { listRtvendorline, getRtvendorline, delRtvendorline, addRtvendorline, updateRtvendorline } from "@/api/mes/wm/rtvendorline";
-import StockSelect from "@/components/stockSelect/single.vue"
+import BatchSelect from "@/components/batchSelect/single.vue";
+import ItemSelect  from "@/components/itemSelect/single.vue";
 export default {
   name: "Rtvendorline",
-  components:{StockSelect},
+  components:{ItemSelect ,BatchSelect},
   props:{
     optType: null,
     rtId: null,
@@ -331,33 +312,31 @@ export default {
         this.$modal.msgSuccess("删除成功");
       }).catch(() => {});
     },
-    handleSelectStock(){
-      this.$refs.stockSelect.handleOpen(this.form.materialStockId)
+    handleSelectProduct(){
+      this.$refs.itemSelect.showFlag = true;
     },
     //物料选择弹出框
-    onStockSelected(obj){
+    onItemSelected(obj){
         if(obj != undefined && obj != null){
-          this.form.materialStockId = obj.materialStockId;
           this.form.itemId = obj.itemId;
           this.form.itemCode = obj.itemCode;
           this.form.itemName = obj.itemName;
           this.form.specification = obj.specification;
           this.form.unitOfMeasure = obj.unitOfMeasure;
-          this.form.batchCode = obj.batchCode;
-          this.form.warehouseId = obj.warehouseId;
-          this.form.warehouseCode = obj.warehouseCode;
-          this.form.warehouseName = obj.warehouseName;
-          this.form.locationId = obj.locationId;
-          this.form.locationCode = obj.locationCode;
-          this.form.locationName = obj.locationName;
-          this.form.areaId = obj.areaId;
-          this.form.areaCode = obj.areaCode;
-          this.form.areaName = obj.areaName;
-          this.form.quantityRted = obj.quantityOnhand;
-          this.form.quantityMax = obj.quantityOnhand;
           this.form.unitName = obj.unitName
         }
     },
+    handleSelectBatch(){
+      this.$refs.batchSelect.showFlag = true;
+    },
+    
+    onBatchSelected(obj){
+        if(obj != undefined && obj != null){
+          this.form.bachId = obj.batchId;
+          this.form.batchCode = obj.batchCode;
+        }
+    }
+
   }
 };
 </script>

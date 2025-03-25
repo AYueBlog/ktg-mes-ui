@@ -234,6 +234,7 @@ export default {
         resultId: null,        resultCode: null,        sourceDocId: this.qcId,        sourceDocCode: null,        sourceDocName: null,        sourceDocType: this.qcType,        itemId: null,        itemCode: null,        itemName: null,        specification: null,        unitOfMeasure: null,        snCode: null,        remark: null,        attr1: null,        attr2: null,        attr3: null,        attr4: null,        createBy: null,        createTime: null,        updateBy: null,        updateTime: null,      
         items: [],
       };
+      this.autoGenFlag = false;
       this.resetForm("form");
     },
     /** 搜索按钮操作 */

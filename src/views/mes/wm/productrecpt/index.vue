@@ -96,7 +96,7 @@
           >{{scope.row.recptCode}}</el-button>
         </template>
       </el-table-column>
-      <el-table-column label="入库单名称" width="150px" align="center" prop="recptName" :show-overflow-tooltip="true"/>
+      <el-table-column label="入库单名称"  align="center" prop="recptName" :show-overflow-tooltip="true"/>
       <el-table-column label="生产工单编码" width="150px" align="center" prop="workorderCode" />
       <el-table-column label="产品编码" align="center" prop="itemCode" />
       <el-table-column label="产品名称" align="center" prop="itemName" />
@@ -116,24 +116,32 @@
             size="mini"
             type="text"
             icon="el-icon-video-play"
-            v-if="scope.row.status =='PREPARE'"
+            v-if="scope.row.status =='APPROVED'"
             @click="handleExecute(scope.row)"
             v-hasPermi="['mes:wm:productrecpt:edit']"
           >执行入库</el-button>
           <el-button
             size="mini"
             type="text"
+            icon="el-icon-shopping-cart-full"
+            v-if="scope.row.status =='APPROVING'"
+            @click="handleStocking(scope.row)"
+            v-hasPermi="['mes:wm:productrecpt:edit']"
+          >执行上架</el-button>          
+          <el-button
+            size="mini"
+            type="text"
             icon="el-icon-edit"
-            @click="handleUpdate(scope.row)"
             v-if="scope.row.status =='PREPARE'"
+            @click="handleUpdate(scope.row)"
             v-hasPermi="['mes:wm:productrecpt:edit']"
           >修改</el-button>
           <el-button
             size="mini"
             type="text"
             icon="el-icon-delete"
-            @click="handleDelete(scope.row)"
             v-if="scope.row.status =='PREPARE'"
+            @click="handleDelete(scope.row)"
             v-hasPermi="['mes:wm:productrecpt:remove']"
           >删除</el-button>
         </template>
@@ -206,27 +214,34 @@
         </el-row>
       </el-form>
       <el-divider v-if="form.recptId !=null" content-position="center">物料信息</el-divider>
-      <el-card shadow="always" v-if="form.recptId !=null" class="box-card">
-        <Productrecptline :recptId="form.recptId" :optType="optType" :workorderId="form.workorderId" :itemId="form.itemId"></Productrecptline>
-      </el-card>
-      <div slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="submitForm" v-if="form.status =='PREPARE' && optType !='view' ">保 存</el-button>
-        <el-button @click="cancel">取 消</el-button>
-      </div>
+        <el-card shadow="always" v-if="form.recptId !=null && form.status == 'PREPARE'" class="box-card">
+          <Productrecptline ref=line :recptId="form.recptId" :itemId="form.itemId" :optType="optType"></Productrecptline>
+        </el-card>
+        <el-card v-if="form.recptId !=null && form.status !='PREPARE'" class="box-card">
+          <ProductrecptDetail ref="detail" :recptId="form.recptId" :optType="optType"></ProductrecptDetail>
+        </el-card>
+        <div slot="footer" class="dialog-footer">
+          <el-button type="primary" @click="saveForm" v-if="form.status =='PREPARE' && optType !='view' ">保 存</el-button>
+          <el-button type="warning" @click="submitToStock" v-if="form.status =='PREPARE' && form.recptId !=null && optType !='view' ">提 交</el-button>
+          <el-button type="warning" @click="submitToExecute" v-if="form.status =='APPROVING' && form.recptId !=null && optType !='view' ">提 交</el-button>
+          <el-button type="danger" @click="cancel"  v-if="form.status !='PREPARE' && form.status !='FINISHED' && optType !='view' " >取 消</el-button>
+          <el-button @click="close">关 闭</el-button>
+        </div>
     </el-dialog>
   </div>
 </template>
 
 <script>
-import { listProductrecpt, getProductrecpt, delProductrecpt, addProductrecpt, updateProductrecpt ,execute} from "@/api/mes/wm/productrecpt";
+import { listProductrecpt, getProductrecpt, delProductrecpt, addProductrecpt, updateProductrecpt, checkQuantity ,execute} from "@/api/mes/wm/productrecpt";
 import WorkorderSelect from "@/components/workorderSelect/single.vue"
 import Productrecptline from "./line.vue"
+import ProductrecptDetail from "./detail.vue"
 import {getTreeList} from "@/api/mes/wm/warehouse"
 import {genCode} from "@/api/system/autocode/rule"
 export default {
   name: "Productrecpt",
   dicts: ['mes_order_status'],
-  components:{WorkorderSelect,Productrecptline},
+  components:{WorkorderSelect,Productrecptline,ProductrecptDetail},
   data() {
     return {
       //自动生成编码
@@ -292,9 +307,6 @@ export default {
         recptDate: [
           { required: true, message: "请选择入库日期", trigger: "blur" }
         ],
-        workorderCode: [
-          { required: true, message: "请选择生产工单", trigger: "blur" }
-        ],
         remark: [
           { max: 250, message: '长度必须小于250个字符', trigger: 'blur' }
         ]
@@ -303,7 +315,6 @@ export default {
   },
   created() {
     this.getList();
-    this.getWarehouseList();
   },
   methods: {
     /** 查询产品入库录列表 */
@@ -315,25 +326,8 @@ export default {
         this.loading = false;
       });
     },
-    getWarehouseList(){
-      getTreeList().then( response =>{
-        this.warehouseOptions = response.data;
-        this.warehouseOptions.map(w =>{
-          w.children.map(l =>{
-                  let lstr =JSON.stringify(l.children).replace(/locationId/g,'lId').replace(/areaId/g, 'pId').replace(/areaName/g,'pName');
-                  l.children = JSON.parse(lstr);
-          });
-
-          let wstr = JSON.stringify(w.children).replace(/warehouseId/g,'wId').replace(/locationId/g, 'pId').replace(/locationName/g,'pName');
-          w.children =  JSON.parse(wstr);
-
-        });
-        let ostr=JSON.stringify(this.warehouseOptions).replace(/warehouseId/g,'pId').replace(/warehouseName/g, 'pName');
-        this.warehouseOptions = JSON.parse(ostr);
-      });
-    },
     // 取消按钮
-    cancel() {
+    close() {
       this.open = false;
       this.reset();
     },
@@ -421,6 +415,19 @@ export default {
         this.optType = 'view'
       });
     },
+    /**
+     * 上架按钮操作
+     */
+    handleStocking(row){
+      const recptIds = row.recptId
+      getProductrecpt(recptIds).then(response => {
+        this.form = response.data;
+        this.open = true;
+        this.title = "入库单上架";
+        this.optType = "edit";
+      });
+    },
+
     //执行入库
     handleExecute(row){
       const recptIds = row.recptId || this.ids;
@@ -432,7 +439,7 @@ export default {
       }).catch(() => {});
     },
     /** 提交按钮 */
-    submitForm() {
+    saveForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
           if (this.form.recptId != null) {
@@ -451,6 +458,76 @@ export default {
         }
       });
     },
+
+    //提交按钮(提交到待上架状态)
+    submitToStock(){
+      this.$refs["form"].validate(valid => {
+        if (valid) {
+          this.form.status = 'APPROVING';
+          updateProductrecpt(this.form).then(response => {
+            this.$modal.msgSuccess("提交成功");
+            this.open = false;
+            this.getList();
+          } 
+         ).catch(() => {
+            this.form.status = 'PREPARE';
+         });;          
+        }
+      });
+
+    },
+
+    submitToExecute(){
+      let that = this;
+      checkQuantity(this.form.recptId).then( response =>{
+        if(response.data){
+            that.form.status = 'APPROVED';
+            updateProductrecpt(that.form).then(response => {
+              that.$modal.msgSuccess("提交成功");
+              that.open = false;
+              that.getList();
+            } 
+            ).catch(() => {
+              that.form.status = 'APPROVING';
+            });    
+          }else{
+            this.$modal.confirm('入库数量与上架数量不一致，确认提交?').then(function() {
+              that.form.status = 'APPROVED';
+              updateProductrecpt(that.form).then(response => {
+                that.$modal.msgSuccess("提交成功");
+                that.open = false;
+                that.getList();
+              } 
+              ).catch(() => {
+                that.form.status = 'APPROVING';
+              });    
+            }).catch(() => {
+
+            });
+          }
+        }
+      );   
+    },
+
+
+    //取消
+    cancel(){
+      let that = this;
+      this.$modal.confirm('确认撤销入库单？').then(function() {        
+        const oldStatus = that.form.status;
+        that.form.status = 'CANCELED';
+        updateProductrecpt(that.form).then(response => {
+            that.$modal.msgSuccess("撤销成功");
+            that.open = false;
+            that.getList();
+          } 
+          ).catch(() => {
+            that.form.status = oldStatus;
+          });
+          return true;
+      }).catch(() => {});
+    },
+
     /** 删除按钮操作 */
     handleDelete(row) {
       const recptIds = row.recptId || this.ids;
@@ -480,16 +557,9 @@ export default {
         this.form.itemCode = row.productCode;
         this.form.itemName = row.productName;
         this.form.unitOfMeasure = row.unitOfMeasure;
+        this.form.unitName = row.unitName;
         this.form.clientCode = row.clientCode;
         this.form.clientName = row.clientName;
-      }
-    },
-    //选择默认的仓库、库区、库位
-    handleWarehouseChanged(obj){
-      if(obj !=null){
-        this.form.warehouseId = obj[0];
-        this.form.locationId = obj[1];
-        this.form.areaId = obj[2];
       }
     },
     //自动生成编码

@@ -137,7 +137,8 @@ export default {
         pageSize: 10,
         itemCode: undefined,
         itemName: undefined,
-        itemTypeId: 0
+        itemTypeId: 0,
+        enableFlag: 'Y'
       },
       // 列信息
       columns: [

@@ -1,22 +1,22 @@
 <template>
   <div class="app-container">
     <el-table v-loading="loading" :data="recordList">
-      <el-table-column label="出库单编号" width="150px" align="center" prop="salseCode" >
+      <el-table-column label="出库单编号" width="150px" align="center" prop="salesCode" >
         <template slot-scope="scope">
           <el-button
             size="mini"
             type="text"
             @click="handleView(scope.row)"
-          >{{scope.row.salseCode}}</el-button>
+          >{{scope.row.salesCode}}</el-button>
         </template>
       </el-table-column>
-      <el-table-column label="出库单名称" width="150px" align="center" prop="salseName" />
+      <el-table-column label="出库单名称" width="150px" align="center" prop="salesName" />
       <el-table-column label="销售订单编号" width="120px" align="center" prop="soCode" />
       <el-table-column label="客户编码" align="center" prop="clientCode" />
       <el-table-column label="客户名称" align="center" prop="clientName" />
-      <el-table-column label="出库日期" align="center" prop="salseDate" width="180">
+      <el-table-column label="出库日期" align="center" prop="salesDate" width="180">
         <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.salseDate, '{y}-{m}-{d}') }}</span>
+          <span>{{ parseTime(scope.row.salesDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
       <el-table-column label="单据状态" align="center" prop="status">
@@ -37,10 +37,10 @@
 </template>
 
 <script>
-import {getSaleRecord} from "@/api/mes/wm/productsalse";
+import {getSaleRecord} from "@/api/mes/wm/productsales";
 
 export default {
-  name: "productsalseForm",
+  name: "productsalesForm",
   dicts: ['sys_yes_no','mes_item_product', 'mes_order_status'],
   data() {
     return {
@@ -70,7 +70,7 @@ export default {
       this.$router.push({
         path: '/mes/wm/saleOutbound/form',
         query: {
-          id: row.salseId
+          id: row.salesId
         }
       })
     },

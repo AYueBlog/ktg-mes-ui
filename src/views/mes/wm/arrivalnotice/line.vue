@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <el-row :gutter="10" class="mb8">
+    <el-row :gutter="10" v-if="optType!='view'" class="mb8">
       <el-col :span="1.5">
         <el-button
           type="primary"
@@ -39,8 +39,8 @@
     <el-table v-loading="loading" :data="arrivalnoticelineList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="物料编码" width="120px" align="center" prop="itemCode" />
-      <el-table-column label="物料名称" width="150px" align="center" prop="itemName" />
-      <el-table-column label="规格型号" align="center" prop="specification" />
+      <el-table-column label="物料名称" width="150px" align="center" prop="itemName" :show-overflow-tooltip="true"/>
+      <el-table-column label="规格型号" align="center" prop="specification" :show-overflow-tooltip="true"/>
       <el-table-column label="单位" align="center" prop="unitName" />
       <el-table-column label="到货数量" align="center" prop="quantityArrival" />
       <el-table-column label="是否检验" align="center" prop="iqcCheck">
@@ -50,8 +50,8 @@
       </el-table-column>
       <el-table-column label="合格数量" align="center" prop="quantityQuanlified" />
       <el-table-column label="检验单号" align="center" prop="iqcCode" />
-      <el-table-column label="备注" align="center" prop="remark" />
-      <el-table-column label="操作" width="100px" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="备注" align="center" prop="remark" :show-overflow-tooltip="true"/>
+      <el-table-column label="操作" width="100px" v-if="optType !='view'" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
             size="mini"
@@ -147,8 +147,8 @@
         </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="submitForm">确 定</el-button>
-        <el-button @click="cancel">取 消</el-button>
+        <el-button type="primary" v-if="optType !='view'" @click="submitForm">保 存</el-button>
+        <el-button @click="cancel">关 闭</el-button>
       </div>
     </el-dialog>
   </div>
@@ -228,7 +228,7 @@ export default {
     // 表单重置
     reset() {
       this.form = {
-        lineId: null,        noticeId: this.noticeId,        itemId: null,        itemCode: null,        itemName: null,        specification: null,        unitOfMeasure: null,        quantityArrival: null,        quantityQuanlified: null,        iqcCheck: null,        iqcId: null,        iqcCode: null,        remark: null,        attr1: null,        attr2: null,        attr3: null,        attr4: null,        createBy: null,        createTime: null,        updateBy: null,        updateTime: null      };
+        lineId: null,        noticeId: this.noticeId,        itemId: null,        itemCode: null,        itemName: null,        specification: null,        unitOfMeasure: null,        quantityArrival: null,        quantityQuanlified: null,        iqcCheck: 'N',        iqcId: null,        iqcCode: null,        remark: null,        attr1: null,        attr2: null,        attr3: null,        attr4: null,        createBy: null,        createTime: null,        updateBy: null,        updateTime: null      };
       this.resetForm("form");
     },
     /** 搜索按钮操作 */

@@ -9,6 +9,14 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
+      <el-form-item label="退料单名称" prop="rtName">
+        <el-input
+          v-model="queryParams.rtName"
+          placeholder="请输入退料单名称"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
       <el-form-item label="生产工单" prop="workorderCode">
         <el-input
           v-model="queryParams.workorderCode"
@@ -17,13 +25,15 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="仓库名称" prop="warehouseName">
-        <el-input
-          v-model="queryParams.warehouseName"
-          placeholder="请输入仓库名称"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="退料类型" prop="rtType">
+        <el-select v-model="queryParams.rtType" placeholder="请选择退料类型">
+                <el-option
+                  v-for="dict in dict.type.mes_rt_issue_type"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -69,7 +79,7 @@
 
     <el-table v-loading="loading" :data="rtissueList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="退料单编号" width="140px" align="center" prop="rtCode" >
+      <el-table-column label="退料单编号" width="150px" align="center" prop="rtCode" >
         <template slot-scope="scope">
           <el-button
             type="text"
@@ -78,11 +88,14 @@
           >{{scope.row.rtCode}}</el-button>
         </template>
       </el-table-column>
-      <el-table-column label="退料单名称" width="120px" align="center" prop="rtName" :show-overflow-tooltip="true"/>
-      <el-table-column label="生产工单" width="140px" align="center" prop="workorderCode" />
-      <el-table-column label="仓库名称" align="center" prop="warehouseName" />
-      <el-table-column label="库区名称" width="100px" align="center" prop="locationName" />
-      <el-table-column label="库位名称" align="center" prop="areaName" />
+      <el-table-column label="退料单名称"  align="center" prop="rtName" :show-overflow-tooltip="true"/>
+      <el-table-column label="退料类型" width="150px" align="center" prop="rtType" >
+        <template slot-scope="scope">
+          <dict-tag :options="dict.type.mes_rt_issue_type" :value="scope.row.rtType"/>
+        </template>
+      </el-table-column>
+      <el-table-column label="生产工单"  align="center" prop="workorderCode" />
+      <el-table-column label="工作站"  align="center" prop="workstationName" />
       <el-table-column label="退料日期" align="center" prop="rtDate" width="120">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.rtDate, '{y}-{m}-{d}') }}</span>
@@ -90,19 +103,27 @@
       </el-table-column>
       <el-table-column label="单据状态" align="center" prop="status">
         <template slot-scope="scope">
-          <dict-tag :options="dict.type.mes_order_status" :value="scope.row.status"/>
+          <dict-tag :options="dict.type.mes_rt_issue_status" :value="scope.row.status"/>
         </template>
       </el-table-column>
-      <el-table-column label="操作" width="150px" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="操作" width="200px" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
             size="mini"
             type="text"
             icon="el-icon-video-play"
-            v-if="scope.row.status =='PREPARE'"
+            v-if="scope.row.status =='UNEXECUTE'"
             @click="handleExecute(scope.row)"
             v-hasPermi="['mes:wm:rtissue:edit']"
           >执行退料</el-button>
+          <el-button
+            size="mini"
+            type="text"
+            icon="el-icon-shopping-cart-full"
+            v-if="scope.row.status =='UNSTOCK'"
+            @click="handleStocking(scope.row)"
+            v-hasPermi="['mes:wm:rtissue:edit']"
+          >执行上架</el-button>   
           <el-button
             size="mini"
             type="text"
@@ -157,22 +178,24 @@
         </el-row>
         <el-row>
           <el-col :span="8">
+            <el-form-item label="退料类型" prop="rtType">
+              <el-select v-model="form.rtType" placeholder="请选择退料类型">
+                <el-option
+                  v-for="dict in dict.type.mes_rt_issue_type"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
             <el-form-item label="生产工单" prop="workorderCode">
               <el-input v-model="form.workorderCode" placeholder="请输入生产工单" >
                 <el-button slot="append" icon="el-icon-search" @click="handleWorkorderSelect"></el-button>
               </el-input>
             </el-form-item>
             <WorkorderSelect ref="woSelect" @onSelected="onWorkorderSelected"></WorkorderSelect>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="接收仓库">
-              <el-cascader v-model="warehouseInfo"
-                :options="warehouseOptions"
-                :props="warehouseProps"
-                @change="handleWarehouseChanged"
-              >
-              </el-cascader>
-            </el-form-item>
           </el-col>
           <el-col :span="8">
             <el-form-item label="退料日期" prop="rtDate">
@@ -194,12 +217,18 @@
         </el-row>
       </el-form>
       <el-divider v-if="form.rtId !=null" content-position="center">物料信息</el-divider>
-      <el-card shadow="always" v-if="form.rtId !=null" class="box-card">
-        <Rtissueline :rtId="form.rtId" :optType="optType"></Rtissueline>
+      <el-card shadow="always" v-if="form.rtId !=null && form.status =='PREPARE'" class="box-card">
+        <Rtissueline :rtId="form.rtId" :rtType="form.rtType" :optType="optType"></Rtissueline>
+      </el-card>
+      <el-card shadow="always" v-if="form.rtId !=null && form.status !='PREPARE'" class="box-card">
+        <RtissueDetail :rtId="form.rtId" :status="form.status" :rtType="form.rtType" :optType="optType"></RtissueDetail>
       </el-card>
       <div slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="submitForm" v-if="form.status =='PREPARE' && optType !='view' ">保 存</el-button>
-        <el-button @click="cancel">取 消</el-button>
+        <el-button type="primary" @click="saveForm" v-if="form.status =='PREPARE' && optType !='view' ">保 存</el-button>
+        <el-button type="warning" @click="submitToStock" v-if="form.status =='PREPARE' && form.rtId !=null && optType !='view' ">提 交</el-button>
+        <el-button type="warning" @click="submitToExecute" v-if="form.status =='UNSTOCK' && form.rtId !=null && optType !='view' ">提 交</el-button>        
+        <el-button type="danger" @click="cancel"  v-if="form.status !='PREPARE' && form.status !='FINISHED' && optType !='view' " >取 消</el-button>
+        <el-button @click="close">关 闭</el-button>
       </div>
     </el-dialog>
   </div>
@@ -209,25 +238,18 @@
 import { listRtissue, getRtissue, delRtissue, addRtissue, updateRtissue, execute } from "@/api/mes/wm/rtissue";
 import WorkorderSelect from "@/components/workorderSelect/single.vue"
 import Rtissueline from "./line.vue";
-import {getTreeList} from "@/api/mes/wm/warehouse"
+import RtissueDetail from "./detail.vue";
 import {genCode} from "@/api/system/autocode/rule"
 export default {
   name: "Rtissue",
-  dicts: ['mes_order_status'],
+  dicts: ['mes_rt_issue_status','mes_rt_issue_type'],
   components: {
-    Rtissueline,WorkorderSelect
+    Rtissueline,WorkorderSelect,RtissueDetail
   },
   data() {
     return {
       autoGenFlag:false,
       optType: undefined,
-      warehouseInfo:[],
-      warehouseOptions:[],
-      warehouseProps:{
-        multiple: false,
-        value: 'pId',
-        label: 'pName',
-      },
       // 遮罩层
       loading: true,
       // 选中数组
@@ -280,6 +302,9 @@ export default {
         workorderCode: [
           { required: true, message: "请选择要退料的生产工单", trigger: "blur" }
         ],
+        rtType: [
+          { required: true, message: "请选择退料类型", trigger: "blur" }
+        ],
         remark: [
           { max: 250, message: '长度必须小于250个字符', trigger: 'blur' }
         ]
@@ -288,7 +313,6 @@ export default {
   },
   created() {
     this.getList();
-    this.getWarehouseList();
   },
   methods: {
     /** 查询生产退料单头列表 */
@@ -300,29 +324,8 @@ export default {
         this.loading = false;
       });
     },
-    getWarehouseList(){
-      getTreeList().then( response =>{
-        if(response.data){
-          this.warehouseOptions = response.data.filter((el) =>{
-              return el.warehouseCode.indexOf('VIR') == -1;
-          });;
-        }
-        this.warehouseOptions.map(w =>{
-          w.children.map(l =>{
-                  let lstr =JSON.stringify(l.children).replace(/locationId/g,'lId').replace(/areaId/g, 'pId').replace(/areaName/g,'pName');
-                  l.children = JSON.parse(lstr);
-          });
-
-          let wstr = JSON.stringify(w.children).replace(/warehouseId/g,'wId').replace(/locationId/g, 'pId').replace(/locationName/g,'pName');
-          w.children =  JSON.parse(wstr);
-
-        });
-        let ostr=JSON.stringify(this.warehouseOptions).replace(/warehouseId/g,'pId').replace(/warehouseName/g, 'pName');
-        this.warehouseOptions = JSON.parse(ostr);
-      });
-    },
     // 取消按钮
-    cancel() {
+    close() {
       this.open = false;
       this.reset();
     },
@@ -334,15 +337,10 @@ export default {
         rtName: null,
         workorderId: null,
         workorderCode: null,
-        warehouseId: null,
-        warehouseCode: null,
-        warehouseName: null,
-        locationId: null,
-        locationCode: null,
-        locationName: null,
-        areaId: null,
-        areaCode: null,
-        areaName: null,
+        workstationId: null,
+        workstationCode: null,
+        workstationName: null,
+        rtType: null,
         rtDate: new Date(),
         status: "PREPARE",
         remark: null,
@@ -387,9 +385,6 @@ export default {
       const rtIds = row.rtId
       getItemrecpt(rtIds).then(response => {
         this.form = response.data;
-        this.warehouseInfo[0] = response.data.warehouseId;
-        this.warehouseInfo[1] = response.data.locationId;
-        this.warehouseInfo[2] = response.data.areaId;
         this.open = true;
         this.title = "查看生产退料单信息";
         this.optType = "view";
@@ -401,9 +396,6 @@ export default {
       const rtId = row.rtId || this.ids
       getRtissue(rtId).then(response => {
         this.form = response.data;
-        this.warehouseInfo[0] = response.data.warehouseId;
-        this.warehouseInfo[1] = response.data.locationId;
-        this.warehouseInfo[2] = response.data.areaId;
         this.open = true;
         this.title = "修改生产退料单头";
         this.optType = "edit";
@@ -415,16 +407,13 @@ export default {
       const rtId = row.rtId
       getRtissue(rtId).then(response => {
         this.form = response.data;
-        this.warehouseInfo[0] = response.data.warehouseId;
-        this.warehouseInfo[1] = response.data.locationId;
-        this.warehouseInfo[2] = response.data.areaId;
         this.open = true;
         this.title = "查看退料单信息";
         this.optType = "view";
       });
     },
-    /** 提交按钮 */
-    submitForm() {
+    /** 保存按钮 */
+    saveForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
           if (this.form.rtId != null) {
@@ -443,6 +432,71 @@ export default {
         }
       });
     },
+
+    handleStocking(row){
+      this.reset();
+      const rtId = row.rtId || this.ids
+      getRtissue(rtId).then(response => {
+        this.form = response.data;
+        this.open = true;
+        this.title = "退料单上架";
+        this.optType = "edit";
+      });
+    },
+
+    //提交按钮(提交到待上架状态)
+    submitToStock(){
+      this.$refs["form"].validate(valid => {
+        if (valid) {
+          this.form.status = 'UNSTOCK';
+          updateRtissue(this.form).then(response => {
+              this.$modal.msgSuccess("提交成功");
+              this.open = false;
+              this.getList();
+          } 
+         ).catch(() => {
+            this.form.status = 'PREPARE';
+         });;          
+        }
+      });
+
+    },
+
+    /**
+     * 提交到待执行退料状态
+     */
+    submitToExecute(){
+      let oldStatus = this.form.status;
+      this.form.status = 'UNEXECUTE';
+      updateRtissue(this.form).then(response => {
+          this.$modal.msgSuccess("提交成功");
+          this.open = false;
+          this.getList();
+        } 
+        ).catch(() => {
+          this.form.status = oldStatus;
+        });;       
+    },
+
+
+    //取消
+    cancel(){
+      let that = this;
+      this.$modal.confirm('确认撤销退料单？').then(function() {        
+        const oldStatus = that.form.status;
+        that.form.status = 'CANCELED';
+        updateRtissue(that.form).then(response => {
+            that.$modal.msgSuccess("撤销成功");
+            that.open = false;
+            that.getList();
+          } 
+          ).catch(() => {
+            that.form.status = oldStatus;
+          });
+          return true;
+      }).catch(() => {});
+    },
+
     //执行退料
     handleExecute(row){
       const rtIds = row.rtId || this.ids;
@@ -468,14 +522,6 @@ export default {
       this.download('wm/rtissue/export', {
         ...this.queryParams
       }, `rtissue_${new Date().getTime()}.xlsx`)
-    },
-    //选择默认的仓库、库区、库位
-    handleWarehouseChanged(obj){
-      if(obj !=null){
-        this.form.warehouseId = obj[0];
-        this.form.locationId = obj[1];
-        this.form.areaId = obj[2];
-      }
     },
     //选择生产工单
     handleWorkorderSelect(){

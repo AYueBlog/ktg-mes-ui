@@ -9,6 +9,17 @@ export function listIssueline(query) {
   })
 }
 
+
+// 查询生产领料单行列表（带明细）
+export function listWithDetail(query) {
+  return request({
+    url: '/mes/wm/issueline/listWithDetail',
+    method: 'get',
+    params: query
+  })
+}
+
+
 // 查询生产领料单行详细
 export function getIssueline(lineId) {
   return request({

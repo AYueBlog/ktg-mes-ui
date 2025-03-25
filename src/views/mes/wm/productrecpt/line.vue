@@ -46,9 +46,6 @@
       <el-table-column label="单位" align="center" prop="unitName" />
       <el-table-column label="入库数量" align="center" prop="quantityRecived" />
       <el-table-column label="批次号" align="center" prop="batchCode" />
-      <el-table-column label="仓库名称" align="center" prop="warehouseName" />
-      <el-table-column label="库区名称" align="center" prop="locationName" />
-      <el-table-column label="库位名称" align="center" prop="areaName" />
       <el-table-column label="操作" align="center"  class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -88,7 +85,7 @@
               <el-input v-model="form.itemCode" placeholder="请输入产品物料编码" >
                 <el-button slot="append" @click="handleSelectStock" icon="el-icon-search"></el-button>
               </el-input>
-              <StockSelect ref="stockSelect" :workorderId="workorderId" :itemId="itemId" warehouseCode="XBK_VIRTUAL" @onSelected="onStockSelected"></StockSelect>
+              <StockSelect ref="stockSelect" :itemId="itemId" warehouseCode="XBK_VIRTUAL" @onSelected="onStockSelected"></StockSelect>
             </el-form-item>
           </el-col>
           <el-col :span="8">
@@ -121,14 +118,7 @@
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="入库仓库" prop="warehouseId">
-              <el-cascader v-model="warehouseInfo"
-                :options="warehouseOptions"
-                :props="warehouseProps"
-                @change="handleWarehouseChanged"
-              >
-              </el-cascader>
-            </el-form-item>
+
           </el-col>
         </el-row>
         <el-row>
@@ -159,18 +149,10 @@ export default {
   props: {
     recptId: null,
     optType: null,
-    workorderId:null,
     itemId: null
   },
   data() {
     return {
-      warehouseInfo:[],
-      warehouseOptions:[],
-      warehouseProps:{
-        multiple: false,
-        value: 'pId',
-        label: 'pName',
-      },
       // 遮罩层
       loading: true,
       // 选中数组
@@ -200,33 +182,20 @@ export default {
         itemName: null,
         specification: null,
         unitOfMeasure: null,
+        unitName: null,
         quantityRecived: null,
-        batchCode: null,
-        warehouseId: null,
-        warehouseCode: null,
-        warehouseName: null,
-        locationId: null,
-        locationCode: null,
-        locationName: null,
-        areaId: null,
-        areaCode: null,
-        areaName: null,
+        batchId: null,
+        batchCode: null     
       },
       // 表单参数
       form: {},
       // 表单校验
       rules: {
-        itemId: [
-          { required: true, message: "产品不能为空", trigger: "blur" }
-        ],
-        warehouseId: [
-          { required: true, message: "入库仓库不能为空", trigger: "blur" }
-        ],
         quantityRecived: [
           { required: true, message: "入库数量不能为空", trigger: "blur" }
         ],
         itemCode: [
-          { required: true, message: "产品物料编码不能为空", trigger: "blur" }
+          { required: true, message: "入库物资不能为空", trigger: "blur" }
         ],
         remark: [
           { max: 250, message: "字段过长", trigger: "blur" }
@@ -236,7 +205,6 @@ export default {
   },
   created() {
     this.getList();
-    this.getWarehouseList();
   },
   methods: {
     /** 查询产品入库记录行列表 */
@@ -246,23 +214,6 @@ export default {
         this.productrecptlineList = response.rows;
         this.total = response.total;
         this.loading = false;
-      });
-    },
-    getWarehouseList(){
-      getTreeList().then( response =>{
-        this.warehouseOptions = response.data;
-        this.warehouseOptions.map(w =>{
-          w.children.map(l =>{
-                  let lstr =JSON.stringify(l.children).replace(/locationId/g,'lId').replace(/areaId/g, 'pId').replace(/areaName/g,'pName');
-                  l.children = JSON.parse(lstr);
-          });
-
-          let wstr = JSON.stringify(w.children).replace(/warehouseId/g,'wId').replace(/locationId/g, 'pId').replace(/locationName/g,'pName');
-          w.children =  JSON.parse(wstr);
-
-        });
-        let ostr=JSON.stringify(this.warehouseOptions).replace(/warehouseId/g,'pId').replace(/warehouseName/g, 'pName');
-        this.warehouseOptions = JSON.parse(ostr);
       });
     },
     // 取消按钮
@@ -281,17 +232,10 @@ export default {
         itemName: null,
         specification: null,
         unitOfMeasure: null,
+        unitName: null,
         quantityRecived: null,
-        batchCode: null,
-        warehouseId: null,
-        warehouseCode: null,
-        warehouseName: null,
-        locationId: null,
-        locationCode: null,
-        locationName: null,
-        areaId: null,
-        areaCode: null,
-        areaName: null,
+        batchId: null,
+        batchCode: null,      
         remark: null,
         attr1: null,
         attr2: null,
@@ -389,16 +333,10 @@ export default {
           this.form.quantityRecived = obj.quantityOnhand;
           this.form.quantityMax = obj.quantityOnhand;
           this.form.unitName = obj.unitName
+          this.batchId = obj.batchId;
+          this.batchCode = obj.batchCode;
         }
-    },
-    //选择默认的仓库、库区、库位
-    handleWarehouseChanged(obj){
-      if(obj !=null){
-        this.form.warehouseId = obj[0];
-        this.form.locationId = obj[1];
-        this.form.areaId = obj[2];
-      }
-    },
+    }
   }
 };
 </script>

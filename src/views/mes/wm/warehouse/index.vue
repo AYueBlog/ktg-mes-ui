@@ -157,8 +157,11 @@
             <el-row>
               <el-col :span="24">
                 <el-form-item label="负责人" prop="charge">
-                  <el-input v-model="form.charge" placeholder="请输入负责人" />
+                  <el-input v-model="form.charge" readonly="readonly" placeholder="请选择负责人" >
+                    <el-button slot="append" @click="handleUserSelect" icon="el-icon-search"></el-button>
+                  </el-input>
                 </el-form-item>
+                <UserSingleSelect ref="userSelect" @onSelected="onUserSelected"></UserSingleSelect>
               </el-col>
             </el-row>
             <el-row>
@@ -200,11 +203,12 @@
 
 <script>
 import { listWarehouse, getWarehouse, delWarehouse, addWarehouse, updateWarehouse,changeFrozenState } from "@/api/mes/wm/warehouse";
+import UserSingleSelect from "@/components/userSelect/single.vue"
 import {genCode} from "@/api/system/autocode/rule"
 import BarcodeImg from "@/components/barcodeImg/index.vue"
 export default {
   name: "Warehouse",
-  components: { BarcodeImg } ,
+  components: { BarcodeImg ,UserSingleSelect} ,
   data() {
     return {
       //自动生成编码
@@ -301,6 +305,8 @@ export default {
         warehouseName: null,
         location: null,
         area: null,
+        userId: null,
+        userName: null,        
         charge: null,
         remark: null,
         attr1: null,
@@ -417,6 +423,16 @@ export default {
       this.$router.push({ path: '/mes/wm/location/index', query: { warehouseId: warehouseId || 0 ,optType: this.optType} })
     },
 
+    //点击人员选择按钮
+    handleUserSelect(){
+        this.$refs.userSelect.showFlag = true;
+    },
+    //人员选择返回
+    onUserSelected(row){
+        this.form.userId = row.userId;
+        this.form.charge = row.nickName;
+        this.form.userName = row.userName;
+    },
     //自动生成编码
     handleAutoGenChange(autoGenFlag){
       if(autoGenFlag){

@@ -3,8 +3,8 @@
     <el-form ref="form" :model="form" :rules="rules" label-width="100px">
       <el-row>
         <el-col :span="8">
-          <el-form-item label="出库单编号" prop="salseCode">
-            <el-input v-model="form.salseCode" placeholder="请输入出库单编号" />
+          <el-form-item label="出库单编号" prop="salesCode">
+            <el-input v-model="form.salesCode" placeholder="请输入出库单编号" />
           </el-form-item>
         </el-col>
         <el-col :span="4">
@@ -17,8 +17,8 @@
           </el-form-item>
         </el-col>
         <el-col :span="12">
-          <el-form-item label="出库单名称" prop="salseName">
-            <el-input v-model="form.salseName" placeholder="请输入出库单名称" />
+          <el-form-item label="出库单名称" prop="salesName">
+            <el-input v-model="form.salesName" placeholder="请输入出库单名称" />
           </el-form-item>
         </el-col>
       </el-row>
@@ -45,9 +45,9 @@
       <el-row>
 
         <el-col :span="8">
-          <el-form-item label="出库日期" prop="salseDate">
+          <el-form-item label="出库日期" prop="salesDate">
             <el-date-picker clearable
-                            v-model="form.salseDate"
+                            v-model="form.salesDate"
                             type="date"
                             value-format="yyyy-MM-dd"
                             placeholder="请选择出库日期">
@@ -75,26 +75,26 @@
         </el-col>
       </el-row>
     </el-form>
-    <el-divider v-if="form.salseId !=null" content-position="center">物料信息</el-divider>
-    <el-card shadow="always" v-if="form.salseId !=null" class="box-card">
-      <Productsalseline ref="line" :salseId="form.salseId" :warehouseId="form.warehouseId" :locationId="form.locationId" :areaId="form.areaId" :optType="optType"></Productsalseline>
+    <el-divider v-if="form.salesId !=null" content-position="center">物料信息</el-divider>
+    <el-card shadow="always" v-if="form.salesId !=null" class="box-card">
+      <Productsalesline ref="line" :salesId="form.salesId" :warehouseId="form.warehouseId" :locationId="form.locationId" :areaId="form.areaId" :optType="optType"></Productsalesline>
     </el-card>
   </div>
 </template>
 
 <script>
 import {genCode} from "@/api/system/autocode/rule";
-import Productsalseline from "@/views/mes/wm/productsalse/line.vue";
+import Productsalesline from "@/views/mes/wm/productsales/line.vue";
 import ClientSelect from "@/components/clientSelect/single.vue";
-import {getProductsalse} from "@/api/mes/wm/productsalse";
+import {getProductsales} from "@/api/mes/wm/productsales";
 
 export default {
   name: "itemForm",
-  components: {ClientSelect, Productsalseline},
+  components: {ClientSelect, Productsalesline},
   dicts: ['sys_yes_no','mes_item_product', 'mes_order_status'],
   data() {
     return {
-      salseId: '',
+      salesId: '',
       // 销售出库数据
       form: {},
       //自动生成物料编码标识
@@ -103,18 +103,18 @@ export default {
       optType: undefined,
       // 表单校验
       rules: {
-        salseCode: [
+        salesCode: [
           { required: true, message: "出库单编号不能为空", trigger: "blur" },
           { max: 64, message: "字段过长", trigger: "blur" }
         ],
-        salseName: [
+        salesName: [
           { required: true, message: "出库单名称不能为空", trigger: "blur" },
           { max: 100, message: "字段过长", trigger: "blur" }
         ],
         clientCode: [
           { required: true, message: "请指定客户", trigger: "blur" }
         ],
-        salseDate: [
+        salesDate: [
           { required: true, message: "请选择出库日期", trigger: "blur" }
         ],
         remark: [
@@ -124,23 +124,23 @@ export default {
     };
   },
   created() {
-    this.salseId = this.$route.query.id
-    this.getProdectsalseForm(this.salseId)
+    this.salesId = this.$route.query.id
+    this.getProdectsalesForm(this.salesId)
   },
   watch: {
     '$route.query.id': {
       handler(newVal, oldVal) {
         if (newVal != undefined) {
-          this.salseId = newVal
-          this.getProdectsalseForm(this.salseId)
+          this.salesId = newVal
+          this.getProdectsalesForm(this.salesId)
         }
       },
       deep: true
     }
   },
   methods: {
-    getProdectsalseForm(salseId) {
-      getProductsalse(salseId).then(response => {
+    getProdectsalesForm(salesId) {
+      getProductsales(salesId).then(response => {
         this.form = response.data;
         this.warehouseInfo[0] = response.data.warehouseId;
         this.warehouseInfo[1] = response.data.locationId;
@@ -164,10 +164,10 @@ export default {
     handleAutoGenChange(autoGenFlag){
       if(autoGenFlag){
         genCode('PRODUCTSALSE_CODE').then(response =>{
-          this.form.salseCode = response;
+          this.form.salesCode = response;
         });
       }else{
-        this.form.salseCode = null;
+        this.form.salesCode = null;
       }
     }
   }

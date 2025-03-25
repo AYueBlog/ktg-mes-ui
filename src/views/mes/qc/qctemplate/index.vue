@@ -1,18 +1,18 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="100px">
-      <el-form-item label="检测模板编号" prop="templateCode">
+      <el-form-item label="方案编号" prop="templateCode">
         <el-input
           v-model="queryParams.templateCode"
-          placeholder="请输入检测模板编号"
+          placeholder="请输入方案编号"
           clearable
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="检测模板名称" prop="templateName">
+      <el-form-item label="方案名称" prop="templateName">
         <el-input
           v-model="queryParams.templateName"
-          placeholder="请输入检测模板名称"
+          placeholder="请输入方案名称"
           clearable
           @keyup.enter.native="handleQuery"
         />
@@ -33,7 +33,7 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="检测种类" prop="qcTypesParam">
+      <el-form-item label="业务类型" prop="qcTypesParam">
           <el-checkbox-group v-model="queryParams.qcTypesParam">
             <el-checkbox v-for="dict in dict.type.mes_qc_type"
                   :key="dict.value"
@@ -85,7 +85,7 @@
 
     <el-table v-loading="loading" :data="qctemplateList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="检测模板编号" align="center" prop="templateCode" >
+      <el-table-column label="方案编号" align="center" prop="templateCode" >
         <template slot-scope="scope">
           <el-button
             type="text"
@@ -94,8 +94,8 @@
           >{{scope.row.templateCode}}</el-button>
         </template>
       </el-table-column>
-      <el-table-column label="检测模板名称" align="center" prop="templateName" />
-      <el-table-column label="检测种类" align="center" prop="qcTypesParam" >
+      <el-table-column label="方案名称" align="center" prop="templateName" />
+      <el-table-column label="业务类型" align="center" prop="qcTypesParam" >
         <template slot-scope="scope">
           <dict-tag :options="dict.type.mes_qc_type" :value="scope.row.qcTypesParam"/>
         </template>
@@ -138,8 +138,8 @@
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row>
           <el-col :span="8">
-            <el-form-item label="模板编号" prop="templateCode">
-              <el-input v-model="form.templateCode" placeholder="请输入模板编号" />
+            <el-form-item label="方案编号" prop="templateCode">
+              <el-input v-model="form.templateCode" placeholder="请输入方案编号" />
             </el-form-item>
           </el-col>
           <el-col :span="4">
@@ -152,16 +152,16 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="模板名称" prop="templateName">
-              <el-input v-model="form.templateName" placeholder="请输入模板名称" />
+            <el-form-item label="方案名称" prop="templateName">
+              <el-input v-model="form.templateName" placeholder="请输入方案名称" />
             </el-form-item>
           </el-col>
         </el-row>
         <el-row>
           <el-col :span="18">
-            <el-form-item label="检测种类" prop="qcTypesParam">
+            <el-form-item label="业务类型" prop="qcTypesParam">
               <el-checkbox-group v-model="form.qcTypesParam">
-                <el-checkbox v-for="dict in dict.type.mes_qc_type"
+                <el-checkbox v-for="dict in dict.type.mes_qc_detail_type"
                       :key="dict.value"
                       :label="dict.value"
                       :value="dict.value">{{dict.label}}</el-checkbox>
@@ -219,7 +219,7 @@ import TemplateIndex from "./templateindex.vue"
 import TemplateProduct from "./templateproduct";
 export default {
   name: "Qctemplate",
-  dicts: ['sys_yes_no','mes_qc_type'],
+  dicts: ['sys_yes_no','mes_qc_detail_type'],
   components: {TemplateIndex,TemplateProduct},
   data() {
     return {
@@ -261,15 +261,15 @@ export default {
       // 表单校验
       rules: {
         templateCode: [
-          { required: true, message: "检测模板编号不能为空", trigger: "blur" },
+          { required: true, message: "方案编号不能为空", trigger: "blur" },
           { max: 64, message: "字段过长", trigger: "blur" }
         ],
         templateName: [
-          { required: true, message: "检测模板名称不能为空", trigger: "blur" },
+          { required: true, message: "方案名称不能为空", trigger: "blur" },
           { max: 100, message: "字段过长", trigger: "blur" }
         ],
         qcTypes: [
-          { required: true, message: "检测种类不能为空", trigger: "blur" }
+          { required: true, message: "业务类型不能为空", trigger: "blur" }
         ],
         remark: [
           { max: 250, message: '长度必须小于250个字符', trigger: 'blur' }
@@ -332,7 +332,7 @@ export default {
     handleAdd() {
       this.reset();
       this.open = true;
-      this.title = "添加检测模板";
+      this.title = "添加质检方案";
       this.optType = "add";
     },
     // 查询明细按钮操作
@@ -342,7 +342,7 @@ export default {
       getQctemplate(templateId).then(response => {
         this.form = response.data;
         this.open = true;
-        this.title = "查看检测模板信息";
+        this.title = "查看质检方案信息";
         this.optType = "view";
       });
     },
@@ -354,7 +354,7 @@ export default {
         debugger;
         this.form = response.data;
         this.open = true;
-        this.title = "修改检测模板";
+        this.title = "修改质检方案";
         this.optType = "edit";
       });
     },
@@ -381,7 +381,7 @@ export default {
     /** 删除按钮操作 */
     handleDelete(row) {
       const templateIds = row.templateId || this.ids;
-      this.$modal.confirm('是否确认删除检测模板编号为"' + templateIds + '"的数据项？').then(function() {
+      this.$modal.confirm('是否确认删除质检方案编号为"' + templateIds + '"的数据项？').then(function() {
         return delQctemplate(templateIds);
       }).then(() => {
         this.getList();

@@ -62,7 +62,7 @@
           icon="el-icon-plus"
           size="mini"
           @click="handleAdd"
-          v-hasPermi="['mes:wm:rtsalse:add']"
+          v-hasPermi="['mes:wm:rtsales:add']"
         >新增</el-button>
       </el-col>
       <el-col :span="1.5">
@@ -73,7 +73,7 @@
           size="mini"
           :disabled="single"
           @click="handleUpdate"
-          v-hasPermi="['mes:wm:rtsalse:edit']"
+          v-hasPermi="['mes:wm:rtsales:edit']"
         >修改</el-button>
       </el-col>
       <el-col :span="1.5">
@@ -84,29 +84,27 @@
           size="mini"
           :disabled="multiple"
           @click="handleDelete"
-          v-hasPermi="['mes:wm:rtsalse:remove']"
+          v-hasPermi="['mes:wm:rtsales:remove']"
         >删除</el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="rtsalseList" @selection-change="handleSelectionChange">
+    <el-table v-loading="loading" :data="rtsalesList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="退货单编号" width="140px" align="center" prop="rtCode" >
         <template slot-scope="scope">
           <el-button
             type="text"
             @click="handleView(scope.row)"
-            v-hasPermi="['mes:wm:rtsalse:query']"
+            v-hasPermi="['mes:wm:rtsales:query']"
           >{{scope.row.rtCode}}</el-button>
         </template>
       </el-table-column>
-      <el-table-column label="退货单名称" width="150px" align="center" prop="rtName" :show-overflow-tooltip="true"/>
-      <el-table-column label="销售订单编号" width="120px" align="center" prop="soCode" />
-      <el-table-column label="客户名称" width="150px" align="center" prop="clientName" :show-overflow-tooltip="true"/>
-      <el-table-column label="仓库" align="center" prop="warehouseName" />
-      <el-table-column label="库区" align="center" prop="locationName" />
-      <el-table-column label="库位" align="center" prop="areaName" />
+      <el-table-column label="退货单名称" width="200px" align="center" prop="rtName" :show-overflow-tooltip="true"/>
+      <el-table-column label="销售订单编号" width="150px" align="center" prop="soCode" />
+      <el-table-column label="客户名称" align="center" prop="clientName" :show-overflow-tooltip="true"/>
+      <el-table-column label="退货原因" align="center" prop="rtReason" :show-overflow-tooltip="true"/>
       <el-table-column label="退货日期"  align="center" prop="rtDate" width="120">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.rtDate, '{y}-{m}-{d}') }}</span>
@@ -114,10 +112,10 @@
       </el-table-column>
       <el-table-column label="单据状态" align="center" prop="status">
         <template slot-scope="scope">
-          <dict-tag :options="dict.type.mes_order_status" :value="scope.row.status"/>
+          <dict-tag :options="dict.type.mes_rt_sales_status" :value="scope.row.status"/>
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center" width="120px" class-name="small-padding fixed-width">
+      <el-table-column label="操作" align="center" width="200px" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
             size="mini"
@@ -125,7 +123,7 @@
             icon="el-icon-edit"
             @click="handleUpdate(scope.row)"
             v-if="scope.row.status == 'PREPARE'"
-            v-hasPermi="['mes:wm:rtsalse:edit']"
+            v-hasPermi="['mes:wm:rtsales:edit']"
           >修改</el-button>
           <el-button
             size="mini"
@@ -133,16 +131,24 @@
             icon="el-icon-delete"
             @click="handleDelete(scope.row)"
             v-if="scope.row.status == 'PREPARE'"
-            v-hasPermi="['mes:wm:rtsalse:remove']"
+            v-hasPermi="['mes:wm:rtsales:remove']"
           >删除</el-button>
           <el-button
             size="mini"
             type="text"
             icon="el-icon-video-play"
+            v-if="scope.row.status =='UNEXECUTE'"
             @click="handleExecute(scope.row)"
-            v-if="scope.row.status == 'PREPARE'"
-            v-hasPermi="['mes:wm:rtsalse:edit']"
+            v-hasPermi="['mes:wm:rtsales:edit']"
           >执行退货</el-button>
+          <el-button
+            size="mini"
+            type="text"
+            icon="el-icon-shopping-cart-full"
+            v-if="scope.row.status =='UNSTOCK'"
+            @click="handleStocking(scope.row)"
+            v-hasPermi="['mes:wm:rtsales:edit']"
+          >执行上架</el-button> 
         </template>
       </el-table-column>
     </el-table>
@@ -187,7 +193,7 @@
           </el-col>
           <el-col :span="8">
             <el-form-item label="客户编号" prop="clientCode">
-              <el-input v-model="form.clientCode" readonly="readonly" placeholder="请输入客户编码" >
+              <el-input v-model="form.clientCode" readonly="readonly" placeholder="请选择客户" >
                 <el-button slot="append" @click="handleSelectClient" icon="el-icon-search"></el-button>
               </el-input>
             </el-form-item>
@@ -195,7 +201,7 @@
           </el-col>
           <el-col :span="8">
             <el-form-item label="客户名称" prop="clientName">
-              <el-input v-model="form.clientName" readonly="readonly" placeholder="请输入客户名称" />
+              <el-input v-model="form.clientName" readonly="readonly" placeholder="请选择客户" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -211,20 +217,13 @@
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="退货仓库">
-              <el-cascader v-model="warehouseInfo"
-                :options="warehouseOptions"
-                :props="warehouseProps"
-                @change="handleWarehouseChanged"
-              >
-              </el-cascader>
-            </el-form-item>
+
           </el-col>
           <el-col :span="8">
             <el-form-item label="单据状态" prop="status">
               <el-select v-model="form.status" disabled placeholder="请选择单据状态">
                 <el-option
-                  v-for="dict in dict.type.mes_order_status"
+                  v-for="dict in dict.type.mes_rt_sales_status"
                   :key="dict.value"
                   :label="dict.label"
                   :value="dict.value"
@@ -249,41 +248,40 @@
         </el-row>
       </el-form>
       <el-divider v-if="form.rtId !=null" content-position="center">产品信息</el-divider>
-      <el-card shadow="always" v-if="form.rtId !=null" class="box-card">
-        <Rtsalseline :rtId="form.rtId" :optType="optType"></Rtsalseline>
+      <el-card shadow="always" v-if="form.rtId !=null && form.status == 'PREPARE' " class="box-card">
+        <Rtsalesline :rtId="form.rtId" :clientId="form.clientId" :coCode="form.coCode" :optType="optType"></Rtsalesline>
       </el-card>
+      <el-card v-if="form.rtId !=null && form.status !='PREPARE'" class="box-card">
+          <RtsalesDetail ref="detail" :rtId="form.rtId" :optType="optType"></RtsalesDetail>
+        </el-card>
       <div slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="submitForm" v-if="form.status =='PREPARE' && optType !='view' ">确 定</el-button>
-        <el-button @click="cancel">取 消</el-button>
+        <el-button type="primary" @click="saveForm" v-if="form.status =='PREPARE' && optType !='view' ">保 存</el-button>
+        <el-button type="warning" @click="submitToCheck" v-if="form.status =='PREPARE' && form.rtId !=null && optType !='view' ">提 交</el-button>        
+        <el-button type="warning" @click="submitToExecute" v-if="form.status =='UNSTOCK' && form.rtId !=null && optType !='view' ">提 交</el-button>
+        <el-button type="danger" @click="cancel"  v-if="form.status !='PREPARE' && form.status !='FINISHED' && optType !='view' " >取 消</el-button>
+        <el-button @click="close">关 闭</el-button>
       </div>
     </el-dialog>
   </div>
 </template>
 
 <script>
-import { listRtsalse, getRtsalse, delRtsalse, addRtsalse, updateRtsalse ,execute} from "@/api/mes/wm/rtsalse";
-import Rtsalseline from "./line.vue";
+import { listRtsales, getRtsales, delRtsales, addRtsales, updateRtsales ,execute} from "@/api/mes/wm/rtsales";
+import Rtsalesline from "./line.vue";
+import RtsalesDetail from "./detail.vue";
 import ClientSelectSingle from "@/components/clientSelect/single.vue"
-import {getTreeList} from "@/api/mes/wm/warehouse"
 import {genCode} from "@/api/system/autocode/rule"
 export default {
-  name: "Rtsalse",
-  dicts: ['mes_order_status'],
+  name: "Rtsales",
+  dicts: ['mes_rt_sales_status'],
   components: {
-    ClientSelectSingle,Rtsalseline
+    ClientSelectSingle,Rtsalesline,RtsalesDetail
   },
   data() {
     return {
       //自动生成编码
       autoGenFlag:false,
       optType: undefined,
-      warehouseInfo:[],
-      warehouseOptions:[],
-      warehouseProps:{
-        multiple: false,
-        value: 'pId',
-        label: 'pName',
-      },
       // 遮罩层
       loading: true,
       // 选中数组
@@ -297,7 +295,7 @@ export default {
       // 总条数
       total: 0,
       // 产品销售退货单表格数据
-      rtsalseList: [],
+      rtsalesList: [],
       // 弹出层标题
       title: "",
       // 是否显示弹出层
@@ -313,15 +311,6 @@ export default {
         clientCode: null,
         clientName: null,
         clientNick: null,
-        warehouseId: null,
-        warehouseCode: null,
-        warehouseName: null,
-        locationId: null,
-        locationCode: null,
-        locationName: null,
-        areaId: null,
-        areaCode: null,
-        areaName: null,
         rtDate: null,
         rtReason: null,
         status: null,
@@ -357,49 +346,19 @@ export default {
   },
   created() {
     this.getList();
-    this.getWarehouseList();
   },
   methods: {
     /** 查询产品销售退货单列表 */
     getList() {
       this.loading = true;
-      listRtsalse(this.queryParams).then(response => {
-        this.rtsalseList = response.rows;
+      listRtsales(this.queryParams).then(response => {
+        this.rtsalesList = response.rows;
         this.total = response.total;
         this.loading = false;
       });
     },
-    getWarehouseList(){
-      getTreeList().then( response =>{
-        if(response.data){
-          this.warehouseOptions = response.data.filter((el) =>{
-              return el.warehouseCode.indexOf('VIR') == -1;
-          });;
-        }
-        this.warehouseOptions.map(w =>{
-          w.children.map(l =>{
-                  let lstr =JSON.stringify(l.children).replace(/locationId/g,'lId').replace(/areaId/g, 'pId').replace(/areaName/g,'pName');
-                  l.children = JSON.parse(lstr);
-          });
-
-          let wstr = JSON.stringify(w.children).replace(/warehouseId/g,'wId').replace(/locationId/g, 'pId').replace(/locationName/g,'pName');
-          w.children =  JSON.parse(wstr);
-
-        });
-        let ostr=JSON.stringify(this.warehouseOptions).replace(/warehouseId/g,'pId').replace(/warehouseName/g, 'pName');
-        this.warehouseOptions = JSON.parse(ostr);
-      });
-    },
-    //选择默认的仓库、库区、库位
-    handleWarehouseChanged(obj){
-      if(obj !=null){
-        this.form.warehouseId = obj[0];
-        this.form.locationId = obj[1];
-        this.form.areaId = obj[2];
-      }
-    },
-    // 取消按钮
-    cancel() {
+    // 关闭按钮
+    close() {
       this.open = false;
       this.reset();
     },
@@ -413,16 +372,7 @@ export default {
         clientId: null,
         clientCode: null,
         clientName: null,
-        clientNick: null,
-        warehouseId: null,
-        warehouseCode: null,
-        warehouseName: null,
-        locationId: null,
-        locationCode: null,
-        locationName: null,
-        areaId: null,
-        areaCode: null,
-        areaName: null,
+        clientNick: null,  
         rtDate: new Date(),
         rtReason: null,
         status: "PREPARE",
@@ -478,14 +428,23 @@ export default {
     handleView(row){
       this.reset();
       const rtIds = row.rtId
-      getRtsalse(rtIds).then(response => {
+      getRtsales(rtIds).then(response => {
         this.form = response.data;
-        this.warehouseInfo[0] = response.data.warehouseId;
-        this.warehouseInfo[1] = response.data.locationId;
-        this.warehouseInfo[2] = response.data.areaId;
         this.open = true;
         this.title = "查看销售退货单信息";
         this.optType = "view";
+      });
+    },
+        /**
+     * 上架按钮操作
+     */
+     handleStocking(row){
+      const rtIds = row.rtId
+      getRtsales(rtIds).then(response => {
+        this.form = response.data;
+        this.open = true;
+        this.title = "销售退货单上架";
+        this.optType = "edit";
       });
     },
     //执行入库
@@ -502,28 +461,25 @@ export default {
     handleUpdate(row) {
       this.reset();
       const rtId = row.rtId || this.ids
-      getRtsalse(rtId).then(response => {
+      getRtsales(rtId).then(response => {
         this.form = response.data;
-        this.warehouseInfo[0] = response.data.warehouseId;
-        this.warehouseInfo[1] = response.data.locationId;
-        this.warehouseInfo[2] = response.data.areaId;
         this.open = true;
         this.title = "修改销售退货单";
         this.optType = "add";
       });
     },
     /** 提交按钮 */
-    submitForm() {
+    saveForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
           if (this.form.rtId != null) {
-            updateRtsalse(this.form).then(response => {
+            updateRtsales(this.form).then(response => {
               this.$modal.msgSuccess("修改成功");
               this.open = false;
               this.getList();
             });
           } else {
-            addRtsalse(this.form).then(response => {
+            addRtsales(this.form).then(response => {
               this.$modal.msgSuccess("新增成功");
               this.open = false;
               this.getList();
@@ -532,11 +488,61 @@ export default {
         }
       });
     },
+
+
+    //提交按钮(提交到待检验状态)
+    submitToCheck(){
+      this.$refs["form"].validate(valid => {
+        if (valid) {
+          this.form.status = 'UNCHECK';
+          updateRtsales(this.form).then(response => {
+            this.$modal.msgSuccess("提交成功");
+            this.open = false;
+            this.getList();
+          } 
+         ).catch(() => {
+            this.form.status = 'PREPARE';
+         });;          
+        }
+      });
+
+    },
+
+    submitToExecute(){
+      this.form.status = 'UNEXECUTE';
+        updateRtsales(this.form).then(response => {
+          this.$modal.msgSuccess("提交成功");
+          this.open = false;
+          this.getList();
+        } 
+        ).catch(() => {
+          this.form.status = 'UNSTOCK';
+        });;       
+    },
+
+    //取消
+    cancel(){
+      let that = this;
+      this.$modal.confirm('确认撤销退货单？').then(function() {        
+        const oldStatus = that.form.status;
+        that.form.status = 'CANCELED';
+          updateRtsales(that.form).then(response => {
+            that.$modal.msgSuccess("撤销成功");
+            that.open = false;
+            that.getList();
+          } 
+          ).catch(() => {
+            that.form.status = oldStatus;
+          });
+          return true;
+      }).catch(() => {});
+    },
+
     /** 删除按钮操作 */
     handleDelete(row) {
       const rtIds = row.rtId || this.ids;
       this.$modal.confirm('是否确认删除产品销售退货单编号为"' + row.rtCode + '"的数据项？').then(function() {
-        return delRtsalse(rtIds);
+        return delRtsales(rtIds);
       }).then(() => {
         this.getList();
         this.$modal.msgSuccess("删除成功");
@@ -544,14 +550,14 @@ export default {
     },
     /** 导出按钮操作 */
     handleExport() {
-      this.download('wm/rtsalse/export', {
+      this.download('wm/rtsales/export', {
         ...this.queryParams
-      }, `rtsalse_${new Date().getTime()}.xlsx`)
+      }, `rtsales_${new Date().getTime()}.xlsx`)
     },
     //自动生成编码
     handleAutoGenChange(autoGenFlag){
       if(autoGenFlag){
-        genCode('RTSALSE_CODE').then(response =>{
+        genCode('WM_RTSALSE_CODE').then(response =>{
           this.form.rtCode = response;
         });
       }else{

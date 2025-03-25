@@ -8,7 +8,7 @@
           icon="el-icon-plus"
           size="mini"
           @click="handleAdd"
-          v-hasPermi="['mes:wm:productsalse:add']"
+          v-hasPermi="['mes:wm:productsales:add']"
         >新增</el-button>
       </el-col>
       <el-col :span="1.5">
@@ -19,7 +19,7 @@
           size="mini"
           :disabled="single"
           @click="handleUpdate"
-          v-hasPermi="['mes:wm:productsalse:edit']"
+          v-hasPermi="['mes:wm:productsales:edit']"
         >修改</el-button>
       </el-col>
       <el-col :span="1.5">
@@ -30,39 +30,43 @@
           size="mini"
           :disabled="multiple"
           @click="handleDelete"
-          v-hasPermi="['mes:wm:productsalse:remove']"
+          v-hasPermi="['mes:wm:productsales:remove']"
         >删除</el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="productsalselineList" @selection-change="handleSelectionChange">
+    <el-table v-loading="loading" :data="productsaleslineList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="产品编码" width="120px" align="center" prop="itemCode" />
       <el-table-column label="产品名称" width="150px" align="center" prop="itemName" :show-overflow-tooltip="true"/>
       <el-table-column label="规格型号" align="center" prop="specification" :show-overflow-tooltip="true"/>
       <el-table-column label="单位" align="center" prop="unitName" />
-      <el-table-column label="出库数量" align="center" prop="quantitySalse" />
-      <el-table-column label="批次号" width="120px" align="center" prop="batchCode" />
-      <el-table-column label="仓库名称" align="center" prop="warehouseName" />
-      <el-table-column label="库区名称" align="center" prop="locationName" />
-      <el-table-column label="库位名称" align="center" prop="areaName" />
+      <el-table-column label="出库数量" align="center" prop="quantitySales" />
+      <el-table-column label="批次号" width="120px" align="center" prop="batchCode" /> 
       <el-table-column label="是否检验" align="center" prop="iqcCheck">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.sys_yes_no" :value="scope.row.oqcCheck"/>
         </template>
       </el-table-column>
-      <el-table-column label="检验单编号" width="120" align="center" prop="oqcCode" />
-      <el-table-column label="备注" align="center" prop="remark" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="备注" align="center" prop="remark" :show-overflow-tooltip="true"/>
+      <el-table-column label="操作" width="120px" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
             size="mini"
             type="text"
-            icon="el-icon-delete"
-            @click="handleDelete(scope.row)"
+            icon="el-icon-edit"
             v-if="optType != 'view'"
-            v-hasPermi="['mes:wm:productsalse:remove']"
+            @click="handleUpdate(scope.row)"
+            v-hasPermi="['mes:wm:productsales:edit']"
+          >修改</el-button>
+          <el-button
+            size="mini"
+            type="text"
+            icon="el-icon-delete"
+            v-if="optType != 'view'"
+            @click="handleDelete(scope.row)"
+            v-hasPermi="['mes:wm:productsales:remove']"
           >删除</el-button>
         </template>
       </el-table-column>
@@ -81,45 +85,30 @@
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row>
           <el-col :span="8">
-            <el-form-item label="产品编码" prop="itemCode">
-              <el-input v-model="form.itemCode" placeholder="请选择库存物资" >
-                <el-button slot="append" @click="handleSelectStock" icon="el-icon-search"></el-button>
+            <el-form-item label="物料编码"  prop="itemCode">
+              <el-input v-model="form.itemCode" readonly="readonly" placeholder="请选择物料编码" >
+                <el-button v-if="noticeId !=null" slot="append" @click="handleSelectNoticeLine" icon="el-icon-search"></el-button>
+                <el-button v-else slot="append" @click="handleSelectProduct" icon="el-icon-search"></el-button>
               </el-input>
             </el-form-item>
-            <StockSelect ref="stockSelect"  @onSelected="onStockSelected"></StockSelect>
+            <NoticeLineSelect v-if="noticeId !=null" ref="noticeLineSelect" :noticeId="noticeId" @onSelected="onNoticeLineSelectd"></NoticeLineSelect>
+            <ItemSelect v-else ref="itemSelect" @onSelected="onItemSelected" > </ItemSelect>
           </el-col>
           <el-col :span="8">
             <el-form-item label="产品名称" prop="itemName">
-              <el-input v-model="form.itemName" placeholder="请输入产品物料名称" />
+              <el-input v-model="form.itemName" readonly="readonly" />
             </el-form-item>
           </el-col>
           <el-col :span="8">
             <el-form-item label="单位" prop="unitName">
-              <el-input v-model="form.unitName" placeholder="请输入单位" />
+              <el-input v-model="form.unitName" readonly="readonly" />
             </el-form-item>
           </el-col>
         </el-row>
         <el-row>
           <el-col :span="24">
             <el-form-item label="规格型号" prop="specification">
-              <el-input v-model="form.specification" type="textarea" placeholder="请输入内容" />
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row>
-          <el-col :span="8">
-            <el-form-item label="仓库" prop="warehouseName">
-              <el-input v-model="form.warehouseName" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="库区" prop="locationName">
-              <el-input v-model="form.locationName" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="库位" prop="areaName">
-              <el-input v-model="form.areaName" />
+              <el-input v-model="form.specification" type="textarea" readonly="readonly"  />
             </el-form-item>
           </el-col>
         </el-row>
@@ -130,17 +119,10 @@
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="生产工单" prop="workorderCode">
-              <el-input v-model="form.workorderCode"/>
+            <el-form-item label="出库数量" prop="quantitySales">
+              <el-input-number :max="form.quantityMax" :min="0" v-model="form.quantitySales" placeholder="请输入出库数量" />
             </el-form-item>
           </el-col>
-          <el-col :span="8">
-            <el-form-item label="出库数量" prop="quantitySalse">
-              <el-input :max="form.quantityMax" :min="0" v-model="form.quantitySalse" placeholder="请输入出库数量" />
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row>
           <el-col :span="8">
             <el-form-item label="是否检验">
               <el-radio-group v-model="form.oqcCheck" disabled v-if="optType=='view'">
@@ -160,14 +142,6 @@
               </el-radio-group>
             </el-form-item>
           </el-col>
-          <el-col :span="8">
-            <el-form-item v-if="form.oqcCheck == 'Y'" label="出货检验单" prop="oqcCode">
-              <el-input v-model="form.oqcCode" placeholder="请输入出货检验单" >
-                <el-button slot="append" @click="handleSelectOqc" icon="el-icon-search"></el-button>
-              </el-input>
-            </el-form-item>
-            <OqcSelectSingle ref="oqcSelect" @onSelected="onOqcSelected"></OqcSelectSingle>
-          </el-col>
         </el-row>
         <el-row>
           <el-col :span="24">
@@ -178,7 +152,7 @@
         </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="submitForm">确 定</el-button>
+        <el-button type="primary" v-if="optType != 'view'" @click="submitForm">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
@@ -186,31 +160,22 @@
 </template>
 
 <script>
-import { listProductsalseline, getProductsalseline, delProductsalseline, addProductsalseline, updateProductsalseline } from "@/api/mes/wm/productsalseline";
-import StockSelect from "@/components/stockSelect/single.vue"
-import OqcSelectSingle from "@/components/oqcSelect/single.vue"
+import { listProductsalesline, getProductsalesline, delProductsalesline, addProductsalesline, updateProductsalesline } from "@/api/mes/wm/productsalesline";
+import NoticeLineSelect from "@/components/noticeSelect/salesNoticeLineSingle.vue"
+import ItemSelect  from "@/components/itemSelect/single.vue";
 export default {
-  name: "Productsalseline",
+  name: "Productsalesline",
   dicts: ['sys_yes_no'],
-  components: {StockSelect,OqcSelectSingle},
+  components: {ItemSelect,NoticeLineSelect},
   props: {
-    salseId: null,
+    salesId: null,
     optType: null,
-    warehouseId: null,
-    locationId: null,
-    areaId: null
+    noticeId: null,
   },
   data() {
     return {
       // 遮罩层
       loading: true,
-      warehouseInfo:[],
-      warehouseOptions:[],
-      warehouseProps:{
-        multiple: false,
-        value: 'pId',
-        label: 'pName',
-      },
       // 选中数组
       ids: [],
       // 非单个禁用
@@ -222,7 +187,7 @@ export default {
       // 总条数
       total: 0,
       // 产品销售出库行表格数据
-      productsalselineList: [],
+      productsaleslineList: [],
       // 弹出层标题
       title: "",
       // 是否显示弹出层
@@ -231,24 +196,17 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        salseId: this.salseId,
+        salesId: this.salesId,
         materialStockId: null,
         itemId: null,
         itemCode: null,
         itemName: null,
         specification: null,
         unitOfMeasure: null,
-        quantitySalse: null,
+        unitName: null,
+        quantitySales: null,
+        batchId: null,
         batchCode: null,
-        warehouseId: null,
-        warehouseCode: null,
-        warehouseName: null,
-        locationId: null,
-        locationCode: null,
-        locationName: null,
-        areaId: null,
-        areaCode: null,
-        areaName: null,
       },
       // 表单参数
       form: {},
@@ -257,10 +215,7 @@ export default {
         itemCode: [
           { required: true, message: "出库物资不能为空", trigger: "blur" }
         ],
-        warehouseInfo: [
-          { required: true, message: "仓库不能为空", trigger: "blur" }
-        ],
-        quantitySalse: [
+        quantitySales: [
           { required: true, message: "出库数量不能为空", trigger: "blur" }
         ],
         remark: [
@@ -276,8 +231,8 @@ export default {
     /** 查询产品销售出库行列表 */
     getList() {
       this.loading = true;
-      listProductsalseline(this.queryParams).then(response => {
-        this.productsalselineList = response.rows;
+      listProductsalesline(this.queryParams).then(response => {
+        this.productsaleslineList = response.rows;
         this.total = response.total;
         this.loading = false;
       });
@@ -291,26 +246,16 @@ export default {
     reset() {
       this.form = {
         lineId: null,
-        salseId: this.salseId,
+        salesId: this.salesId,
         materialStockId: null,
         itemId: null,
         itemCode: null,
         itemName: null,
         specification: null,
         unitOfMeasure: null,
-        quantitySalse: null,
+        quantitySales: null,
+        batchId: null,
         batchCode: null,
-        workorderId: null,
-        workorderCode: null,
-        warehouseId: this.warehouseId,
-        warehouseCode: null,
-        warehouseName: null,
-        locationId: this.locationId,
-        locationCode: null,
-        locationName: null,
-        areaId: this.areaId,
-        areaCode: null,
-        areaName: null,
         oqcCheck: 'N',
         oqcId: null,
         oqcCode: null,
@@ -352,7 +297,7 @@ export default {
     handleUpdate(row) {
       this.reset();
       const lineId = row.lineId || this.ids
-      getProductsalseline(lineId).then(response => {
+      getProductsalesline(lineId).then(response => {
         this.form = response.data;
         this.open = true;
         this.title = "修改产品销售出库行";
@@ -363,13 +308,13 @@ export default {
       this.$refs["form"].validate(valid => {
         if (valid) {
           if (this.form.lineId != null) {
-            updateProductsalseline(this.form).then(response => {
+            updateProductsalesline(this.form).then(response => {
               this.$modal.msgSuccess("修改成功");
               this.open = false;
               this.getList();
             });
           } else {
-            addProductsalseline(this.form).then(response => {
+            addProductsalesline(this.form).then(response => {
               this.$modal.msgSuccess("新增成功");
               this.open = false;
               this.getList();
@@ -382,7 +327,7 @@ export default {
     handleDelete(row) {
       const lineIds = row.lineId || this.ids;
       this.$modal.confirm('是否确认删除产品销售出库行编号为"' + lineIds + '"的数据项？').then(function() {
-        return delProductsalseline(lineIds);
+        return delProductsalesline(lineIds);
       }).then(() => {
         this.getList();
         this.$modal.msgSuccess("删除成功");
@@ -390,49 +335,40 @@ export default {
     },
     /** 导出按钮操作 */
     handleExport() {
-      this.download('wm/productsalseline/export', {
+      this.download('wm/productsalesline/export', {
         ...this.queryParams
-      }, `productsalseline_${new Date().getTime()}.xlsx`)
+      }, `productsalesline_${new Date().getTime()}.xlsx`)
     },
-    handleSelectStock(){
-      this.$refs.stockSelect.handleOpen(this.form.materialStockId)
+    handleSelectProduct(){
+      this.$refs.itemSelect.showFlag = true;
     },
     //物料选择弹出框
-    onStockSelected(obj){
+    onItemSelected(obj){
         if(obj != undefined && obj != null){
-          debugger;
-          this.form.materialStockId = obj.materialStockId;
           this.form.itemId = obj.itemId;
           this.form.itemCode = obj.itemCode;
           this.form.itemName = obj.itemName;
           this.form.specification = obj.specification;
           this.form.unitOfMeasure = obj.unitOfMeasure;
-          this.form.batchCode = obj.batchCode;
-          this.form.workorderId = obj.workorderId;
-          this.form.workorderCode = obj.workorderCode;
-          this.form.warehouseId = obj.warehouseId;
-          this.form.warehouseCode = obj.warehouseCode;
-          this.form.warehouseName = obj.warehouseName;
-          this.form.locationId = obj.locationId;
-          this.form.locationCode = obj.locationCode;
-          this.form.locationName = obj.locationName;
-          this.form.areaId = obj.areaId;
-          this.form.areaCode = obj.areaCode;
-          this.form.areaName = obj.areaName;
-          this.form.quantitySalse = obj.quantityOnhand;
-          this.form.quantityMax = obj.quantityOnhand;
           this.form.unitName = obj.unitName
         }
     },
-    //OQC检验单选择
-    handleSelectOqc(){
-      this.$refs.oqcSelect.showFlag = true;
+    //选择到货通知单行
+    handleSelectNoticeLine(){
+      this.$refs.noticeLineSelect.showFlag = true;
     },
-    //OQC检验单选择弹出框
-    onOqcSelected(obj){
-        if(obj != undefined && obj != null){
-          this.form.oqcId = obj.oqcId;
-          this.form.oqcCode = obj.oqcCode;
+    onNoticeLineSelectd(obj){
+      if(obj != undefined && obj != null){
+          this.form.noticeLineId = obj.lineId;
+          this.form.itemId = obj.itemId;
+          this.form.itemCode = obj.itemCode;
+          this.form.itemName = obj.itemName;
+          this.form.specification = obj.specification;
+          this.form.unitOfMeasure = obj.unitOfMeasure;
+          this.form.unitName = obj.unitName;
+          this.form.batchId = obj.batchId;
+          this.form.batchCode = obj.batchCode;          
+          this.form.quantitySales = obj.quantitySales;
         }
     },
   }

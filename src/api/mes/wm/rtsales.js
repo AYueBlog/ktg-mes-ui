@@ -1,51 +1,51 @@
 import request from '@/utils/request'
 
 // 查询产品销售退货单列表
-export function listRtsalse(query) {
+export function listRtsales(query) {
   return request({
-    url: '/mes/wm/rtsalse/list',
+    url: '/mes/wm/rtsales/list',
     method: 'get',
     params: query
   })
 }
 
 // 查询产品销售退货单详细
-export function getRtsalse(rtId) {
+export function getRtsales(rtId) {
   return request({
-    url: '/mes/wm/rtsalse/' + rtId,
+    url: '/mes/wm/rtsales/' + rtId,
     method: 'get'
   })
 }
 
 // 新增产品销售退货单
-export function addRtsalse(data) {
+export function addRtsales(data) {
   return request({
-    url: '/mes/wm/rtsalse',
+    url: '/mes/wm/rtsales',
     method: 'post',
     data: data
   })
 }
 
 // 修改产品销售退货单
-export function updateRtsalse(data) {
+export function updateRtsales(data) {
   return request({
-    url: '/mes/wm/rtsalse',
+    url: '/mes/wm/rtsales',
     method: 'put',
     data: data
   })
 }
 
 // 删除产品销售退货单
-export function delRtsalse(rtId) {
+export function delRtsales(rtId) {
   return request({
-    url: '/mes/wm/rtsalse/' + rtId,
+    url: '/mes/wm/rtsales/' + rtId,
     method: 'delete'
   })
 }
 
 export function execute(rtId){
   return request({
-    url: '/mes/wm/rtsalse/'+rtId,
+    url: '/mes/wm/rtsales/'+rtId,
     method: 'put'
   })
 }

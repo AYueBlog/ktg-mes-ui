@@ -90,10 +90,10 @@ export default {
           }
         },
         legend: {
-          data: ['expected', 'actual']
+          data: ['期望产量', '实际产量']
         },
         series: [{
-          name: 'expected', itemStyle: {
+          name: '期望产量', itemStyle: {
             normal: {
               color: '#FF005A',
               lineStyle: {
@@ -109,7 +109,7 @@ export default {
           animationEasing: 'cubicInOut'
         },
         {
-          name: 'actual',
+          name: '实际产量',
           smooth: true,
           type: 'line',
           itemStyle: {

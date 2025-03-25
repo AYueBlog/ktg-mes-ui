@@ -1,5 +1,5 @@
 <template>
-    <div class="app-container">
+    <div class="app-container">      
         <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row>
           <el-col :span="8">
@@ -27,7 +27,7 @@
             <el-form-item label="检验类型" prop="ipqcType">
               <el-select v-model="form.ipqcType" placeholder="请选择检验类型">
                 <el-option
-                  v-for="dict in dict.type.mes_ipqc_type"
+                  v-for="dict in dict.type.mes_pqc_type"
                   :key="dict.value"
                   :label="dict.label"
                   :value="dict.value"
@@ -35,6 +35,46 @@
               </el-select>
             </el-form-item>
           </el-col>
+          <el-col :span="8">
+            <el-form-item label="检测结果" prop="checkResult">
+              <el-select v-model="form.checkResult" placeholder="请选择检验结果">
+                <el-option
+                  v-for="dict in dict.type.mes_qc_result"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="检测人员" prop="inspector">
+              <el-input v-model="form.inspector" placeholder="请选择检测人员" >
+                <el-button slot="append" @click="handleUser2Select" icon="el-icon-search"></el-button>
+              </el-input>
+            </el-form-item>
+            <UserSingleSelect ref="user2Select" @onSelected="onUser2Selected"></UserSingleSelect>
+          </el-col>
+        </el-row>
+        <el-row>
+            <el-col :span="8">
+            <el-form-item label="检测数量" prop="quantityCheck">
+              <el-input v-model="form.quantityCheck" placeholder="请输入检测数量" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="合格品数量" prop="quantityQualified">
+                <el-input-number v-model="form.quantityQualified" :min="0" :max="99999999" placeholder="请输入合格品数量" />
+            </el-form-item>
+            </el-col>
+            <el-col :span="8">
+            <el-form-item label="不合格数" prop="quantityUnqualified">
+                <el-input-number v-model="form.quantityUnqualified" :min="0" :max="99999999" placeholder="请输入不合格数" />
+            </el-form-item>
+            </el-col>
+
+        </el-row>
+        <el-row>
           <el-col :span="8">
             <el-form-item label="工单编码" prop="workorderCode">
               <el-input v-if="form.ipqcId == null" v-model="form.workorderCode" placeholder="请选择生产工单" >
@@ -45,13 +85,6 @@
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="工单名称" prop="workorderName">
-              <el-input v-model="form.workorderName" readonly="readonly" />
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row>
-          <el-col :span="8">
             <el-form-item label="工作站编号" prop="workstationCode">
               <el-input v-model="form.workstationCode" placeholder="请输入工作站编号" >
               </el-input>
@@ -60,11 +93,6 @@
           <el-col :span="8">
             <el-form-item label="工作站名称" prop="workstationName">
               <el-input v-model="form.workstationName" readonly="readonly"  />
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="检测数量" prop="quantityCheck">
-              <el-input v-model="form.quantityCheck" placeholder="请输入检测数量" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -95,12 +123,12 @@
         <el-row>
             <el-col :span="8">
             <el-form-item label="工序编码" prop="processCode">
-                <el-input v-model="form.processCode" placeholder="请输入工序编码" />
+                <el-input v-model="form.processCode" readonly="readonly" />
             </el-form-item>
             </el-col>
             <el-col :span="8">
             <el-form-item label="工序名称" prop="processName">
-                <el-input v-model="form.processName" placeholder="请输入工序名称" />
+                <el-input v-model="form.processName" readonly="readonly" />
             </el-form-item>
             </el-col>
             <el-col :span="8">
@@ -109,23 +137,7 @@
             </el-form-item>
             </el-col>
         </el-row>
-        <el-row>
-            <el-col :span="8">
-            <el-form-item label="任务名称" prop="taskName">
-                <el-input v-model="form.taskCode" placeholder="请输入任务编号" />
-            </el-form-item>
-            </el-col>
-            <el-col :span="8">
-            <el-form-item label="不合格数" prop="quantityUnqualified">
-                <el-input-number v-model="form.quantityUnqualified" :max="99999999" placeholder="请输入不合格数" />
-            </el-form-item>
-            </el-col>
-            <el-col :span="8">
-            <el-form-item label="合格品数量" prop="quantityQualified">
-                <el-input-number v-model="form.quantityQualified" :max="99999999" placeholder="请输入合格品数量" />
-            </el-form-item>
-            </el-col>
-        </el-row>
+
         <el-row>
             <el-col :span="8">
             <el-form-item label="致命缺陷数量" prop="crQuantity">
@@ -156,21 +168,7 @@
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="检测结果" prop="checkResult">
-              <el-select v-model="form.checkResult" placeholder="请选择检验结果">
-                <el-option
-                  v-for="dict in dict.type.mes_qc_result"
-                  :key="dict.value"
-                  :label="dict.label"
-                  :value="dict.value"
-                ></el-option>
-              </el-select>
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="检测人员" prop="inspector">
-              <el-input v-model="form.inspector" placeholder="请输入检测人员" />
-            </el-form-item>
+
           </el-col>
         </el-row>
         <el-row>
@@ -193,19 +191,25 @@
             <el-button @click="cancel">取 消</el-button>
         </el-form-item>
       </el-form>
-    </div>
+  </div>
 </template>
 <script>
 import { listIpqc, getIpqc, delIpqc, addIpqc, updateIpqc } from "@/api/mes/qc/ipqc";
 import {genCode} from "@/api/system/autocode/rule"
 import WorkorderSelect from "@/components/workorderSelect/single.vue"
 import WorkstationSelect from "@/components/workstationSelect/simpletableSingle.vue"
+import UserSingleSelect from "@/components/userSelect/single.vue"
 import Ipqcline from "../ipqc/line.vue"
 export default {
     name: "IpqcAdd",
-    components: {WorkorderSelect,WorkstationSelect,Ipqcline},
-    dicts: ['mes_ipqc_type','mes_qc_result','mes_order_status'],
+    components: {WorkorderSelect,WorkstationSelect,Ipqcline,UserSingleSelect},
+    dicts: ['mes_pqc_type','mes_qc_result','mes_order_status'],
     props: {
+        sourceDocId: null,
+        sourceDocCode: null,
+        sourceDocType: null,
+        sourceLineId: null,
+        qcDetailType:null,
         workOrderId: null,
         workOrderCode: null,
         workOrderName: null,
@@ -218,6 +222,11 @@ export default {
         itemId: null,
         itemCode: null,
         itemName: null,
+        specification: null,
+        unitOfMeasure: null,
+        unitName: null,
+        batchId: null,
+        batchCode: null,
         quantityCheck: null
     },
     data() {
@@ -252,18 +261,15 @@ export default {
               ],
               ipqcType: [
                 { required: true, message: "请选择检验类型", trigger: "change" }
-              ],
-              workorderCode: [
-                { required: true, message: "请选择生产工单", trigger: "blur" }
-              ],
-              workstationCode: [
-                { required: true, message: "请选择工作站", trigger: "blur" }
-              ],
+              ],             
               quantityCheck: [
                 { required: true, message: "检测数量不能为空", trigger: "blur" }
               ],
               quantityUnqualified: [
                 { required: true, message: "不合格品数量不能为空", trigger: "blur" }
+              ],
+              checkResult: [
+                { required: true, message: "请选择检测结果", trigger: "blur" }
               ],
               quantityQualified: [
                 { required: true, message: "合格品数量不能为空", trigger: "blur" }
@@ -282,12 +288,11 @@ export default {
         },
         // 表单重置
         reset() {
-            debugger;
             this.form = {
                 ipqcId: null,
                 ipqcCode: null,
                 ipqcName: null,
-                ipqcType: null,
+                ipqcType: this.$route.params.qcDetailType,
                 templateId: null,
                 sourceDocId: this.$route.params.sourceDocId,
                 sourceDocType: this.$route.params.sourceDocType,
@@ -310,7 +315,8 @@ export default {
                 itemName: this.$route.params.itemName,
                 specification: this.$route.params.specification,
                 unitOfMeasure: this.$route.params.unitOfMeasure,
-                quantityCheck: this.$route.params.quantityUncheck,
+                unitName: this.$route.params.unitName,
+                quantityCheck: this.$route.params.quantityCheck,
                 quantityUnqualified: null,
                 quantityQualified: null,
                 crRate: null,
@@ -371,10 +377,18 @@ export default {
                     }
                 });
         },
+        //点击人员选择按钮
+        handleUser2Select(){
+            this.$refs.user2Select.showFlag = true;
+        },
+        //人员选择返回
+        onUser2Selected(row){            
+            this.form.inspector = row.nickName;
+        },
         //自动生成编码
         handleAutoGenChange(autoGenFlag){
             if(autoGenFlag){
-                genCode('IPQC_CODE').then(response =>{
+                genCode('QC_PQC_CODE').then(response =>{
                 this.form.ipqcCode = response;
                 });
             }else{

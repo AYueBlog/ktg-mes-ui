@@ -239,8 +239,15 @@ export const dynamicRoutes = [
         meta: {title: '过程检验', activeMenu: '/mes/qc/pendinginspect/pqc'}
       },
       {
+        path: 'rqc',
+        component: () => import('@/views/mes/qc/pendinginspect/rqc'),
+        name: 'rqcadd',
+        props: true,
+        meta: {title: '退料检验', activeMenu: '/mes/qc/pendinginspect/rqc'}
+      },
+      {
         path: 'oqc',
-        component: () => import('@/views/mes/qc/oqc/index'),
+        component: () => import('@/views/mes/qc/pendinginspect/oqc'),
         name: 'oqcadd',
         props: true,
         meta: {title: '出厂检验', activeMenu: '/mes/qc/pendinginspect/oqc'}
@@ -297,9 +304,9 @@ export const dynamicRoutes = [
     children: [
       {
         path: 'form',
-        component: () => import('@/views/mes/wm/productsalse/form.vue'),
+        component: () => import('@/views/mes/wm/productsales/form.vue'),
         name: 'productsalseForm',
-        meta: { title: '销售出库详情', activeMenu: '/mes/wm/productsalse/form' }
+        meta: { title: '销售出库详情', activeMenu: '/mes/wm/productsales/form' }
       }
     ]
   },

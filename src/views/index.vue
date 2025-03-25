@@ -30,12 +30,14 @@
             <el-table-column label="产品名称" align="center" prop="productName" :show-overflow-tooltip="true"/>
             <el-table-column label="规格型号" width="140" align="center" prop="productSpc" :show-overflow-tooltip="true"/>
             <el-table-column label="单位" width="140" align="center" prop="unitOfMeasure" />
+            <el-table-column label="工单数量" width="100" align="center" prop="quantity" />
+            <el-table-column label="已生产数量" width="100" align="center" prop="quantityProduced" />
             <el-table-column label="需求日期" align="center" prop="requestDate">
               <template slot-scope="scope">
                 <span>{{ parseTime(scope.row.requestDate, '{y}-{m}-{d}') }}</span>
               </template>
             </el-table-column>
-            <el-table-column label="工序进度" align="center" width="250">
+            <el-table-column label="工序进度" align="center" width="350">
               <template slot-scope="scope">
                   <div style="display: flex;width: 100%;overflow:auto;">
                   <div v-for="(item, index) in scope.row.routeHomg" style="flex-shrink: 0;">

@@ -142,7 +142,7 @@ export default {
         vendorName: null,
         vendorNick: null,
         arrivalDate: null,
-        status: null,
+        status: 'APPROVED',
       },
     };
   },
@@ -156,6 +156,7 @@ export default {
       handleOpen(id) {
         this.showFlag = true
         this.selectedId = id
+        this.getList();
       },
     /** 查询到货通知单列表 */
     getList() {
