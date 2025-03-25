@@ -42,6 +42,8 @@ import VueMeta from 'vue-meta'
 // 字典数据组件
 import DictData from '@/components/DictData'
 import webSite from '@/config/website'
+import {hiPrintPlugin} from 'vue-plugin-hiprint'
+Vue.use(hiPrintPlugin);
 Vue.prototype.website = webSite
 
 // 全局方法挂载

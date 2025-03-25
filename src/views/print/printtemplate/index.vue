@@ -41,18 +41,14 @@
             <el-button icon="el-icon-zoom-in" slot="append" @click="changeScale(true)"></el-button>
           </el-input>
           <el-button-group style="margin-left: 10px;">
+            <el-button type="primary" icon="el-icon-printer" @click="print()">打印</el-button>
             <el-button type="primary" icon="el-icon-refresh-left" @click="rotatePaper()">旋转</el-button>
-            <el-button type="primary" icon="el-icon-view" @click="preView">
-              预览
-            </el-button>
-              <el-button type="success" icon="el-icon-check" @click="handleSave">
-                保存
-              </el-button>
+            <el-button type="primary" icon="el-icon-view" @click="preView">预览</el-button>
+            <el-button type="success" icon="el-icon-check" @click="handleSave">保存</el-button>
             <el-popconfirm
               title="是否确认清空?"
               confirm-button-text="确定清空"
-              @confirm="clearPaper"
-            >
+              @confirm="clearPaper">
               <el-button slot="reference" type="danger" icon="el-icon-close">
                 清空
               </el-button>
@@ -400,18 +396,6 @@ export default {
           width: 250,
           height: 175.6
         },
-        '32': {
-          width: 30,
-          height: 20
-        },
-        '45': {
-          width: 40,
-          height: 50
-        },
-        '46': {
-          width: 40,
-          height: 60
-        },
         '84': {
           width: 80,
           height: 40
@@ -463,7 +447,7 @@ export default {
             if (hiprintTemplate) {
               try {
                 this.setPaper(this.form.paperType);
-                hiprintTemplate.update(this.handleUnitChange(JSON.parse(this.form.templateJson), "view"));
+                hiprintTemplate.update(JSON.parse(this.form.templateJson));
               } catch (e) {
                 this.$message.error(`更新失败: ${e}`)
               }
@@ -692,7 +676,7 @@ export default {
       let that = this;
       if (hiprintTemplate) {
         // this.form.templateJson = JSON.stringify(hiprintTemplate.getJson() || {});
-        this.form.templateJson = JSON.stringify(this.handleUnitChange(hiprintTemplate.getJson(), "save"))
+        this.form.templateJson = JSON.stringify(hiprintTemplate.getJson())
       }
       //保存缩略图
       html2canvas(document.getElementById("hiprint-printTemplate")).then(function(canvas){
@@ -726,36 +710,6 @@ export default {
       });
 
     },
-    // 处理画布中 pt 与 mm 之间的转换
-    handleUnitChange(data, changeType) {
-      let elements = data.panels[0].printElements
-      if (changeType == "save") {
-        elements.forEach(item => {
-          let type =  item.printElementType.type
-          let option = item.options
-            option.left = Math.round(window.hinnn.pt.toMm(option.left))
-            option.top = Math.round(window.hinnn.pt.toMm(option.top))
-            option.height = Math.round(window.hinnn.pt.toMm(option.height))
-            option.width = Math.round(window.hinnn.pt.toMm(option.width))
-            if (type == "text") {
-              option.fontSize = Math.round(window.hinnn.pt.toMm(option.fontSize))
-            }
-        })
-      } else {
-        elements.forEach(item => {
-          let type =  item.printElementType.type
-          let option = item.options
-          option.left = Math.round(window.hinnn.mm.toPt(option.left))
-          option.top = Math.round(window.hinnn.mm.toPt(option.top))
-          option.height = Math.round(window.hinnn.mm.toPt(option.height))
-          option.width = Math.round(window.hinnn.mm.toPt(option.width))
-          if (type == "text") {
-            option.fontSize = Math.round(window.hinnn.mm.toPt(option.fontSize))
-          }
-        })
-      }
-      return data;
-    },
     //当前模板的打印测试
     printText(){
 
@@ -785,13 +739,12 @@ export default {
       this.$message.error('客户端未连接,无法直接打印')
     },
     print() {
-      if (window.hiwebSocket.opened) {
-        const printerList = hiprintTemplate.getPrinterList();
-        console.log(printerList)
-        hiprintTemplate.print2(printData, {printer: '', title: 'hiprint测试打印'});
-        return
-      }
-      this.$message.error('客户端未连接,无法直接打印')
+        if (window.hiwebSocket.opened) {
+          hiprintTemplate.print2(printData, {printer: 'POSTEK C168/300s', title: 'hiprint测试打印'});
+          this.$message.success("打印成功")
+          return
+        }
+        this.$message.error('客户端未连接,无法直接打印')
     },
     clearPaper() {
       try {

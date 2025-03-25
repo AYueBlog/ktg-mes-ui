@@ -167,7 +167,14 @@
                 @click="handleDelete(scope.row)"
                 v-hasPermi="['mes:md:mditem:remove']"
               >删除</el-button>
-              <printLabel :businessId="scope.row.itemId" :businessCode="scope.row.itemCode" labelText="标签打印" businessType = "ITEM"></printLabel>
+              <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-printer"
+                @click="handleHiPrint(scope.row)"
+                v-hasPermi="['mes:md:mditem:edit']"
+              >标签打印</el-button>
+<!--              <printLabel :businessId="scope.row.itemId" :businessCode="scope.row.itemCode" labelText="标签打印" businessType = "ITEM"></printLabel>-->
             </template>
           </el-table-column>
         </el-table>
@@ -405,6 +412,14 @@ import "@riophae/vue-treeselect/dist/vue-treeselect.css";
 import BarcodeImg from "@/components/barcodeImg/index.vue"
 import printLabel from "@/components/printerLabel/index.vue"
 import BatchConfig from "./components/batch.vue";
+import {getTemplate} from "@/api/print/template";
+import {defaultElementTypeProvider, hiprint} from 'vue-plugin-hiprint'
+import provider from "@/views/print/printtemplate/ProviderData";
+import fontSize from "@/views/print/printtemplate/font-size";
+import scale from "@/views/print/printtemplate/scale";
+import panel from "@/views/print/printtemplate/panel";
+
+let hiprintTemplate
 export default {
   name: "MdItem",
   dicts: ['sys_yes_no','mes_item_product'],
@@ -520,8 +535,163 @@ export default {
     this.getList();
     this.getTreeselect();
     this.getUnits();
+    getTemplate(220).then(response => {
+      this.form = response.data;
+      if (hiprintTemplate) {
+        try {
+          hiprintTemplate.update(JSON.parse(this.form.templateJson));
+        } catch (e) {
+          this.$message.error(`更新失败: ${e}`)
+        }
+      }
+    });
+  },
+  mounted() {
+    this.init()
   },
   methods: {
+    init() {
+      hiprint.init({
+        providers: [provider]
+      });
+      // 还原配置
+      hiprint.setConfig()
+      // 替换配置
+      hiprint.setConfig({
+        optionItems: [
+          fontSize,
+          scale,
+          function () {
+            function t() {
+              this.name = "zIndex";
+            }
+
+            return t.prototype.css = function (t, e) {
+              if (t && t.length) {
+                if (e) return t.css('z-index', e);
+              }
+              return null;
+            }, t.prototype.createTarget = function () {
+              return this.target = $('<div class="hiprint-option-item">\n        <div class="hiprint-option-item-label">\n        元素层级2\n        </div>\n        <div class="hiprint-option-item-field">\n        <input type="number" class="auto-submit"/>\n        </div>\n    </div>'), this.target;
+            }, t.prototype.getValue = function () {
+              var t = this.target.find("input").val();
+              if (t) return parseInt(t.toString());
+            }, t.prototype.setValue = function (t) {
+              this.target.find("input").val(t);
+            }, t.prototype.destroy = function () {
+              this.target.remove();
+            }, t;
+          }(),
+        ],
+        movingDistance: 2.5,
+        text: {
+          tabs: [
+            // 隐藏部分
+            {
+              // name: '测试', // tab名称 可忽略
+              options: [] // 必须包含 options
+            },// 当修改第二个 tabs 时,必须把他之前的 tabs 都列举出来.
+            {
+              name: '样式', options: [
+                {
+                  name: 'scale',
+                  after: 'transform', // 自定义参数，插入在 transform 之后
+                  hidden: false
+                },
+              ]
+            }
+          ],
+          supportOptions: [
+            {
+              name: 'styler',
+              hidden: true
+            },
+            {
+              name: 'scale', // 自定义参数，supportOptions 必须得添加
+              after: 'transform', // 自定义参数，插入在 transform 之后
+              hidden: false
+            },
+            {
+              name: 'formatter',
+              hidden: true
+            },
+          ]
+        },
+        image: {
+          tabs: [
+            {
+              // 整体替换
+              replace: true,
+              name: '基本', options: [
+                {
+                  name: 'field',
+                  hidden: false
+                },
+                {
+                  name: 'src',
+                  hidden: false
+                },
+                {
+                  name: 'fit',
+                  hidden: false
+                }
+              ]
+            },
+          ],
+        }
+      })
+      // eslint-disable-next-line no-undef
+      hiprint.PrintElementTypeManager.buildByHtml($('.ep-draggable-item'));
+      $('#hiprint-printTemplate').empty()
+      let that = this;
+      hiprintTemplate = new hiprint.PrintTemplate({
+        template: panel,
+        // 图片选择功能
+        onImageChooseClick: (target) => {
+          // 测试 3秒后修改图片地址值
+          setTimeout(() => {
+            target.refresh("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAtAAAAIIAQMAAAB99EudAAAABlBMVEUmf8vG2O41LStnAAABD0lEQVR42u3XQQqCQBSAYcWFS4/QUTpaHa2jdISWLUJjjMpclJoPGvq+1WsYfiJCZ4oCAAAAAAAAAAAAAAAAAHin6pL9c6H/fOzHbRrP0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0u/SY9LS0tLS0tLS0tLS0n+edm+UlpaWlpaWlpaWlpaW/tl0Ndyzbno7/+tPTJdd1wal69dNa6abx+Lq6TSeYtK7BX/Diek0XULSZZrakPRtV0i6Hu/KIt30q4fM0pvBqvR9mvsQkZaW9gyJT+f5lsnzjR54xAk8mAUeJyMPwYFH98ALx5Jr0kRLLndT7b64UX9QR/0eAAAAAAAAAAAAAAAAAAD/4gpryzr/bja4QgAAAABJRU5ErkJggg==", {
+              real: true // 根据图片实际尺寸调整(转pt)
+            })
+          }, 3000)
+        },
+        fontList: [
+          {title: '微软雅黑', value: 'Microsoft YaHei'},
+          {title: '黑体', value: 'STHeitiSC-Light'},
+          {title: '思源黑体', value: 'SourceHanSansCN-Normal'},
+          {title: '王羲之书法体', value: '王羲之书法体'},
+          {title: '宋体', value: 'SimSun'},
+          {title: '华为楷体', value: 'STKaiti'},
+          {title: 'cursive', value: 'cursive'},
+        ],
+        dataMode: 1, // 1:getJson 其他：getJsonTid 默认1
+        history: true, // 是否需要 撤销重做功能
+        onDataChanged: (type, json) => {
+          console.log(type); // 新增、移动、删除、修改(参数调整)、大小、旋转
+          console.log(json); // 返回 template
+        },
+        onUpdateError: (e) => {
+          console.log(e);
+        },
+        settingContainer: '#PrintElementOptionSetting',
+        paginationContainer: '.hiprint-printPagination'
+      });
+      hiprintTemplate.design('#hiprint-printTemplate',{ grid: true });
+      console.log(hiprintTemplate);
+      // 获取当前放大比例, 当zoom时传true 才会有
+      this.scaleValue = hiprintTemplate.editingPanel.scale || 1;
+    },
+    handleHiPrint(row) {
+      console.log(window.hiwebSocket, '------打印机连接状态========')
+      if (window.hiwebSocket.opened) {
+        const printerList = hiprintTemplate.getPrinterList();
+        console.log(printerList)
+        hiprintTemplate.print2(row, {printer: 'POSTEK C168/300s', title: 'hiprint测试打印'});
+        this.$message.success("打印成功")
+        return
+      }
+      this.$message.error('客户端未连接,无法直接打印')
+    },
     /** 查询物料编码列表 */
     getList() {
       this.loading = true;
