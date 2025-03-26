@@ -65,9 +65,6 @@ export default {
         hiprint.init({
           providers: [provider]
         });
-        // 还原配置
-        hiprint.setConfig()
-        hiprint.hiwebSocket.setHost(PRINT_DICT.PRINT_CLIENT_IP, PRINT_DICT.PRINT_CLIENT_TOKEN)
         hiprintTemplate = new hiprint.PrintTemplate()
       },
       // 标签打印

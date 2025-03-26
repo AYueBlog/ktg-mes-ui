@@ -134,7 +134,14 @@
             <el-row>
               <el-col :span="24">
                 <el-form-item label="打印机名称" prop="printerName">
-                  <el-input v-model="form.printerName" placeholder="请输入打印机名称" />
+                  <el-select v-model="form.printerName" placeholder="请选择打印机">
+                    <el-option
+                      v-for="item in printerList"
+                      :key="item.name"
+                      :label="item.displayName"
+                      :value="item.name"
+                    ></el-option>
+                  </el-select>
                 </el-form-item>
               </el-col>
             </el-row>
@@ -260,6 +267,9 @@
 import { listPrinterconfig, getPrinterconfig, delPrinterconfig, addPrinterconfig, updatePrinterconfig } from "@/api/print/printerconfig";
 import {genCode} from "@/api/system/autocode/rule"
 import printLabel from "@/components/printerLabel/index.vue"
+import {hiprint} from 'vue-plugin-hiprint'
+import provider from '@/views/print/printtemplate/ProviderData'
+import { PRINT_DICT } from '@/utils/print'
 export default {
   name: "Printerconfig",
   dicts: ['mes_printer_status', 'mes_printer_type', 'mes_conn_type','sys_yes_no'],
@@ -283,6 +293,8 @@ export default {
       total: 0,
       // 打印机配置表格数据
       printerconfigList: [],
+      // 打印机列表
+      printerList: [],
       // 弹出层标题
       title: "",
       // 是否显示弹出层
@@ -319,6 +331,10 @@ export default {
   },
   created() {
     this.getList();
+  },
+  mounted() {
+    this.printerList = hiprint.hiwebSocket.printerList
+    console.log(this.printerList)
   },
   methods: {
     /** 查询打印机配置列表 */
