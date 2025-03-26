@@ -51,3 +51,12 @@ export function uploadShotCut(data){
     data: data
   })
 }
+
+// 根据打印模板类型查询打印模板配置详细
+export function getByTemplateType(templateType) {
+  return request({
+    url: '/print/template/templateType/' + templateType,
+    method: 'get'
+  })
+}
+

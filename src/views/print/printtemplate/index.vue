@@ -329,6 +329,7 @@ import fontSize from "./font-size.js";
 import scale from "./scale.js";
 import html2canvas from "html2canvas";
 import provider from "@/views/print/printtemplate/ProviderData"
+import {PRINT_DICT} from "@/utils/print";
 // disAutoConnect();
 
 let hiprintTemplate;
@@ -740,7 +741,7 @@ export default {
     },
     print() {
         if (window.hiwebSocket.opened) {
-          hiprintTemplate.print2(printData, {printer: 'POSTEK C168/300s', title: 'hiprint测试打印'});
+          hiprintTemplate.print2(printData, {printer: PRINT_DICT.PRINT_NAME, title: 'hiprint测试打印'});
           this.$message.success("打印成功")
           return
         }

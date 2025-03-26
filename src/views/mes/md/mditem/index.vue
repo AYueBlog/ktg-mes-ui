@@ -414,12 +414,14 @@ import "@riophae/vue-treeselect/dist/vue-treeselect.css";
 import BarcodeImg from "@/components/barcodeImg/index.vue"
 import printLabel from "@/components/printerLabel/index.vue"
 import BatchConfig from "./components/batch.vue";
-import {getTemplate} from "@/api/print/template";
+import {getByTemplateType, getTemplate} from "@/api/print/template";
 import {defaultElementTypeProvider, hiprint} from 'vue-plugin-hiprint'
 import provider from "@/views/print/printtemplate/ProviderData";
 import fontSize from "@/views/print/printtemplate/font-size";
 import scale from "@/views/print/printtemplate/scale";
 import panel from "@/views/print/printtemplate/panel";
+import {getBatchconfig} from "@/api/mes/md/batchconfig";
+import {PRINT_DICT} from "@/utils/print";
 
 let hiprintTemplate
 export default {
@@ -537,16 +539,6 @@ export default {
     this.getList();
     this.getTreeselect();
     this.getUnits();
-    getTemplate(220).then(response => {
-      this.form = response.data;
-      if (hiprintTemplate) {
-        try {
-          hiprintTemplate.update(JSON.parse(this.form.templateJson));
-        } catch (e) {
-          this.$message.error(`更新失败: ${e}`)
-        }
-      }
-    });
   },
   mounted() {
     this.init()
@@ -683,16 +675,35 @@ export default {
       // 获取当前放大比例, 当zoom时传true 才会有
       this.scaleValue = hiprintTemplate.editingPanel.scale || 1;
     },
-    handleHiPrint(row) {
-      console.log(window.hiwebSocket, '------打印机连接状态========')
-      if (window.hiwebSocket.opened) {
-        const printerList = hiprintTemplate.getPrinterList();
-        console.log(printerList)
-        hiprintTemplate.print2(row, {printer: 'POSTEK C168/300s', title: 'hiprint测试打印'});
-        this.$message.success("打印成功")
-        return
+    async handleHiPrint(row) {
+      // 判断当前物料是否开启“批次管理”
+      let templateType = "ITEM"
+      if (row.batchFlag == 'Y') {
+        templateType = "ITEM_BATCH"
+        // 查询批次信息
+        await getBatchconfig(row.itemId).then(res => {
+          row.configId = res.data.configId
+        })
+      } else {
+        templateType = "ITEM"
       }
-      this.$message.error('客户端未连接,无法直接打印')
+      getByTemplateType(templateType).then(res => {
+        const data = res.data
+        if (hiprintTemplate) {
+          try {
+            // 将打印模板封装
+            hiprintTemplate.update(JSON.parse(data.templateJson));
+            if (window.hiwebSocket.opened) {
+              hiprintTemplate.print2(row, {printer: PRINT_DICT.PRINT_NAME, title: 'hiprint测试打印'});
+              this.$message.success("打印成功")
+              return
+            }
+            this.$message.error('客户端未连接,无法直接打印')
+          } catch (e) {
+            this.$message.error(`更新失败: ${e}`)
+          }
+        }
+      })
     },
     /** 查询物料编码列表 */
     getList() {
