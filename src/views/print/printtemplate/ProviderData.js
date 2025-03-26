@@ -118,11 +118,12 @@ export const aProvider = function (ops) {
           },
           // 物料编码
           {
-            tid: 'defaultModule.itemCode', title: "物料编码", data: "${itemCode}", type: 'text',
+            tid: 'defaultModule.itemCode', title: "物料编码", data: "", type: 'text',
             options: {
-              type: "code",
-              testData: "${itemCode}",
+              testData: "IF2022082437",
               height: 12,
+              field: "itemCode",
+              hideTitle: true,
               fontSize: 6.75,
               width: 61.5,
               textAlign: "left",
@@ -131,10 +132,11 @@ export const aProvider = function (ops) {
           },
           // 物料名称
           {
-            tid: 'defaultModule.itemName', title: "物料名称", data: "${itemName}", type: 'text',
+            tid: 'defaultModule.itemName', title: "物料名称", data: "", type: 'text',
             options: {
-              type: "name",
-              testData: "${itemName}",
+              testData: "色粉【黑色】",
+              field: "itemName",
+              hideTitle: true,
               height: 12,
               fontSize: 6.75,
               width: 61.5,
@@ -144,10 +146,11 @@ export const aProvider = function (ops) {
           },
           // 工单编码
           {
-            tid: 'defaultModule.workorderCode', title: "工单编码", data: "${workorderCode}", type: 'text',
+            tid: 'defaultModule.workorderCode', title: "工单编码", data: "", type: 'text',
             options: {
-              type: "code",
-              testData: "${workorderCode}",
+              testData: "MO202503180014",
+              field: "workorderCode",
+              hideTitle: true,
               height: 12,
               fontSize: 6.75,
               width: 61.5,
@@ -157,10 +160,11 @@ export const aProvider = function (ops) {
           },
           // 工单名称
           {
-            tid: 'defaultModule.workorderName', title: "工单名称", data: "${workorderName}", type: 'text',
+            tid: 'defaultModule.workorderName', title: "工单名称", data: "", type: 'text',
             options: {
-              type: "name",
-              testData: "${workorderName}",
+              testData: "螺丝刀刀头【10000】PCS",
+              field: "workorderName",
+              hideTitle: true,
               height: 12,
               fontSize: 6.75,
               width: 61.5,
@@ -170,10 +174,11 @@ export const aProvider = function (ops) {
           },
           // 供应商编码
           {
-            tid: 'defaultModule.vendorCode', title: "供应商编码", data: "${vendorCode}", type: 'text',
+            tid: 'defaultModule.vendorCode', title: "供应商编码", data: "", type: 'text',
             options: {
-              type: "code",
-              testData: "${vendorCode}",
+              testData: "V00009",
+              field: "vendorCode",
+              hideTitle: true,
               height: 12,
               fontSize: 6.75,
               width: 61.5,
@@ -183,10 +188,11 @@ export const aProvider = function (ops) {
           },
           // 供应商名称
           {
-            tid: 'defaultModule.vendorName', title: "供应商名称", data: "${vendorName}", type: 'text',
+            tid: 'defaultModule.vendorName', title: "供应商名称", data: "", type: 'text',
             options: {
-              type: "name",
-              testData: "${vendorName}",
+              testData: "江苏南通塑有为塑料制品有限公司",
+              field: "vendorName",
+              hideTitle: true,
               height: 12,
               fontSize: 6.75,
               width: 61.5,
@@ -196,10 +202,11 @@ export const aProvider = function (ops) {
           },
           // 客户编码
           {
-            tid: 'defaultModule.clientCode', title: "客户编码", data: "${clientCode}", type: 'text',
+            tid: 'defaultModule.clientCode', title: "客户编码", data: "", type: 'text',
             options: {
-              type: "code",
-              testData: "${clientCode}",
+              testData: "C00184",
+              field: "clientCode",
+              hideTitle: true,
               height: 12,
               fontSize: 6.75,
               width: 61.5,
@@ -209,10 +216,11 @@ export const aProvider = function (ops) {
           },
           // 客户名称
           {
-            tid: 'defaultModule.clientName', title: "客户名称", data: "${clientName}", type: 'text',
+            tid: 'defaultModule.clientName', title: "客户名称", data: "", type: 'text',
             options: {
-              type: "name",
-              testData: "${clientName}",
+              testData: "比亚迪股份有限公司",
+              field: "clientName",
+              hideTitle: true,
               height: 12,
               fontSize: 6.75,
               width: 61.5,

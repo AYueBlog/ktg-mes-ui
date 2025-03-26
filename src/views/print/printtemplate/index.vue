@@ -611,8 +611,8 @@ export default {
     setPaper(type, value) {
       try {
         if (Object.keys(this.paperTypes).includes(type)) {
-          this.curPaper = {type: type, width: value.width, height: value.height}
-          hiprintTemplate.setPaper(value.width, value.height)
+          this.curPaper = {type: type, width: this.paperTypes[type].width, height: this.paperTypes[type].height}
+          hiprintTemplate.setPaper(this.paperTypes[type].width, this.paperTypes[type].height)
         } else {
           this.curPaper = {type: 'other', width: value.width, height: value.height}
           hiprintTemplate.setPaper(value.width, value.height)
@@ -621,14 +621,6 @@ export default {
         this.$message.error(`操作失败: ${error}`)
       }
     },
-
-    setPaper(type){
-      if (Object.keys(this.paperTypes).includes(type)) {
-          this.curPaper = {type: type, width: this.paperTypes[type].width, height: this.paperTypes[type].height}
-          hiprintTemplate.setPaper(this.paperTypes[type].width, this.paperTypes[type].height)
-      }
-    },
-
     otherPaper() {
       let value = {}
       value.width = this.paperWidth
