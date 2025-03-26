@@ -3,18 +3,30 @@
             size="mini"
             type="text"
             icon="el-icon-printer"
-            @click="handlePrint()"
+            @click="handleHiPrint()"
           >{{labelText}}</el-button>
 </template>
 <script>
 import { printBarcodeLabel } from "@/api/print/print";
+import {hiprint} from 'vue-plugin-hiprint'
+import provider from "@/views/print/printtemplate/ProviderData";
+import {PRINT_DICT} from "@/utils/print";
+import {getMdItem} from "../../api/mes/md/mdItem";
+import {getByTemplateType, getTemplate} from "@/api/print/template";
+import {getBatchconfig} from "@/api/mes/md/batchconfig";
+import {getItemrecptline} from "../../api/mes/wm/itemrecptline";
+
+let hiprintTemplate
 export default {
     name: 'printLabel',
     data(){
         return {
-            
+
         }
     },
+  mounted() {
+    this.init()
+  },
     props:{
         businessId: null,
         businessCode: null,
@@ -47,7 +59,56 @@ export default {
             printBarcodeLabel(param).then(response => {
               this.$modal.msgSuccess("打印成功");
             });
+        },
+      // 初始化打印插件
+      init() {
+        hiprint.init({
+          providers: [provider]
+        });
+        // 还原配置
+        hiprint.setConfig()
+        hiprint.hiwebSocket.setHost(PRINT_DICT.PRINT_CLIENT_IP, PRINT_DICT.PRINT_CLIENT_TOKEN)
+        hiprintTemplate = new hiprint.PrintTemplate()
+      },
+      // 标签打印
+      async handleHiPrint() {
+        // 根据 businessType 类型查询具体打印数据
+        let printData
+        switch (this.businessType) {
+          case 'ITEM':
+            // 物料/产品
+            await getMdItem(this.businessId).then(res => {
+              printData = res.data
+            })
+            break;
+          case 'ITEM_BATCH':
+            // 物料-批次
+            await getItemrecptline(this.businessId).then(res => {
+              printData = res.data
+            })
+            break;
+          default:
+            break;
         }
+        // 根据 templateType 查询打印模板
+        getByTemplateType(this.businessType).then(res => {
+          const data = res.data
+          if (hiprintTemplate) {
+            try {
+              // 将打印模板封装
+              hiprintTemplate.update(JSON.parse(data.templateJson));
+              if (window.hiwebSocket.opened) {
+                hiprintTemplate.print2(printData, {printer: PRINT_DICT.PRINT_NAME, title: 'hiprint测试打印'});
+                this.$message.success("打印成功")
+                return
+              }
+              this.$message.error('客户端未连接,无法直接打印')
+            } catch (e) {
+              this.$message.error(`更新失败: ${e}`)
+            }
+          }
+        })
+      },
     }
 }
 

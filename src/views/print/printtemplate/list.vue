@@ -283,7 +283,12 @@ export default {
       this.title = "添加打印模板";
     },
     handleEdit(item){
-      this.$router.push({name: 'printTemplateEdit', params: item});
+      const data = {}
+      data.templateId = item.templateId
+      data.paperType = item.paperType
+      const route = this.$router.resolve({ name: 'printTemplateEdit', query: data });
+      // 打开一个新标签页
+      window.open(route.href, '_blank')
     },
     /** 删除按钮操作 */
     handleDelete(item) {

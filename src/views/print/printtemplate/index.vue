@@ -2,10 +2,10 @@
   <div>
     <el-card>
     <div style="display: flex;flex-direction: column">
-      <div @click="goBack">
-        <span class="el-icon-back"></span>
-        返回
-      </div>
+<!--      <div @click="goBack">-->
+<!--        <span class="el-icon-back"></span>-->
+<!--        返回-->
+<!--      </div>-->
       <div style="margin-bottom: 10px">
         <el-button-group>
           <template v-for="(value,type) in paperTypes"  >
@@ -347,12 +347,12 @@ export default {
       open: false,
       // 表单参数
       form: {
-        templateId: this.$route.params.templateId,
+        templateId: this.$route.query.templateId,
         templateCode: null,
         templateType: null,
         templateName: null,
         templateJson: null,
-        paperType: this.$route.params.paperType,
+        paperType: this.$route.query.paperType,
         templateWidth: null,
         templateHeight: null,
         templatePic: null,
@@ -457,9 +457,6 @@ export default {
     }
   },
   methods: {
-    goBack() {
-      this.$router.go(-1)
-    },
     init() {
       hiprint.init({
         providers: [provider]

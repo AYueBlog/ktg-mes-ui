@@ -5,14 +5,14 @@
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">刷新</el-button>
       </el-col>
     </el-row>
-    <el-table v-loading="loading" :data="itemreceptlineList" style="overflow-x: auto; width: 100%;" @selection-change="handleSelectionChange">      
+    <el-table v-loading="loading" :data="itemreceptlineList" style="overflow-x: auto; width: 100%;" @selection-change="handleSelectionChange">
       <el-table-column type="expand" style="overflow-x: auto; width: 100%;">
         <template slot-scope="props">
-          <el-table :data="props.row.details" class="child-table" style="margin-left: 60px;">            
+          <el-table :data="props.row.details" class="child-table" style="margin-left: 60px;">
             <el-table-column label="仓库名称" width="120px" align="center" prop="warehouseName" />
             <el-table-column label="库区名称" width="120px" align="center" prop="locationName" />
-            <el-table-column label="库位名称" width="150px" align="center" prop="areaName" />  
-            <el-table-column label="数量" width="120px" align="center" prop="quantity" />            
+            <el-table-column label="库位名称" width="150px" align="center" prop="areaName" />
+            <el-table-column label="数量" width="120px" align="center" prop="quantity" />
             <el-table-column label="操作" align="center" width="100px" v-if="optType != 'view'" class-name="small-padding fixed-width">
               <template slot-scope="scope">
                 <el-button
@@ -57,7 +57,7 @@
             @click="handleAdd(scope.row)"
             v-hasPermi="['mes:wm:itemrecpt:edit']"
           >上架</el-button>
-          <printLabel :businessId="scope.row.batchId" :businessCode="scope.row.batchCode" labelText="标签打印" businessType = "BATCH"></printLabel>
+          <printLabel :businessId="scope.row.lineId" :businessCode="scope.row.batchCode" labelText="标签打印" businessType = "ITEM_BATCH"></printLabel>
         </template>
       </el-table-column>
     </el-table>
@@ -89,13 +89,13 @@
               <el-input v-model="form.unitName" readonly="readonly" />
             </el-form-item>
           </el-col>
-        </el-row>       
+        </el-row>
         <el-row>
           <el-col :span="16">
             <el-form-item label="规格型号" prop="specification">
               <el-input v-model="form.specification" readonly="readonly" />
             </el-form-item>
-          </el-col>          
+          </el-col>
           <el-col :span="8">
             <el-form-item label="批次号" prop="batchCode">
               <el-input v-model="form.batchCode" readonly="readonly" />
@@ -194,7 +194,7 @@
           </el-col>
         </el-row>
       </el-form>
-      <div slot="footer" class="dialog-footer">        
+      <div slot="footer" class="dialog-footer">
         <el-button @click="closeLineDialog">关 闭</el-button>
       </div>
     </el-dialog>
@@ -212,7 +212,7 @@ export default {
   components: {printLabel},
   props: {
     recptId: null,
-    optType: null,        
+    optType: null,
   },
   data() {
     return {
@@ -283,7 +283,7 @@ export default {
           });;
         }
         debugger;
-        this.warehouseOptions.map(w =>{          
+        this.warehouseOptions.map(w =>{
           w.children.map(l =>{
                   let lstr =JSON.stringify(l.children).replace(/locationId/g,'lId').replace(/areaId/g, 'pId').replace(/areaName/g,'pName');
                   l.children = JSON.parse(lstr);
@@ -295,11 +295,11 @@ export default {
         });
         let ostr=JSON.stringify(this.warehouseOptions).replace(/warehouseId/g,'pId').replace(/warehouseName/g, 'pName');
         debugger;
-        this.warehouseOptions = JSON.parse(ostr);        
+        this.warehouseOptions = JSON.parse(ostr);
       });
     },
     //选择仓库、库区、库位
-    handleWarehouseChanged(obj){    
+    handleWarehouseChanged(obj){
       if(obj !=null){
         this.form.warehouseId = obj[0];
         this.form.locationId = obj[1];
@@ -366,7 +366,7 @@ export default {
         createTime: null,
         updateBy: null,
         updateTime: null
-      };      
+      };
       this.resetForm("lineform");
     },
 
@@ -415,7 +415,7 @@ export default {
       this.title = "添加物料入库单明细";
     },
     /** 修改按钮操作 */
-    handleUpdate(row) {      
+    handleUpdate(row) {
       this.reset();
       const detailId = row.detailId || this.ids
       getItemreceptdetail(detailId).then(response => {
