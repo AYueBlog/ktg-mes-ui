@@ -94,7 +94,7 @@
     </el-row>
     <!-- 添加或修改打印模板配置对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="960px" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="80px">
+      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row>
           <el-col :span="8">
             <el-form-item label="模板编号" prop="templateCode">
@@ -117,9 +117,9 @@
           </el-col>
         </el-row>
         <el-row>
-          <el-col :span="8">
+          <el-col :span="12">
             <el-form-item label="模板类型" prop="templateType">
-              <el-select v-model="form.templateType" placeholder="请选择模板类型">
+              <el-select v-model="form.templateType" placeholder="请选择模板类型" style="width: 100%">
                 <el-option
                       v-for="dict in dict.type.print_template_type"
                       :key="dict.value"
@@ -129,9 +129,9 @@
               </el-select>
             </el-form-item>
           </el-col>
-          <el-col :span="16">
+          <el-col :span="12">
             <el-form-item label="纸张类型" prop="paperType">
-              <el-select v-model="form.paperType" placeholder="请选择纸张类型">
+              <el-select v-model="form.paperType" @change="changePaperType" placeholder="请选择纸张类型" style="width: 100%">
                 <el-option
                       v-for="dict in dict.type.print_paper_type"
                       :key="dict.value"
@@ -139,6 +139,18 @@
                       :value="dict.value"
                     ></el-option>
               </el-select>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row v-if="this.form.paperType == 'other'">
+          <el-col :span="12">
+            <el-form-item label="纸张宽度" prop="templateWidth">
+              <el-input-number v-model="form.templateWidth" placeholder="请输入纸张宽度(mm)" style=" width: 100%; text-align: center" controls-position="right"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="纸张高度" prop="templateHeight">
+              <el-input-number v-model="form.templateHeight" placeholder="请输入纸张高度(mm)" style=" width: 100%; text-align: center" controls-position="right"/>
             </el-form-item>
           </el-col>
         </el-row>
@@ -236,13 +248,49 @@ export default {
         remark: [
           { max: 250, message: '长度必须小于250个字符', trigger: 'blur' }
         ]
-      }
+      },
+      // 纸张类型
+      paperTypes: {
+        'A3': {
+          width: 420,
+          height: 296.6
+        },
+        'A4': {
+          width: 210,
+          height: 296.6
+        },
+        'A5': {
+          width: 210,
+          height: 147.6
+        },
+        'B3': {
+          width: 500,
+          height: 352.6
+        },
+        'B4': {
+          width: 250,
+          height: 352.6
+        },
+        'B5': {
+          width: 250,
+          height: 175.6
+        }
+      },
     };
   },
   created() {
     this.getList();
   },
   methods: {
+    changePaperType(val) {
+      if (val == 'other') {
+        this.form.templateWidth = undefined
+        this.form.templateHeight = undefined
+      } else {
+        this.form.templateWidth = this.paperTypes[val].width
+        this.form.templateHeight = this.paperTypes[val].height
+      }
+    },
     /** 查询打印模板配置列表 */
     getList() {
       this.loading = true;
@@ -262,7 +310,27 @@ export default {
     // 表单重置
     reset() {
       this.form = {
-        templateId: null,        templateCode: null,        templateName: null,        templateType: null,        templateJson: null, paperType: null,  templateWidth: 1, templateHeight: 1,      isDefault: 'Y',        enableFlag: 'Y',        remark: null,        attr1: null,        attr2: null,        attr3: null,        attr4: null,        createBy: null,        createTime: null,        updateBy: null,        updateTime: null,        templatePic: null      };
+        templateId: null,
+        templateCode: null,
+        templateName: null,
+        templateType: null,
+        templateJson: null,
+        paperType: null,
+        templateWidth: undefined,
+        templateHeight: undefined,
+        isDefault: 'Y',
+        enableFlag: 'Y',
+        remark: null,
+        attr1: null,
+        attr2: null,
+        attr3: null,
+        attr4: null,
+        createBy: null,
+        createTime: null,
+        updateBy: null,
+        updateTime: null,
+        templatePic: null
+      };
       this.resetForm("form");
     },
     /** 搜索按钮操作 */
@@ -302,6 +370,15 @@ export default {
     },
     /** 提交按钮 */
     submitForm() {
+      // 校验纸张宽高
+      if (!(this.form.templateWidth >= 1)) {
+        this.$message.warning("请输入纸张宽度")
+        return
+      }
+      if (!(this.form.templateHeight >= 1)) {
+        this.$message.warning("请输入纸张高度")
+        return
+      }
       this.$refs["form"].validate(valid => {
         if (valid) {
             addTemplate(this.form).then(response => {
@@ -309,7 +386,7 @@ export default {
               this.$modal.msgSuccess("新增成功");
               this.open = false;
               this.form.templateId = response.data.templateId;
-              this.$router.push({name: 'printTemplateEdit', params: this.form});
+              this.handleEdit(this.form)
             });
         }
       });

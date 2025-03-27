@@ -2,10 +2,6 @@
   <div>
     <el-card>
     <div style="display: flex;flex-direction: column">
-<!--      <div @click="goBack">-->
-<!--        <span class="el-icon-back"></span>-->
-<!--        返回-->
-<!--      </div>-->
       <div style="margin-bottom: 10px">
         <el-button-group>
           <template v-for="(value,type) in paperTypes"  >
@@ -256,12 +252,12 @@
           </el-row>
         </el-card>
       </el-col>
-      <el-col :span="15">
+      <el-col :span="16">
         <el-card class="card-design">
           <div id="hiprint-printTemplate" class="hiprint-printTemplate"></div>
         </el-card>
       </el-col>
-      <el-col :span="5" class="params_setting_container">
+      <el-col :span="4" class="params_setting_container">
         <el-card>
           <el-row class="hinnn-layout-sider">
             <div id="PrintElementOptionSetting"></div>
@@ -396,24 +392,12 @@ export default {
         'B5': {
           width: 250,
           height: 175.6
-        },
-        '84': {
-          width: 80,
-          height: 40
-        },
-        '85': {
-          width: 80,
-          height: 50
-        },
-        '86': {
-          width: 80,
-          height: 60
         }
       },
       // 自定义纸张
       paperPopVisible: false,
-      paperWidth: '220',
-      paperHeight: '80',
+      paperWidth: '80',
+      paperHeight: '60',
       // 缩放
       scaleValue: 1,
       scaleMax: 5,
@@ -447,7 +431,15 @@ export default {
             this.form = response.data;
             if (hiprintTemplate) {
               try {
-                this.setPaper(this.form.paperType);
+                if (this.form.paperType == 'other') {
+                  const data = {
+                    width: this.form.templateWidth,
+                    height: this.form.templateHeight
+                  }
+                  this.setPaper(this.form.paperType, data)
+                } else {
+                  this.setPaper(this.form.paperType);
+                }
                 hiprintTemplate.update(JSON.parse(this.form.templateJson));
               } catch (e) {
                 this.$message.error(`更新失败: ${e}`)
@@ -610,12 +602,17 @@ export default {
      */
     setPaper(type, value) {
       try {
+        this.form.paperType = type
         if (Object.keys(this.paperTypes).includes(type)) {
           this.curPaper = {type: type, width: this.paperTypes[type].width, height: this.paperTypes[type].height}
           hiprintTemplate.setPaper(this.paperTypes[type].width, this.paperTypes[type].height)
+          this.form.templateWidth = this.paperTypes[type].width
+          this.form.templateHeight = this.paperTypes[type].height
         } else {
           this.curPaper = {type: 'other', width: value.width, height: value.height}
           hiprintTemplate.setPaper(value.width, value.height)
+          this.form.templateWidth = value.width
+          this.form.templateHeight = value.height
         }
       } catch (error) {
         this.$message.error(`操作失败: ${error}`)
@@ -958,8 +955,8 @@ export default {
 
 
 .card-design {
-  width: 900px;
-  height: 1200px;
+  width: 100%;
+  height: 100vh;
   overflow: hidden;
   overflow-x: auto;
   overflow-y: auto;
