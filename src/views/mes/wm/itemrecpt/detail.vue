@@ -57,7 +57,14 @@
             @click="handleAdd(scope.row)"
             v-hasPermi="['mes:wm:itemrecpt:edit']"
           >上架</el-button>
-          <printLabel :businessId="scope.row.lineId" :businessCode="scope.row.batchCode" labelText="标签打印" businessType = "ITEM_BATCH"></printLabel>
+          <el-button
+            size="mini"
+            type="text"
+            icon="el-icon-printer"
+            @click="handleHiPrint(scope.row)"
+            v-hasPermi="['mes:wm:itemrecpt:edit']"
+          >标签打印</el-button>
+<!--          <printLabel :businessId="scope.row.lineId" :businessCode="scope.row.batchCode" labelText="标签打印" businessType = "ITEM_BATCH"></printLabel>-->
         </template>
       </el-table-column>
     </el-table>
@@ -207,9 +214,14 @@ import { listItemreceptdetail, getItemreceptdetail, delItemreceptdetail, addItem
 import { listItemrecptline, listWithDetail, getItemrecptline } from "@/api/mes/wm/itemrecptline";
 import printLabel from "@/components/printerLabel/index.vue"
 import {getTreeList} from "@/api/mes/wm/warehouse"
+import { hiprintMixin } from "../../../../mixins/hiprintMixin";
+import {print} from "../../../../utils/print"
+import {getByTemplateType, getTemplate} from "@/api/print/template";
+import { getBarcodeUrl } from '@/api/mes/wm/barcode';
 export default {
   name: "Itemreceptdetail",
   components: {printLabel},
+  mixins: [hiprintMixin],
   props: {
     recptId: null,
     optType: null,
@@ -266,6 +278,27 @@ export default {
     this.getWarehouseList();
   },
   methods: {
+    // 使用HiPrint打印
+    async handleHiPrint(row) {
+      let printData = row
+      let printTemplate
+      // 处理数据 - 获取条形码图片地址
+/*      let barcodeParams = {
+        bussinessId: row.itemId,
+        bussinessCode: row.itemCode,
+        barcodeFormart: "QR_CODE",
+        barcodeType: "ITEM"
+      };
+      await getBarcodeUrl(barcodeParams).then(res => {
+        console.log(res.data, '----------')
+        printData.barcodeContent = res.data.barcodeContent
+      })*/
+      // 获取打印模板
+      await getByTemplateType("ITEM_BATCH").then(res => {
+        printTemplate = res.data.templateJson
+      })
+      print(printTemplate, printData, this.hiprintTemplate, this)
+    },
     /** 查询物料入库单明细列表 */
     getListWithDetail() {
       this.loading = true;

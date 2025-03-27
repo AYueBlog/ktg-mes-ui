@@ -176,7 +176,14 @@
                 v-if="scope.row.enableFlag == 'N'"
                 v-hasPermi="['mes:md:mditem:remove']"
               >删除</el-button>
-              <printLabel :businessId="scope.row.itemId" :businessCode="scope.row.itemCode" labelText="标签打印" businessType = "ITEM"></printLabel>
+              <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-printer"
+                @click="handleHiPrint(scope.row)"
+                v-hasPermi="['mes:md:mditem:edit']"
+              >标签打印</el-button>
+<!--              <printLabel :businessId="scope.row.itemId" :businessCode="scope.row.itemCode" labelText="标签打印" businessType = "ITEM"></printLabel>-->
             </template>
           </el-table-column>
         </el-table>
@@ -393,7 +400,9 @@
 
 <script>
 import { listMdItem, getMdItem, delMdItem, addMdItem, updateMdItem} from "@/api/mes/md/mdItem";
-
+import { hiprintMixin } from "../../../../mixins/hiprintMixin";
+import {print} from "../../../../utils/print"
+import {getByTemplateType, getTemplate} from "@/api/print/template";
 import ItemBom from "./components/itembom.vue";
 import SOPTab from  "./components/sop.vue"
 import SIPTab from  "./components/sip.vue"
@@ -402,7 +411,7 @@ import {genCode} from "@/api/system/autocode/rule"
 import { getToken } from "@/utils/auth";
 import { treeselect } from "@/api/mes/md/itemtype";
 import Treeselect from "@riophae/vue-treeselect";
-import { getBarcodeUrl } from "@/api/mes/wm/barcode";
+import { getBarcodeUrl } from '@/api/mes/wm/barcode';
 import "@riophae/vue-treeselect/dist/vue-treeselect.css";
 import BarcodeImg from "@/components/barcodeImg/index.vue"
 import printLabel from "@/components/printerLabel/index.vue"
@@ -412,6 +421,7 @@ export default {
   name: "MdItem",
   dicts: ['sys_yes_no','mes_item_product'],
   components: { Treeselect,ItemBom,SOPTab,SIPTab,BarcodeImg,printLabel, BatchConfig },
+  mixins: [hiprintMixin],
   data() {
     return {
       // 遮罩层
@@ -525,6 +535,26 @@ export default {
     this.getUnits();
   },
   methods: {
+    // 使用HiPrint打印
+    async handleHiPrint(row) {
+      let printData = row
+      let printTemplate
+      // 处理数据 - 获取条形码图片地址
+      let barcodeParams = {
+        bussinessId: row.itemId,
+        bussinessCode: row.itemCode,
+        barcodeFormart: "QR_CODE",
+        barcodeType: "ITEM"
+      };
+      await getBarcodeUrl(barcodeParams).then(res => {
+        printData.barcodeContent = res.data.barcodeContent
+      })
+      // 获取打印模板
+      await getByTemplateType("ITEM").then(res => {
+        printTemplate = res.data.templateJson
+      })
+      print(printTemplate, printData, this.hiprintTemplate, this)
+    },
     /** 查询物料编码列表 */
     getList() {
       this.loading = true;
