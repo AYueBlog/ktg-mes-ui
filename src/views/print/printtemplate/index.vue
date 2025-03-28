@@ -614,6 +614,20 @@ export default {
           this.form.templateWidth = value.width
           this.form.templateHeight = value.height
         }
+        const pageArea = this.form.templateHeight * this.form.templateWidth
+        let scaleValue = this.scaleValue
+        if (pageArea < 30000) {
+          // 画布比例放大
+          // 根据纸张宽度确定页面缩放比例
+          scaleValue = Math.floor(250 / this.form.templateWidth)
+        } else {
+          scaleValue = 1
+        }
+        if (hiprintTemplate) {
+          // scaleValue: 放大缩小值, false: 不保存(不传也一样), 如果传 true, 打印时也会放大
+          hiprintTemplate.zoom(scaleValue);
+          this.scaleValue = scaleValue;
+        }
       } catch (error) {
         this.$message.error(`操作失败: ${error}`)
       }

@@ -4,7 +4,6 @@ import {hiprint} from 'vue-plugin-hiprint'
 /**
  * hiprint初始化
  */
-let hiprintTemplate
 export const hiprintMixin = {
   data() {
     return {
