@@ -62,9 +62,8 @@
             type="text"
             icon="el-icon-printer"
             @click="handleHiPrint(scope.row)"
-            v-hasPermi="['mes:wm:itemrecpt:edit']"
+            v-hasPermi="['mes:wm:itemrecpt:print']"
           >标签打印</el-button>
-<!--          <printLabel :businessId="scope.row.lineId" :businessCode="scope.row.batchCode" labelText="标签打印" businessType = "ITEM_BATCH"></printLabel>-->
         </template>
       </el-table-column>
     </el-table>
@@ -283,16 +282,15 @@ export default {
       let printData = row
       let printTemplate
       // 处理数据 - 获取条形码图片地址
-/*      let barcodeParams = {
+      let barcodeParams = {
         bussinessId: row.itemId,
         bussinessCode: row.itemCode,
         barcodeFormart: "QR_CODE",
         barcodeType: "ITEM"
       };
       await getBarcodeUrl(barcodeParams).then(res => {
-        console.log(res.data, '----------')
         printData.barcodeContent = res.data.barcodeContent
-      })*/
+      })
       // 获取打印模板
       await getByTemplateType("ITEM_BATCH").then(res => {
         printTemplate = res.data.templateJson

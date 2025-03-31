@@ -181,9 +181,8 @@
                 type="text"
                 icon="el-icon-printer"
                 @click="handleHiPrint(scope.row)"
-                v-hasPermi="['mes:md:mditem:edit']"
+                v-hasPermi="['mes:md:mditem:print']"
               >标签打印</el-button>
-<!--              <printLabel :businessId="scope.row.itemId" :businessCode="scope.row.itemCode" labelText="标签打印" businessType = "ITEM"></printLabel>-->
             </template>
           </el-table-column>
         </el-table>
