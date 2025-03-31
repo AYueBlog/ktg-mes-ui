@@ -299,7 +299,7 @@ export default {
         templateStatus = false
       })
       if (templateStatus) {
-        print(printTemplate, printData, this.hiprintTemplate, this)
+        print(printTemplate, printData, this.hiprintTemplate)
       }
     },
     /** 查询物料入库单明细列表 */

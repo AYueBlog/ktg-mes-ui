@@ -556,7 +556,7 @@ export default {
         templateStatus = false
       })
       if (templateStatus) {
-        print(printTemplate, printData, this.hiprintTemplate, this)
+        print(printTemplate, printData, this.hiprintTemplate)
       }
 
     },
