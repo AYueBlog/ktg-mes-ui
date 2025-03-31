@@ -1,4 +1,5 @@
 import { Message } from "element-ui";
+import {getDefaultPrinter} from "../api/print/printerconfig";
 
 export const PRINT_DICT = {
   PRINT_CLIENT_IP: "192.168.1.20:17521",
@@ -18,8 +19,15 @@ export function print(printTemplate, printData, hiprintTemplate) {
       // 将打印模板封装
       hiprintTemplate.update(JSON.parse(printTemplate));
       if (window.hiwebSocket.opened) {
-        hiprintTemplate.print2(printData, {printer: PRINT_DICT.PRINT_NAME, title: 'hiprint测试打印'});
-        Message.success("打印成功")
+        // 查询系统设置好的默认打印机
+        getDefaultPrinter().then(res => {
+          if (res.code == 200) {
+            hiprintTemplate.print2(printData, {printer: res.data.printerName, title: 'hiprint测试打印'});
+            Message.success("打印成功")
+          }
+        }).catch(err => {
+          Message.error("没有设置默认打印机")
+        })
         return
       }
       Message.error('客户端未连接,无法直接打印')

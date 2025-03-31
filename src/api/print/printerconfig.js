@@ -42,3 +42,19 @@ export function delPrinterconfig(printerId) {
     method: 'delete'
   })
 }
+
+// 设置默认打印机
+export function setDefaultPrinter(printerId) {
+  return request({
+    url: '/print/printerconfig/editDefaultPrint/' + printerId,
+    method: 'put'
+  })
+}
+
+// 查询默认打印机
+export function getDefaultPrinter() {
+  return request({
+    url: '/print/printerconfig/getDefaultPrint',
+    method: 'get'
+  })
+}

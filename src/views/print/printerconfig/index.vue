@@ -264,7 +264,7 @@
 </template>
 
 <script>
-import { listPrinterconfig, getPrinterconfig, delPrinterconfig, addPrinterconfig, updatePrinterconfig } from "@/api/print/printerconfig";
+import { listPrinterconfig, getPrinterconfig, delPrinterconfig, addPrinterconfig, updatePrinterconfig, setDefaultPrinter } from "@/api/print/printerconfig";
 import {genCode} from "@/api/system/autocode/rule"
 import printLabel from "@/components/printerLabel/index.vue"
 import {hiprint} from 'vue-plugin-hiprint'
@@ -455,10 +455,11 @@ export default {
      * @param row
      */
     handleDefault(row){
-      const key = 'defaultPrinter';
-      const value = JSON.stringify(row);
-      localStorage.setItem(key, value);
-      this.$modal.msgSuccess("设置成功!");
+      setDefaultPrinter(row.printerId).then(res => {
+        if (res.code == 200) {
+          this.$modal.msgSuccess("设置成功!");
+        }
+      })
     },
     //自动生成编码
     handleAutoGenChange(autoGenFlag){

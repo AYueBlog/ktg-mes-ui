@@ -546,7 +546,11 @@ export default {
         barcodeType: "ITEM"
       };
       await getBarcodeUrl(barcodeParams).then(res => {
-        printData.barcodeContent = res.data.barcodeContent
+        if (res.data) {
+          printData.barcodeContent = res.data.barcodeContent
+        } else {
+          printData.barcodeContent = ''
+        }
       })
       // 获取打印模板
       let templateStatus = true
