@@ -107,12 +107,13 @@ export const aProvider = function (ops) {
             tid: 'defaultModule.qrcode', title: '二维码', data: '', type: 'text',
             options: {
               type: "qrcode",
-              field: 'qrcode',
+              field: 'barcodeContent',
               testData: 'test',
               height: 40,
               width: 40,
               fontSize: 12,
               lineHeight: 18,
+              hideTitle: true,
               textType: "qrcode"
             }
           },

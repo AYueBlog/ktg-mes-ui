@@ -292,10 +292,15 @@ export default {
         printData.barcodeContent = res.data.barcodeContent
       })
       // 获取打印模板
+      let templateStatus = true
       await getByTemplateType("ITEM_BATCH").then(res => {
         printTemplate = res.data.templateJson
+      }).catch(err => {
+        templateStatus = false
       })
-      print(printTemplate, printData, this.hiprintTemplate, this)
+      if (templateStatus) {
+        print(printTemplate, printData, this.hiprintTemplate, this)
+      }
     },
     /** 查询物料入库单明细列表 */
     getListWithDetail() {
