@@ -95,6 +95,7 @@
             type="text"
             icon="el-icon-star-off"
             @click="handleDefault(scope.row)"
+            v-if="scope.row.defaultFlag != 'Y'"
             v-hasPermi="['print:printerconfig:list']"
           >设置为默认</el-button>
           <printLabel :printerCode="scope.row.printerCode" labelText="测试" businessType = "PRINTTEST"></printLabel>
@@ -457,6 +458,7 @@ export default {
     handleDefault(row){
       setDefaultPrinter(row.printerId).then(res => {
         if (res.code == 200) {
+          this.getList();
           this.$modal.msgSuccess("设置成功!");
         }
       })

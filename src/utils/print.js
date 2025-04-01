@@ -4,7 +4,6 @@ import {getDefaultPrinter} from "../api/print/printerconfig";
 export const PRINT_DICT = {
   PRINT_CLIENT_IP: "192.168.1.20:17521",
   PRINT_CLIENT_TOKEN: "123456",
-  PRINT_NAME: "POSTEK C168/300s",
 }
 
 /**

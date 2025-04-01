@@ -55,3 +55,12 @@ export function changeFrozenState(areaId, status) {
     data: data
   })
 }
+
+// 根据库位获取库位所在位置（仓库名称 + 库区名称）
+export function getLocationName(query) {
+  return request({
+    url: '/mes/wm/area/getLocationName',
+    method: 'get',
+    params: query
+  })
+}

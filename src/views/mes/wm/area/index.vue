@@ -166,6 +166,13 @@
             @click="handleDelete(scope.row)"
             v-hasPermi="['mes:wm:area:remove']"
           >删除</el-button>
+          <el-button
+            size="mini"
+            type="text"
+            icon="el-icon-printer"
+            @click="handleHiPrint(scope.row)"
+            v-hasPermi="['mes:wm:area:print']"
+          >标签打印</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -310,9 +317,14 @@
 import { listArea, getArea, delArea, addArea, updateArea, changeFrozenState } from "@/api/mes/wm/area";
 import {genCode} from "@/api/system/autocode/rule"
 import BarcodeImg from "@/components/barcodeImg/index.vue"
+import {print} from "../../../../utils/print"
+import {getByTemplateType} from "@/api/print/template";
+import {hiprintMixin} from "../../../../mixins/hiprintMixin";
+import {getLocationName} from "../../../../api/mes/wm/area";
 export default {
   name: "Area",
   dicts: ['sys_yes_no'],
+  mixins: [hiprintMixin],
   components: { BarcodeImg } ,
   data() {
     return {
@@ -375,6 +387,26 @@ export default {
     this.getList();
   },
   methods: {
+    // 使用HiPrint打印
+    async handleHiPrint(row) {
+      let printData = row
+      let printTemplate
+      getLocationName(row).then(res => {
+        printData.locationName = res.data.locationName
+        printData.barcodeContent = res.data.barcodeContent
+      })
+      // 获取打印模板
+      let templateStatus = true
+      await getByTemplateType("AREA").then(res => {
+        templateStatus = true
+        printTemplate = res.data.templateJson
+      }).catch(err => {
+        templateStatus = false
+      })
+      if (templateStatus) {
+        print(printTemplate, printData, this.hiprintTemplate)
+      }
+    },
     /** 查询库位设置列表 */
     getList() {
       this.loading = true;
@@ -449,6 +481,9 @@ export default {
         this.open = true;
         this.title = "查看库位";
         this.optType = "view";
+        this.$nextTick(()=>{
+          this.$refs.barcodeImg.getBarcode();
+        })
       });
     },
     /** 修改按钮操作 */
@@ -460,6 +495,9 @@ export default {
         this.open = true;
         this.title = "修改库位";
         this.optType = "edit";
+        this.$nextTick(()=>{
+          this.$refs.barcodeImg.getBarcode();
+        })
       });
     },
     /** 提交按钮 */
