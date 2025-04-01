@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <el-row :gutter="10" class="mb8">
+    <el-row :gutter="10" v-if="optType!== 'view'" class="mb8">
       <el-col :span="1.5">
         <el-button
           type="primary"
@@ -38,10 +38,14 @@
 
     <el-table v-loading="loading" :data="stocktakingparamList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="条件类型" align="center" prop="paramType" />
+      <el-table-column label="条件类型" align="center" prop="paramType" >
+        <template slot-scope="scope">
+          <dict-tag :options="dict.type.mes_stock_taking_param_type" :value="scope.row.paramType"/>
+        </template>
+      </el-table-column>
       <el-table-column label="条件值编码" align="center" prop="paramValueCode" />
       <el-table-column label="条件值名称" align="center" prop="paramValueName" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="操作" v-if="optType !== 'view'" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
             size="mini"
@@ -72,23 +76,35 @@
     <!-- 添加或修改库存盘点方案参数对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="960px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
-        <el-form-item label="参数类型" prop="paramType">
-          <el-select v-model="form.paramType" placeholder="请选择参数类型">
-            <el-option label="请选择字典生成" value="" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="条件值编码" prop="paramValueCode">
-          <el-input v-model="form.paramValueCode" readonly="readonly" placeholder="请选择条件值" >
-            <el-button slot="append" @click="handleSelectClient" icon="el-icon-search"></el-button>
-          </el-input>
-        </el-form-item>
-        <el-form-item label="条件值名称" prop="paramValueName">
-          <el-input v-model="form.paramValueName" placeholder="请输入条件值名称" />
-        </el-form-item>
-
+        <el-row>
+          <el-col :span="8"> 
+            <el-select v-model="form.paramType" placeholder="请选择参数类型">
+              <el-option
+                v-for="dict in dict.type.mes_stock_taking_param_type"
+                :key="dict.value"
+                :label="dict.label"
+                :value="dict.value"
+              ></el-option>
+            </el-select>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="条件值编码" prop="paramValueCode">
+              <el-input v-model="form.paramValueCode" readonly="readonly" placeholder="请选择条件值" >
+                <el-button slot="append" @click="handleSelect" icon="el-icon-search"></el-button>
+              </el-input>
+            </el-form-item>
+          </el-col>
+          <el-col :span="8"> 
+            <el-form-item label="条件值名称" prop="paramValueName">
+              <el-input v-model="form.paramValueName" placeholder="请输入条件值名称" />
+            </el-form-item>
+          </el-col>
+        </el-row>
         <ItemSelect  ref="itemSelect" v-if="form.paramType=='ITEM'" @onSelected="onItemSelected" > </ItemSelect>
         <BatchSelect ref="batchSelect" v-if="form.paramType=='BATCH'"  @onSelected="onBatchSelected" ></BatchSelect>
-
+        <WarehouseSelect ref="warehouseSelect" v-if="form.paramType=='WAREHOUSE'"  @onSelected="onWarehouseSelected" ></WarehouseSelect>
+        <LocationSelect ref="locationSelect" v-if="form.paramType=='LOCATION'"  @onSelected="onLocationSelected" ></LocationSelect>
+        
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
@@ -100,9 +116,14 @@
 
 <script>
 import { listStocktakingparam, getStocktakingparam, delStocktakingparam, addStocktakingparam, updateStocktakingparam } from "@/api/mes/wm/stocktakingparam";
-
+import WarehouseSelect from "@/components/warehouseSelect/warehouseSingle.vue";
+import LocationSelect from "@/components/warehouseSelect/locationSingle.vue";
+import ItemSelect  from "@/components/itemSelect/single.vue";
+import BatchSelect from "@/components/batchSelect/single.vue";
 export default {
   name: "Stocktakingparam",
+  dicts: ['mes_stock_taking_param_type'],
+  components: {WarehouseSelect,LocationSelect,ItemSelect,BatchSelect},
   props:{
     planId: null,
     optType: null
@@ -162,7 +183,7 @@ export default {
     // 表单重置
     reset() {
       this.form = {
-        paramId: null,        planId: null,        paramType: null,        paramValueId: null,        paramValueCode: null,        paramValueName: null,        remark: null,        attr1: null,        attr2: null,        attr3: null,        attr4: null,        createBy: null,        createTime: null,        updateBy: null,        updateTime: null      };
+        paramId: null,        planId: this.planId,        paramType: null,        paramValueId: null,        paramValueCode: null,        paramValueName: null,        remark: null,        attr1: null,        attr2: null,        attr3: null,        attr4: null,        createBy: null,        createTime: null,        updateBy: null,        updateTime: null      };
       this.resetForm("form");
     },
     /** 搜索按钮操作 */
@@ -232,7 +253,38 @@ export default {
       this.download('wm/stocktakingparam/export', {
         ...this.queryParams
       }, `stocktakingparam_${new Date().getTime()}.xlsx`)
+    },
+    handleSelect(){
+      if(this.form.paramType=='ITEM'){
+        this.$refs.itemSelect.showFlag = true;
+      }else if(this.form.paramType=='BATCH'){
+        this.$refs.batchSelect.showFlag = true;
+      }else if(this.form.paramType=='WAREHOUSE'){
+        this.$refs.warehouseSelect.showFlag = true;
+      }else if(this.form.paramType=='LOCATION'){
+        this.$refs.locationSelect.showFlag = true;
+      }
+    },
+    onItemSelected(item){
+      this.form.paramValueId = item.itemId;
+      this.form.paramValueCode = item.itemCode;
+      this.form.paramValueName = item.itemName;
+    },
+    onBatchSelected(batch){
+      this.form.paramValueId = batch.batchId;
+      this.form.paramValueCode = batch.batchCode;
+      this.form.paramValueName = batch.batchCode;
+    },
+    onWarehouseSelected(warehouse){
+      this.form.paramValueId = warehouse.warehouseId;
+      this.form.paramValueCode = warehouse.warehouseCode;
+      this.form.paramValueName = warehouse.warehouseName;
+    },
+    onLocationSelected(location){
+      this.form.paramValueId = location.locationId;
+      this.form.paramValueCode = location.locationCode;
+      this.form.paramValueName = location.locationName;
     }
   }
-};
+}
 </script>
