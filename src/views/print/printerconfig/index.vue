@@ -47,6 +47,11 @@
           >{{scope.row.printerCode}}</el-button>
         </template>
       </el-table-column>
+      <el-table-column label="是否默认" align="center" prop="defaultFlag">
+        <template slot-scope="scope">
+          <dict-tag :options="dict.type.sys_yes_no" :value="scope.row.defaultFlag"/>
+        </template>
+      </el-table-column>
       <el-table-column label="打印机类型" align="center" prop="printerType">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.mes_printer_type" :value="scope.row.printerType"/>
