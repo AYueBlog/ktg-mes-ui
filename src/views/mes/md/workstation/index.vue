@@ -140,6 +140,13 @@
             @click="handleDelete(scope.row)"
             v-hasPermi="['mes:md:workstation:remove']"
           >删除</el-button>
+          <el-button
+            size="mini"
+            type="text"
+            icon="el-icon-printer"
+            @click="handleHiPrint(scope.row)"
+            v-hasPermi="['mes:md:workstation:print']"
+          >标签打印</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -306,10 +313,15 @@ import {genCode} from "@/api/system/autocode/rule";
 import { listAllWorkshop } from "@/api/mes/md/workshop";
 import { getBarcodeUrl } from "@/api/mes/wm/barcode";
 import BarcodeImg from "@/components/barcodeImg/index.vue";
+import { hiprintMixin } from "../../../../mixins/hiprintMixin";
+import {print} from "../../../../utils/print"
+import {getByTemplateType} from "@/api/print/template";
+
 export default {
   name: "Workstation",
   dicts: ['sys_yes_no'],
   components: {WorkStationMachine,MachinerySelectSingle,Workstationworker,WorkStationTool,BarcodeImg},
+  mixins: [hiprintMixin],
   data() {
     return {
       //自动生成编码
@@ -427,6 +439,36 @@ export default {
     this.getWarehouseList();
   },
   methods: {
+    // 使用HiPrint打印
+    async handleHiPrint(row) {
+      let printData = row
+      let printTemplate
+      // 处理数据 - 获取条形码图片地址
+      let barcodeParams = {
+        bussinessId: row.workstationId,
+        bussinessCode: row.workstationCode,
+        barcodeFormart: "QR_CODE",
+        barcodeType: "WORKSTATION"
+      };
+      await getBarcodeUrl(barcodeParams).then(res => {
+        if (res.data) {
+          printData.barcodeContent = res.data.barcodeContent
+        } else {
+          printData.barcodeContent = ''
+        }
+      })
+      // 获取打印模板
+      let templateStatus = true
+      await getByTemplateType("WORKSTATION").then(res => {
+        printTemplate = res.data.templateJson
+      }).catch(err => {
+        templateStatus = false
+      })
+      if (templateStatus) {
+        print(printTemplate, printData, this.hiprintTemplate)
+      }
+
+    },
     /** 查询工作站列表 */
     getList() {
       this.loading = true;

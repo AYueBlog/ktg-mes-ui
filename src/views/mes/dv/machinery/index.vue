@@ -160,7 +160,7 @@
                 type="text"
                 icon="el-icon-printer"
                 @click="handleHiPrint(scope.row)"
-                v-hasPermi="['mes:md:mditem:print']"
+                v-hasPermi="['mes:dv:machinery:print']"
               >标签打印</el-button>
             </template>
           </el-table-column>
