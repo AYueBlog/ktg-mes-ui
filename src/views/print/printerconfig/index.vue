@@ -47,6 +47,11 @@
           >{{scope.row.printerCode}}</el-button>
         </template>
       </el-table-column>
+      <el-table-column label="是否默认" align="center" prop="defaultFlag">
+        <template slot-scope="scope">
+          <dict-tag :options="dict.type.sys_yes_no" :value="scope.row.defaultFlag"/>
+        </template>
+      </el-table-column>
       <el-table-column label="打印机类型" align="center" prop="printerType">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.mes_printer_type" :value="scope.row.printerType"/>
@@ -95,6 +100,7 @@
             type="text"
             icon="el-icon-star-off"
             @click="handleDefault(scope.row)"
+            v-if="scope.row.defaultFlag != 'Y'"
             v-hasPermi="['print:printerconfig:list']"
           >设置为默认</el-button>
           <printLabel :printerCode="scope.row.printerCode" labelText="测试" businessType = "PRINTTEST"></printLabel>
@@ -264,7 +270,7 @@
 </template>
 
 <script>
-import { listPrinterconfig, getPrinterconfig, delPrinterconfig, addPrinterconfig, updatePrinterconfig } from "@/api/print/printerconfig";
+import { listPrinterconfig, getPrinterconfig, delPrinterconfig, addPrinterconfig, updatePrinterconfig, setDefaultPrinter } from "@/api/print/printerconfig";
 import {genCode} from "@/api/system/autocode/rule"
 import printLabel from "@/components/printerLabel/index.vue"
 import {hiprint} from 'vue-plugin-hiprint'
@@ -455,10 +461,12 @@ export default {
      * @param row
      */
     handleDefault(row){
-      const key = 'defaultPrinter';
-      const value = JSON.stringify(row);
-      localStorage.setItem(key, value);
-      this.$modal.msgSuccess("设置成功!");
+      setDefaultPrinter(row.printerId).then(res => {
+        if (res.code == 200) {
+          this.getList();
+          this.$modal.msgSuccess("设置成功!");
+        }
+      })
     },
     //自动生成编码
     handleAutoGenChange(autoGenFlag){

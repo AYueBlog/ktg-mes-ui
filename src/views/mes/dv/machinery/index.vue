@@ -155,6 +155,13 @@
                 @click="handleDelete(scope.row)"
                 v-hasPermi="['mes:dv:machinery:remove']"
               >删除</el-button>
+              <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-printer"
+                @click="handleHiPrint(scope.row)"
+                v-hasPermi="['mes:dv:machinery:print']"
+              >标签打印</el-button>
             </template>
           </el-table-column>
         </el-table>
@@ -325,11 +332,15 @@ import CheckPlan from "@/views/mes/dv/machinery/components/Checkplan.vue"
 import Repair from "@/views/mes/dv/machinery/components/Repair.vue"
 import {getBarcodeUrl} from "@/api/mes/wm/barcode";
 import { option } from "runjs";
+import { hiprintMixin } from "../../../../mixins/hiprintMixin";
+import {print} from "../../../../utils/print"
+import {getByTemplateType} from "@/api/print/template";
 
 export default {
   name: "Machinery",
   dicts: ['sys_yes_no','mes_machinery_status'],
   components: { Treeselect,BarcodeImg, CheckPlan, Repair },
+  mixins: [hiprintMixin],
   data() {
     return {
       activeName: "check",
@@ -437,6 +448,36 @@ export default {
     this.getTreeselect();
   },
   methods: {
+    // 使用HiPrint打印
+    async handleHiPrint(row) {
+      let printData = row
+      let printTemplate
+      // 处理数据 - 获取条形码图片地址
+      let barcodeParams = {
+        bussinessId: row.machineryId,
+        bussinessCode: row.machineryCode,
+        barcodeFormart: "QR_CODE",
+        barcodeType: "MACHINERY"
+      };
+      await getBarcodeUrl(barcodeParams).then(res => {
+        if (res.data) {
+          printData.barcodeContent = res.data.barcodeContent
+        } else {
+          printData.barcodeContent = ''
+        }
+      })
+      // 获取打印模板
+      let templateStatus = true
+      await getByTemplateType("MACHINERY").then(res => {
+        printTemplate = res.data.templateJson
+      }).catch(err => {
+        templateStatus = false
+      })
+      if (templateStatus) {
+        print(printTemplate, printData, this.hiprintTemplate)
+      }
+
+    },
     handleActive (tab) {
       const query = {}
       query.machineryCode = this.form.machineryCode

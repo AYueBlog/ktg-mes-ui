@@ -44,7 +44,7 @@
                     <div style="display: flex">
                       <div style="line-height: 70px; text-align: center;color: #5e75ff;flex-shrink:0;" v-if="index != 0">--------</div>
                       <div style="display: flex; flex-direction: column;margin: 0 5px">
-                        <el-progress :height="70" :width="70" type="circle" :percentage="(item.completeNumber/item.total)*100" :color="colors"></el-progress>
+                        <el-progress :height="70" :width="70" type="circle" :percentage="parseFloat(((item.completeNumber/item.total)*100).toFixed(2))" :color="colors"></el-progress>
                         <el-tooltip class="item" effect="dark" :content="item.processName" placement="bottom">
                           <span style="display: inline-block;width: 55px;overflow: hidden;text-overflow: ellipsis;white-space: nowrap">{{ item.processName }}</span>
                         </el-tooltip>
