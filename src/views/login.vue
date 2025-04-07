@@ -23,6 +23,16 @@
           <svg-icon slot="prefix" icon-class="password" class="el-input__icon input-icon" />
         </el-input>
       </el-form-item>
+      <el-form-item>
+        <el-select v-model="client" @change="changeClient" placeholder="请选择打印机客户端" style="width: 100%;">
+          <el-option
+            v-for="item in clientList"
+            :key="item.clientId"
+            :label="item.clientName"
+            :value="item.clientName">
+          </el-option>
+        </el-select>
+      </el-form-item>
       <el-form-item prop="code" v-if="captchaOnOff">
         <el-input
           v-model="loginForm.code"
@@ -55,7 +65,7 @@
       </el-form-item>
     </el-form>
     <!--  底部  -->
-    <div class="el-login-footer">      
+    <div class="el-login-footer">
       <span @click="toIPC">陕ICP备2022002135号-1</span>
     </div>
   </div>
@@ -65,6 +75,7 @@
 import { getCodeImg } from "@/api/login";
 import Cookies from "js-cookie";
 import { encrypt, decrypt } from '@/utils/jsencrypt'
+import {gatAll} from "../api/print/client";
 
 export default {
   name: "Login",
@@ -78,6 +89,8 @@ export default {
         code: "",
         uuid: ""
       },
+      clientList: [],
+      client: null,
       loginRules: {
         username: [
           { required: true, trigger: "blur", message: "请输入您的账号" }
@@ -106,8 +119,14 @@ export default {
   created() {
     this.getCode();
     this.getCookie();
+    gatAll().then(res => {
+      this.clientList = res.data
+    })
   },
   methods: {
+    changeClient(val) {
+      this.client = this.clientList.filter(item => item.clientName == val)[0]
+    },
     toIPC(){
       window.open("https://beian.miit.gov.cn/","_blank");
     },
@@ -131,6 +150,15 @@ export default {
       };
     },
     handleLogin() {
+      if (!this.client) {
+        this.$message.warning("请选择打印机客户端")
+        return
+      } else {
+        // 将打印机客户端配置保存到 localStorage
+        const key = 'defaultClient'
+        const value = JSON.stringify(this.client)
+        localStorage.setItem(key, value)
+      }
       this.$refs.loginForm.validate(valid => {
         if (valid) {
           this.loading = true;

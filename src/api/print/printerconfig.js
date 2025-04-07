@@ -44,17 +44,18 @@ export function delPrinterconfig(printerId) {
 }
 
 // 设置默认打印机
-export function setDefaultPrinter(printerId) {
+export function setDefaultPrinter(data) {
   return request({
-    url: '/print/printerconfig/editDefaultPrint/' + printerId,
-    method: 'put'
+    url: '/print/printerconfig/editDefaultPrint/',
+    method: 'post',
+    data: data
   })
 }
 
 // 查询默认打印机
-export function getDefaultPrinter() {
+export function getDefaultPrinter(clientId) {
   return request({
-    url: '/print/printerconfig/getDefaultPrint',
+    url: '/print/printerconfig/getDefaultPrint/' + clientId,
     method: 'get'
   })
 }

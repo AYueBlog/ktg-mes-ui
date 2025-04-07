@@ -114,6 +114,13 @@
             @click="handleDelete(scope.row)"
             v-hasPermi="['mes:wm:warehouse:remove']"
           >删除</el-button>
+          <el-button
+            size="mini"
+            type="text"
+            icon="el-icon-printer"
+            @click="handleHiPrint(scope.row)"
+            v-hasPermi="['mes:wm:warehouse:print']"
+          >标签打印</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -206,9 +213,14 @@ import { listWarehouse, getWarehouse, delWarehouse, addWarehouse, updateWarehous
 import UserSingleSelect from "@/components/userSelect/single.vue"
 import {genCode} from "@/api/system/autocode/rule"
 import BarcodeImg from "@/components/barcodeImg/index.vue"
+import { getBarcodeUrl } from '@/api/mes/wm/barcode';
+import {print} from "../../../../utils/print"
+import {getByTemplateType} from "@/api/print/template";
+import { hiprintMixin } from "../../../../mixins/hiprintMixin";
 export default {
   name: "Warehouse",
   components: { BarcodeImg ,UserSingleSelect} ,
+  mixins: [hiprintMixin],
   data() {
     return {
       //自动生成编码
@@ -283,6 +295,32 @@ export default {
     this.getList();
   },
   methods: {
+    // 使用HiPrint打印
+    async handleHiPrint(row) {
+      let printData = row
+      let printTemplate
+      // 处理数据 - 获取条形码图片地址
+      let barcodeParams = {
+        bussinessId: row.warehouseId,
+        bussinessCode: row.warehouseCode,
+        barcodeFormart: "QR_CODE",
+        barcodeType: "WAREHOUSE"
+      };
+      await getBarcodeUrl(barcodeParams).then(res => {
+        printData.barcodeContent = res.data.barcodeContent
+      })
+      // 获取打印模板
+      let templateStatus = true
+      await getByTemplateType("WAREHOUSE").then(res => {
+        templateStatus = true
+        printTemplate = res.data.templateJson
+      }).catch(err => {
+        templateStatus = false
+      })
+      if (templateStatus) {
+        print(printTemplate, printData, this.hiprintTemplate)
+      }
+    },
     /** 查询仓库设置列表 */
     getList() {
       this.loading = true;
@@ -306,7 +344,7 @@ export default {
         location: null,
         area: null,
         userId: null,
-        userName: null,        
+        userName: null,
         charge: null,
         remark: null,
         attr1: null,
@@ -354,6 +392,9 @@ export default {
         this.open = true;
         this.title = "查看仓库";
         this.optType = "view";
+        this.$nextTick(()=>{
+          this.$refs.barcodeImg.getBarcode();
+        })
       });
     },
     /** 修改按钮操作 */
@@ -365,6 +406,9 @@ export default {
         this.open = true;
         this.title = "修改仓库设置";
         this.optType = "edit";
+        this.$nextTick(()=>{
+          this.$refs.barcodeImg.getBarcode();
+        })
       });
     },
     /** 提交按钮 */

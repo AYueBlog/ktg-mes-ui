@@ -100,6 +100,13 @@
             @click="handleDelete(scope.row)"
             v-hasPermi="['mes:wm:location:remove']"
           >删除</el-button>
+          <el-button
+            size="mini"
+            type="text"
+            icon="el-icon-printer"
+            @click="handleHiPrint(scope.row)"
+            v-hasPermi="['mes:wm:location:print']"
+          >标签打印</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -181,7 +188,7 @@
                     >不允许</el-button>
                 </el-tooltip>
               </el-form-item>
-            </el-col>          
+            </el-col>
           </el-row>
           <el-row v-if="optType == 'edit'">
             <el-col :span="24">
@@ -240,9 +247,14 @@
 import { listLocation, getLocation, delLocation, addLocation, updateLocation, changeFrozenState, setProductMixing, setBatchMixing } from "@/api/mes/wm/location";
 import {genCode} from "@/api/system/autocode/rule"
 import BarcodeImg from "@/components/barcodeImg/index.vue"
+import { getBarcodeUrl } from '@/api/mes/wm/barcode';
+import {print} from "../../../../utils/print"
+import {getByTemplateType} from "@/api/print/template";
+import {hiprintMixin} from "../../../../mixins/hiprintMixin";
 export default {
   name: "Location",
   dicts: ['sys_yes_no'],
+  mixins: [hiprintMixin],
   components: { BarcodeImg } ,
   data() {
     return {
@@ -302,6 +314,32 @@ export default {
     this.getList();
   },
   methods: {
+    // 使用HiPrint打印
+    async handleHiPrint(row) {
+      let printData = row
+      let printTemplate
+      // 处理数据 - 获取条形码图片地址
+      let barcodeParams = {
+        bussinessId: row.locationId,
+        bussinessCode: row.locationCode,
+        barcodeFormart: "QR_CODE",
+        barcodeType: "AREA"
+      };
+      await getBarcodeUrl(barcodeParams).then(res => {
+        printData.barcodeContent = res.data.barcodeContent
+      })
+      // 获取打印模板
+      let templateStatus = true
+      await getByTemplateType("AREA").then(res => {
+        templateStatus = true
+        printTemplate = res.data.templateJson
+      }).catch(err => {
+        templateStatus = false
+      })
+      if (templateStatus) {
+        print(printTemplate, printData, this.hiprintTemplate)
+      }
+    },
     /** 查询库区设置列表 */
     getList() {
       this.loading = true;
@@ -370,6 +408,9 @@ export default {
         this.open = true;
         this.title = "查看库区";
         this.optType = "view";
+        this.$nextTick(()=>{
+          this.$refs.barcodeImg.getBarcode();
+        })
       });
     },
     /** 修改按钮操作 */
@@ -381,6 +422,9 @@ export default {
         this.open = true;
         this.title = "修改库区设置";
         this.optType = "edit";
+        this.$nextTick(()=>{
+          this.$refs.barcodeImg.getBarcode();
+        })
       });
     },
     /** 提交按钮 */

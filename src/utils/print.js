@@ -18,10 +18,12 @@ export function print(printTemplate, printData, hiprintTemplate) {
       // 将打印模板封装
       hiprintTemplate.update(JSON.parse(printTemplate));
       if (window.hiwebSocket.opened) {
-        // 查询系统设置好的默认打印机
-        getDefaultPrinter().then(res => {
+        // 根据配置好的客户端查询相应的打印机
+        const client = JSON.parse(localStorage.getItem("defaultClient"))
+        getDefaultPrinter(client.clientId).then(res => {
           if (res.code == 200) {
-            hiprintTemplate.print2(printData, {printer: res.data.printerName, title: 'hiprint测试打印'});
+            console.log(res.data)
+            // hiprintTemplate.print2(printData, {printer: res.data.printerName, title: 'hiprint测试打印'});
             Message.success("打印成功")
           }
         }).catch(err => {
