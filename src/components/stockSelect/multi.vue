@@ -94,21 +94,6 @@
           <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
         </el-form-item>
       </el-form>
-
-      <el-row :gutter="10" class="mb8">
-        <el-col :span="1.5">
-          <el-button
-            type="warning"
-            plain
-            icon="el-icon-download"
-            size="mini"
-            @click="handleExport"
-            v-hasPermi="['mes:wm:wmstock:export']"
-          >导出</el-button>
-        </el-col>
-        <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
-      </el-row>
-
       <el-table v-loading="loading" :data="wmstockList" @selection-change="handleSelectionChange">
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column label="产品物料编码" width="120px" align="center" prop="itemCode" />
@@ -147,7 +132,7 @@
 </template>
 
 <script>
-import { listWmstock, getWmstock, delWmstock, addWmstock, updateWmstock } from "@/api/mes/wm/wmstock";
+import { listWmstock } from "@/api/mes/wm/wmstock";
 import { treeselect } from "@/api/mes/md/itemtype";
 import Treeselect from "@riophae/vue-treeselect";
 import "@riophae/vue-treeselect/dist/vue-treeselect.css";
@@ -168,6 +153,11 @@ export default {
       multiple: true,
       // 显示搜索条件
       showSearch: true,
+      itemTypeName: undefined,
+      defaultProps: {
+        children: "children",
+        label: "label"
+      },
       // 总条数
       total: 0,
       //物料产品分类树
@@ -254,8 +244,21 @@ export default {
       this.ids = selection.map(item => item.materialStockId)
       this.single = selection.length!==1
       this.multiple = !selection.length
+      this.selectedRows = selection;
     },
-
+    //确定选中
+    confirmSelect(){
+        if(this.ids == null || this.ids.length == 0){
+            this.$notify({
+                title:'提示',
+                type:'warning',
+                message: '请至少选择一条数据!'
+            });
+            return;
+        }
+        this.$emit('onSelected',this.selectedRows);
+        this.showFlag = false;
+    }
   }
 };
 </script>
