@@ -400,7 +400,6 @@ export default {
           this.form.unitOfMeasure = obj.unitOfMeasure;
           this.form.unitName = obj.unitName;
           this.form.quantityRecived = obj.quantityQuanlified;
-          this.form.unitName = obj.unitName
         }
     },
     //IQC检验单选择
