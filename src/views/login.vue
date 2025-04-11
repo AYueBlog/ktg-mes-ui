@@ -83,8 +83,8 @@ export default {
     return {
       codeUrl: "",
       loginForm: {
-        username: "admin",
-        password: "admin123",
+        username: "testuser",
+        password: "123456",
         rememberMe: false,
         code: "",
         uuid: ""
@@ -150,10 +150,7 @@ export default {
       };
     },
     handleLogin() {
-      if (!this.client) {
-        this.$message.warning("请选择打印机客户端")
-        return
-      } else {
+      if (this.client) {
         // 将打印机客户端配置保存到 localStorage
         const key = 'defaultClient'
         const value = JSON.stringify(this.client)
