@@ -135,7 +135,7 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="iqcList" @selection-change="handleSelectionChange">
+    <el-table v-loading="loading"  stripe :data="iqcList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="来料检验单编号" width="140px" align="center" prop="iqcCode" >
         <template slot-scope="scope">
@@ -146,15 +146,15 @@
           >{{scope.row.iqcCode}}</el-button>
         </template>
       </el-table-column>
-      <el-table-column label="来料检验单名称" width="120px" align="center" prop="iqcName" :show-overflow-tooltip="true"/>
-      <el-table-column label="供应商简称" width="100px" align="center" prop="vendorNick" :show-overflow-tooltip="true"/>
+      <el-table-column label="来料检验单名称" align="center" prop="iqcName" :show-overflow-tooltip="true"/>
+      <el-table-column label="供应商简称"  align="center" prop="vendorNick" :show-overflow-tooltip="true"/>
       <el-table-column label="供应商批次号" width="120px" align="center" prop="vendorBatch" />
       <el-table-column label="产品物料编码" width="120px" align="center" prop="itemCode" />
       <el-table-column label="产品物料名称" width="120px" align="center" prop="itemName" :show-overflow-tooltip="true"/>
       <el-table-column label="接收数量" width="90px" align="center" prop="quantityRecived" />
       <el-table-column label="检测数量" width="90px" align="center" prop="quantityCheck" />
-      <el-table-column label="不合格数" align="center" prop="quantityUnqualified" />
-      <el-table-column label="检测结论" align="center" prop="checkResult" >
+      <el-table-column label="不合格数" width="90px" align="center" prop="quantityUnqualified" />
+      <el-table-column label="检测结论" width="100px" align="center" prop="checkResult" >
         <template slot-scope="scope">
           <dict-tag :options="dict.type.mes_qc_result" :value="scope.row.checkResult"/>
         </template>
@@ -169,8 +169,8 @@
           <span>{{ parseTime(scope.row.inspectDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="检测人员" align="center" prop="inspectorName" />
-      <el-table-column label="单据状态" align="center" prop="status" >
+      <el-table-column label="检测人员" width="100px" align="center" prop="inspectorName" />
+      <el-table-column label="单据状态" width="100px" align="center" prop="status" >
         <template slot-scope="scope">
           <dict-tag :options="dict.type.mes_order_status" :value="scope.row.status"/>
         </template>
