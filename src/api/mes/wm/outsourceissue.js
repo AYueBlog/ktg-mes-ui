@@ -35,6 +35,18 @@ export function updateOutsourceissue(data) {
   })
 }
 
+/**
+ * 检查领料数量与拣货数量是否一致
+ * @param  issueId 
+ * @returns 
+ */
+export function checkQuantity(issueId) {
+  return request({
+    url: '/mes/wm/outsourceissue/checkQuantity/' + issueId,
+    method: 'get'
+  })
+}
+
 // 删除外协领料单头
 export function delOutsourceissue(issueId) {
   return request({

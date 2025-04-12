@@ -38,15 +38,11 @@
 
     <el-table v-loading="loading" :data="outsourceissuelineList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="产品物料编码" width="120px" align="center" prop="itemCode" />
-      <el-table-column label="产品物料名称" width="120px"  align="center" prop="itemName" :show-overflow-tooltip="true"/>
+      <el-table-column label="物资编码" width="120px" align="center" prop="itemCode" />
+      <el-table-column label="物资名称" width="120px"  align="center" prop="itemName" :show-overflow-tooltip="true"/>
       <el-table-column label="规格型号" align="center" prop="specification" :show-overflow-tooltip="true"/>
       <el-table-column label="单位" align="center" prop="unitName" />
       <el-table-column label="领料数量" align="center" prop="quantityIssued" />
-      <el-table-column label="批次号" align="center" prop="batchCode" />
-      <el-table-column label="仓库名称" align="center" prop="warehouseName" />
-      <el-table-column label="库区名称" align="center" prop="locationName" />
-      <el-table-column label="库位名称" align="center" prop="areaName" />
       <el-table-column label="备注" align="center" prop="remark" :show-overflow-tooltip="true"/>
       <el-table-column label="操作" align="center" v-if="optType != 'view'" width="100px" class-name="small-padding fixed-width">
         <template slot-scope="scope">
@@ -83,23 +79,23 @@
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row>
             <el-col :span="8">
-                <el-form-item label="产品物料编码" prop="itemCode">
-                    <el-input v-model="form.itemCode" readonly="readonly" placeholder="请选择产品物料编码" >
-                      <el-button slot="append" @click="handleSelectStock" icon="el-icon-search"></el-button>
-                    </el-input>
-                </el-form-item>
-                <StockSelect ref="stockSelect" :batchCode="form.batchCode" :vendorId="form.vendorId" @onSelected="onStockSelected"></StockSelect>
+              <el-form-item label="物料编码"  prop="itemCode">
+              <el-input v-model="form.itemCode" readonly="readonly" placeholder="请选择物料编码" >
+                <el-button slot="append" @click="handleSelectProduct" icon="el-icon-search"></el-button>
+              </el-input>
+            </el-form-item>
+            <ItemSelect ref="itemSelect" @onSelected="onItemSelected" > </ItemSelect>
             </el-col>
             <el-col :span="8">
                 <el-form-item label="产品物料名称" prop="itemName">
                     <el-input v-model="form.itemName" readonly="readonly" />
                 </el-form-item>
             </el-col>
-          <el-col :span="8">
-            <el-form-item label="领料数量" prop="quantityIssued">
-              <el-input-number :max="form.quantityMax" v-model="form.quantityIssued" placeholder="请输入领料数量" />
-            </el-form-item>
-          </el-col>
+            <el-col :span="8">
+              <el-form-item label="单位" prop="unitName">
+                <el-input v-model="form.unitName" readonly="readonly" />
+              </el-form-item>
+            </el-col>
         </el-row>
          <el-row>
             <el-col :span="24">
@@ -109,35 +105,17 @@
             </el-col>
         </el-row>
         <el-row>
-            <el-col :span="8">
-              <el-form-item label="单位" prop="unitName">
-                <el-input v-model="form.unitName" readonly="readonly" />
-              </el-form-item>
-            </el-col>
-            <el-col :span="8">
-              <el-form-item label="批次号" prop="batchCode">
-                <el-input v-model="form.batchCode" readonly="readonly" />
+          <el-col :span="8">
+              <el-form-item label="领料数量" prop="quantityIssued">
+                <el-input-number :max="form.quantityMax" v-model="form.quantityIssued" placeholder="请输入领料数量" />
               </el-form-item>
             </el-col>
             <el-col :span="8">
 
             </el-col>
-        </el-row>
-        <el-row>
+
             <el-col :span="8">
-              <el-form-item label="仓库" prop="warehouseName">
-                <el-input v-model="form.warehouseName" readonly="readonly" />
-              </el-form-item>
-            </el-col>
-            <el-col :span="8">
-              <el-form-item label="库区" prop="locationName">
-                <el-input v-model="form.locationName" readonly="readonly" />
-              </el-form-item>
-            </el-col>
-            <el-col :span="8">
-              <el-form-item label="库位" prop="areaName">
-                <el-input v-model="form.areaName" readonly="readonly" />
-              </el-form-item>
+
             </el-col>
         </el-row>
         <el-row>
@@ -158,17 +136,14 @@
 
 <script>
 import { listOutsourceissueline, getOutsourceissueline, delOutsourceissueline, addOutsourceissueline, updateOutsourceissueline } from "@/api/mes/wm/outsourceissueline";
-import StockSelect from "@/components/stockSelect/single.vue"
+import ItemSelect  from "@/components/itemSelect/single.vue";
 
 export default {
   name: "Outsourceissueline",
-  components:{StockSelect},
+  components:{ItemSelect},
   props:{
     optType: null,
     issueId: null,
-    warehouseId: null,
-    locationId: null,
-    areaId: null
   },
   data() {
     return {
@@ -202,15 +177,6 @@ export default {
         unitOfMeasure: null,
         quantityIssued: null,
         batchCode: null,
-        warehouseId: null,
-        warehouseCode: null,
-        warehouseName: null,
-        locationId: null,
-        locationCode: null,
-        locationName: null,
-        areaId: null,
-        areaCode: null,
-        areaName: null,
       },
       // 表单参数
       form: {},
@@ -256,17 +222,10 @@ export default {
         itemName: null,
         specification: null,
         unitOfMeasure: null,
+        unitName: null,
         quantityIssued: null,
-        batchCode: null,
-        warehouseId: null,
-        warehouseCode: null,
-        warehouseName: null,
-        locationId: null,
-        locationCode: null,
-        locationName: null,
-        areaId: null,
-        areaCode: null,
-        areaName: null,
+        batchId: null,
+        batchCode: null,      
         remark: null,
         attr1: null,
         attr2: null,
@@ -341,31 +300,17 @@ export default {
         this.$modal.msgSuccess("删除成功");
       }).catch(() => {});
     },
-    handleSelectStock(){
-      this.$refs.stockSelect.showFlag = true;
-      this.$refs.stockSelect.getList();
+    handleSelectProduct(){
+      this.$refs.itemSelect.showFlag = true;
     },
     //物料选择弹出框
-    onStockSelected(obj){
+    onItemSelected(obj){
         if(obj != undefined && obj != null){
-          this.form.materialStockId = obj.materialStockId;
           this.form.itemId = obj.itemId;
           this.form.itemCode = obj.itemCode;
           this.form.itemName = obj.itemName;
           this.form.specification = obj.specification;
           this.form.unitOfMeasure = obj.unitOfMeasure;
-          this.form.batchCode = obj.batchCode;
-          this.form.warehouseId = obj.warehouseId;
-          this.form.warehouseCode = obj.warehouseCode;
-          this.form.warehouseName = obj.warehouseName;
-          this.form.locationId = obj.locationId;
-          this.form.locationCode = obj.locationCode;
-          this.form.locationName = obj.locationName;
-          this.form.areaId = obj.areaId;
-          this.form.areaCode = obj.areaCode;
-          this.form.areaName = obj.areaName;
-          this.form.quantityIssued = obj.quantityOnhand;
-          this.form.quantityMax = obj.quantityOnhand;
           this.form.unitName = obj.unitName
         }
     },

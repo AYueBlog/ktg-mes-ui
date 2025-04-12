@@ -87,7 +87,7 @@
         </template>
       </el-table-column>
       <el-table-column label="发料单名称" align="center" prop="issueName" />
-      <el-table-column label="生产工单编码" align="center" prop="workorderCode" />
+      <el-table-column label="生产工单号" align="center" prop="workorderCode" />
       <el-table-column label="供应商名称" align="center" prop="vendorName" />
       <el-table-column label="发料日期" align="center" prop="issueDate" width="180">
         <template slot-scope="scope">
@@ -96,7 +96,7 @@
       </el-table-column>
       <el-table-column label="单据状态" align="center" prop="status">
         <template slot-scope="scope">
-          <dict-tag :options="dict.type.mes_order_status" :value="scope.row.status"/>
+          <dict-tag :options="dict.type.mes_outsource_issue_status" :value="scope.row.status"/>
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
@@ -105,24 +105,32 @@
             size="mini"
             type="text"
             icon="el-icon-video-play"
-            v-if="scope.row.status =='PREPARE'"
+            v-if="scope.row.status =='APPROVED'"
             @click="handleExecute(scope.row)"
             v-hasPermi="['mes:wm:outsourceissue:edit']"
-          >执行发料</el-button>
+          >执行领出</el-button>
+          <el-button
+            size="mini"
+            type="text"
+            icon="el-icon-shopping-cart-2"
+            v-if="scope.row.status =='APPROVING'"
+            @click="handleStocking(scope.row)"
+            v-hasPermi="['mes:wm:outsourceissue:edit']"
+          >执行拣货</el-button>   
           <el-button
             size="mini"
             type="text"
             icon="el-icon-edit"
-            @click="handleUpdate(scope.row)"
             v-if="scope.row.status =='PREPARE'"
+            @click="handleUpdate(scope.row)"
             v-hasPermi="['mes:wm:outsourceissue:edit']"
           >修改</el-button>
           <el-button
             size="mini"
             type="text"
             icon="el-icon-delete"
-            @click="handleDelete(scope.row)"
             v-if="scope.row.status =='PREPARE'"
+            @click="handleDelete(scope.row)"
             v-hasPermi="['mes:wm:outsourceissue:remove']"
           >删除</el-button>
         </template>
@@ -173,42 +181,12 @@
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="发料仓库">
-              <el-cascader v-model="warehouseInfo"
-                :options="warehouseOptions"
-                :props="warehouseProps"
-                @change="handleWarehouseChanged"
-              >
-              </el-cascader>
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="单据状态" prop="status">
-              <el-select v-model="form.status" disabled>
-                <el-option
-                  v-for="dict in dict.type.mes_order_status"
-                  :key="dict.value"
-                  :label="dict.label"
-                  :value="dict.value"
-                ></el-option>
-              </el-select>
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row>
-          <el-col :span="8">
             <el-form-item label="外协工单" prop="workorderCode">
               <el-input v-model="form.workorderCode" placeholder="请选择外协工单" >
                 <el-button slot="append" icon="el-icon-search" @click="handleWorkorderSelect"></el-button>
               </el-input>
             </el-form-item>
             <WorkorderSelect ref="woSelect" :workorder="workorder" @onSelected="onWorkorderSelected"></WorkorderSelect>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="供应商" prop="vendorCode">
-              <el-input v-model="form.vendorCode" readonly="readonly">
-              </el-input>
-            </el-form-item>
           </el-col>
           <el-col :span="8">
             <el-form-item label="供应商名称" >
@@ -226,38 +204,37 @@
         </el-row>
       </el-form>
       <el-divider v-if="form.issueId !=null" content-position="center">物料信息</el-divider>
-      <el-card shadow="always" v-if="form.issueId !=null" class="box-card">
+      <el-card shadow="always" v-if="form.issueId !=null && form.status =='PREPARE'" class="box-card">
         <Issueline ref="line" :issueId="form.issueId" :warehouseId="form.warehouseId" :locationId="form.locationId" :areaId="form.areaId" :optType="optType"></Issueline>
       </el-card>
+      <el-card shadow="always" v-if="form.issueId !=null && form.status !='PREPARE'" class="box-card">
+        <IssueDetail ref="detail" :issueId="form.issueId" :optType="optType"></IssueDetail>
+      </el-card>
       <div slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="submitForm" v-if="form.status =='PREPARE' && optType !='view' ">保 存</el-button>
-        <el-button @click="cancel">取 消</el-button>
+        <el-button type="primary" @click="saveForm" v-if="form.status =='PREPARE' && optType !='view' ">保 存</el-button>
+        <el-button type="warning" @click="submitToStock" v-if="form.status =='PREPARE' && form.issueId !=null && optType !='view' ">提 交</el-button>
+        <el-button type="warning" @click="submitToExecute" v-if="form.status =='APPROVING' && form.issueId !=null && optType !='view' ">提 交</el-button>
+        <el-button type="danger" @click="cancel"  v-if="form.status !='PREPARE' && form.status !='FINISHED' && optType !='view' " >取 消</el-button>
+        <el-button @click="close">关 闭</el-button>
       </div>
     </el-dialog>
   </div>
 </template>
 
 <script>
-import { listOutsourceissue, getOutsourceissue, delOutsourceissue, addOutsourceissue, updateOutsourceissue, execute } from "@/api/mes/wm/outsourceissue";
+import { listOutsourceissue, getOutsourceissue, checkQuantity, delOutsourceissue, addOutsourceissue, updateOutsourceissue, execute } from "@/api/mes/wm/outsourceissue";
 import WorkorderSelect from "@/components/workorderSelect/single.vue"
-import {getTreeList} from "@/api/mes/wm/warehouse"
 import {genCode} from "@/api/system/autocode/rule"
 import Issueline from "./line.vue";
+import IssueDetail from './detail.vue'
 export default {
   name: "Outsourceissue",
-  dicts: ['mes_order_status'],
-  components: {Issueline,WorkorderSelect},
+  dicts: ['mes_outsource_issue_status'],
+  components: {Issueline,IssueDetail,WorkorderSelect},
   data() {
     return {
       autoGenFlag:false,
       optType: undefined,
-      warehouseInfo:[],
-      warehouseOptions:[],
-      warehouseProps:{
-        multiple: false,
-        value: 'pId',
-        label: 'pName',
-      },
       // 遮罩层
       loading: true,
       // 选中数组
@@ -285,7 +262,7 @@ export default {
         issueCode: null,
         issueName: null,
         workorderId: null,
-        workorderCode: null,        vendorId: null,        vendorCode: null,        vendorName: null,        vendorNick: null,        warehouseId: null,        warehouseCode: null,        warehouseName: null,        locationId: null,        locationCode: null,        locationName: null,        areaId: null,        areaCode: null,        areaName: null,        issueDate: null,        status: null,      },
+        workorderCode: null,        vendorId: null,        vendorCode: null,        vendorName: null,        vendorNick: null,        issueDate: null,        status: null,      },
       // 表单参数
       form: {},
       // 表单校验
@@ -309,7 +286,6 @@ export default {
   },
   created() {
     this.getList();
-    this.getWarehouseList();
   },
   methods: {
     /** 查询外协领料单头列表 */
@@ -321,29 +297,8 @@ export default {
         this.loading = false;
       });
     },
-    getWarehouseList(){
-      getTreeList().then( response =>{
-        if(response.data){
-          this.warehouseOptions = response.data.filter((el) =>{
-              return el.warehouseCode.indexOf('VIR') == -1;
-          });;
-        }
-        this.warehouseOptions.map(w =>{
-          w.children.map(l =>{
-                  let lstr =JSON.stringify(l.children).replace(/locationId/g,'lId').replace(/areaId/g, 'pId').replace(/areaName/g,'pName');
-                  l.children = JSON.parse(lstr);
-          });
-
-          let wstr = JSON.stringify(w.children).replace(/warehouseId/g,'wId').replace(/locationId/g, 'pId').replace(/locationName/g,'pName');
-          w.children =  JSON.parse(wstr);
-
-        });
-        let ostr=JSON.stringify(this.warehouseOptions).replace(/warehouseId/g,'pId').replace(/warehouseName/g, 'pName');
-        this.warehouseOptions = JSON.parse(ostr);
-      });
-    },
-    // 取消按钮
-    cancel() {
+    // 关闭按钮
+    close() {
       this.open = false;
       this.reset();
     },
@@ -359,15 +314,6 @@ export default {
         vendorCode: null,
         vendorName: null,
         vendorNick: null,
-        warehouseId: null,
-        warehouseCode: null,
-        warehouseName: null,
-        locationId: null,
-        locationCode: null,
-        locationName: null,
-        areaId: null,
-        areaCode: null,
-        areaName: null,
         issueDate: new Date(),
         status: "PREPARE",
         remark: null,
@@ -417,8 +363,23 @@ export default {
         this.optType = "edit";
       });
     },
-    /** 提交按钮 */
-    submitForm() {
+
+    /**
+     * 拣货按钮操作
+     */
+     handleStocking(row){
+      this.reset();
+      const issueId = row.issueId || this.ids
+      getOutsourceissue(issueId).then(response => {
+        this.form = response.data;
+        this.open = true;
+        this.title = "领料单拣货";
+        this.optType = "edit";
+      });
+    },
+
+    /** 保存按钮 */
+    saveForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
           if (this.form.issueId != null) {
@@ -437,6 +398,57 @@ export default {
         }
       });
     },
+
+    //提交按钮(提交到待上架状态)
+    submitToStock(){
+      this.$refs["form"].validate(valid => {
+        if (valid) {
+          this.form.status = 'APPROVING';
+          updateOutsourceissue(this.form).then(response => {
+            this.$modal.msgSuccess("提交成功");
+            this.open = false;
+            this.getList();
+          } 
+         ).catch(() => {
+            this.form.status = 'PREPARE';
+         });;          
+        }
+      });
+
+    },
+
+    submitToExecute(){
+      let that = this;
+      checkQuantity(this.form.issueId).then( response =>{
+        if(response.data){
+            that.form.status = 'APPROVED';
+            updateOutsourceissue(that.form).then(response => {
+              that.$modal.msgSuccess("提交成功");
+              that.open = false;
+              that.getList();
+            } 
+            ).catch(() => {
+              that.form.status = 'APPROVING';
+            });    
+          }else{
+            this.$modal.confirm('领料数量与拣货数量不一致，确认提交?').then(function() {
+              that.form.status = 'APPROVED';
+              updateOutsourceissue(that.form).then(response => {
+                that.$modal.msgSuccess("提交成功");
+                that.open = false;
+                that.getList();
+              } 
+              ).catch(() => {
+                that.form.status = 'APPROVING';
+              });    
+            }).catch(() => {
+
+            });
+          }
+        }
+      );   
+    },
+
     /** 删除按钮操作 */
     handleDelete(row) {
       const issueIds = row.issueId || this.ids;
@@ -453,14 +465,29 @@ export default {
       const issueIds = row.issueId
       getOutsourceissue(issueIds).then(response => {
         this.form = response.data;
-        this.warehouseInfo[0] = response.data.warehouseId;
-        this.warehouseInfo[1] = response.data.locationId;
-        this.warehouseInfo[2] = response.data.areaId;
         this.open = true;
         this.title = "查看外协发料单信息";
         this.optType = "view";
       });
     },
+    //取消
+    cancel(){
+      let that = this;
+      this.$modal.confirm('确认撤销领料单？').then(function() {        
+        const oldStatus = that.form.status;
+        that.form.status = 'CANCELED';
+          updateOutsourceissue(that.form).then(response => {
+            that.$modal.msgSuccess("撤销成功");
+            that.open = false;
+            that.getList();
+          } 
+          ).catch(() => {
+            that.form.status = oldStatus;
+          });
+          return true;
+      }).catch(() => {});
+    },
+
     //执行发料
     handleExecute(row){
       const issueIds = row.issueId || this.ids;

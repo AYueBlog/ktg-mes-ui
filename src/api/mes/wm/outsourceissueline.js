@@ -17,6 +17,15 @@ export function getOutsourceissueline(lineId) {
   })
 }
 
+// 查询生产领料单行列表（带明细）
+export function listWithDetail(query) {
+  return request({
+    url: '/mes/wm/outsourceissueline/listWithDetail',
+    method: 'get',
+    params: query
+  })
+}
+
 // 新增外协领料单行
 export function addOutsourceissueline(data) {
   return request({
