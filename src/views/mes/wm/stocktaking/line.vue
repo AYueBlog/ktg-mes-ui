@@ -36,7 +36,7 @@
       </el-form-item>
     </el-form>
 
-    <el-row :gutter="10" class="mb8">
+    <el-row :gutter="10" v-if="optType !='view'" class="mb8">
       <el-col :span="1.5">
         <el-button
           type="primary"
@@ -72,7 +72,6 @@
       <el-table-column label="仓库" align="center" prop="warehouseName" />
       <el-table-column label="库区" align="center" prop="locationName" />
       <el-table-column label="库位" align="center" prop="areaName" />
-      <el-table-column label="盘点状态" v-if="optType == 'view'" align="center" prop="takingStatus" />
       <el-table-column label="操作" align="center" v-if="optType !== 'view'" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -103,6 +102,7 @@ import stockSelect from "@/components/stockSelect/multi.vue";
 export default {
   name: "Stocktakingline",
   components: { stockSelect },
+  dicts: ['mes_stock_taking_result_status'],
   props:{
     optType: null,
     takingId: null,
@@ -166,7 +166,7 @@ export default {
     // 表单重置
     reset() {
       this.form = {
-        lineId: null,        takingId: null,        materialStockId: null,        itemId: null,        itemCode: null,        itemName: null,        specification: null,        unitOfMeasure: null,        unitName: null,        quantity: null,        takingQuantity: null,        warehouseId: null,        warehouseCode: null,        warehouseName: null,        locationId: null,        locationCode: null,        locationName: null,        areaId: null,        areaCode: null,        areaName: null,        takingStatus: "0",        remark: null,        attr1: null,        attr2: null,        attr3: null,        attr4: null,        createBy: null,        createTime: null,        updateBy: null,        updateTime: null      };
+        lineId: null,        takingId: null,        materialStockId: null,        itemId: null,        itemCode: null,        itemName: null,        specification: null,        unitOfMeasure: null,        unitName: null,        quantity: null,        takingQuantity: null,        warehouseId: null,        warehouseCode: null,        warehouseName: null,        locationId: null,        locationCode: null,        locationName: null,        areaId: null,        areaCode: null,        areaName: null,        takingStatus: "NORMAL",        remark: null,        attr1: null,        attr2: null,        attr3: null,        attr4: null,        createBy: null,        createTime: null,        updateBy: null,        updateTime: null      };
       this.resetForm("form");
     },
     /** 搜索按钮操作 */

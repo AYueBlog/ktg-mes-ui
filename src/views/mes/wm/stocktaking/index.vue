@@ -385,7 +385,20 @@ export default {
       this.reset();
       this.open = true;
       this.title = "添加库存盘点任务";
+      this.optType = 'add';
     },
+
+    handleView(row){
+      this.reset();
+      const takingId = row.takingId || this.ids
+      getStocktaking(takingId).then(response => {
+        this.form = response.data;
+        this.open = true;
+        this.title = "修改库存盘点任务";
+        this.optType = 'view';
+      });
+    },
+
     /** 修改按钮操作 */
     handleUpdate(row) {
       this.reset();
@@ -394,6 +407,7 @@ export default {
         this.form = response.data;
         this.open = true;
         this.title = "修改库存盘点任务";
+        this.optType = 'edit';
       });
     },
     /** 提交按钮 */
