@@ -43,27 +43,19 @@
       <el-table-column label="规格型号" align="center" prop="specification" />
       <el-table-column label="单位" align="center" prop="unitName" />
       <el-table-column label="入库数量" align="center" prop="quantityRecived" />
-      <el-table-column label="批次号" width="100" align="center" prop="batchCode" />
-      <el-table-column label="仓库" width="100" align="center" prop="warehouseName" />
-      <el-table-column label="库区" width="100" align="center" prop="locationName" />
-      <el-table-column label="库位" align="center" prop="areaName" />
-      <el-table-column label="有效期" align="center" prop="expireDate" width="180">
-        <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.expireDate, '{y}-{m}-{d}') }}</span>
-        </template>
-      </el-table-column>
+      <el-table-column label="批次号" width="150" align="center" prop="batchCode" />
       <el-table-column label="是否检验" align="center" prop="iqcCheck">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.sys_yes_no" :value="scope.row.iqcCheck"/>
         </template>
       </el-table-column>
-      <el-table-column label="检验单编号" width="120" align="center" prop="iqcCode" />
       <el-table-column label="操作" width="100" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
             size="mini"
             type="text"
             icon="el-icon-edit"
+            v-if="optType != 'view'"
             @click="handleUpdate(scope.row)"
             v-hasPermi="['mes:wm:oursourcerecpt:edit']"
           >修改</el-button>
@@ -71,6 +63,7 @@
             size="mini"
             type="text"
             icon="el-icon-delete"
+            v-if="optType != 'view'"
             @click="handleDelete(scope.row)"
             v-hasPermi="['mes:wm:oursourcerecpt:remove']"
           >删除</el-button>
@@ -111,13 +104,13 @@
         </el-row>
         <el-row>
           <el-col :span="8">
-            <el-form-item label="入库数量" prop="quantityRecived">
-              <el-input-number :min="0.01" :max="99999999" v-model="form.quantityRecived" placeholder="请输入入库数量" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="入库批次号" prop="batchCode">
-              <el-input v-model="form.batchCode" placeholder="请输入入库批次号" />
+            <el-form-item label="生产日期期" prop="produceDate">
+              <el-date-picker clearable
+                v-model="form.produceDate"
+                type="date"
+                value-format="yyyy-MM-dd"
+                placeholder="请选择生产日期">
+              </el-date-picker>
             </el-form-item>
           </el-col>
           <el-col :span="8">
@@ -130,16 +123,21 @@
               </el-date-picker>
             </el-form-item>
           </el-col>
+          <el-col :span="8">
+            <el-form-item label="生产批号" prop="lotNumber">
+              <el-input v-model="form.lotNumber" placeholder="请输入生产批号" />
+            </el-form-item>
+          </el-col>
         </el-row>
         <el-row>
           <el-col :span="8">
-            <el-form-item label="入库仓库" prop="warehouseId">
-              <el-cascader v-model="warehouseInfo"
-                :options="warehouseOptions"
-                :props="warehouseProps"
-                @change="handleWarehouseChanged"
-              >
-              </el-cascader>
+            <el-form-item label="入库数量" prop="quantityRecived">
+              <el-input-number :min="0" :max="99999999" v-model="form.quantityRecived" placeholder="请输入入库数量" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="批次号" prop="batchCode">
+              <el-input v-model="form.batchCode" readonly="readonly" placeholder="系统自动生成" />
             </el-form-item>
           </el-col>
           <el-col :span="8">
@@ -161,14 +159,6 @@
               </el-radio-group>
             </el-form-item>
           </el-col>
-          <el-col :span ="8">
-            <el-form-item v-if="form.iqcCheck == 'Y'" label="来料检验单" prop="iqcCode">
-              <el-input v-model="form.iqcCode" readonly="readonly" placeholder="请选择来料检验单" >
-                <el-button slot="append" @click="handleSelectIqc" icon="el-icon-search"></el-button>
-              </el-input>
-              <IqcSelect ref="iqcSelect" @onSelected="onIqcSelected"></IqcSelect>
-            </el-form-item>
-          </el-col>
         </el-row>
         <el-row>
           <el-col :span="24">
@@ -187,30 +177,20 @@
 </template>
 
 <script>
-import { listOursourcerecptline, getOursourcerecptline, delOursourcerecptline, addOursourcerecptline, updateOursourcerecptline } from "@/api/mes/wm/oursourcerecptline";
+import { listOursourcerecptline, getOursourcerecptline, delOursourcerecptline, addOursourcerecptline, updateOursourcerecptline } from "@/api/mes/wm/outsourcerecptline";
 import ItemSelect  from "@/components/itemSelect/single.vue";
 import IqcSelect from "@/components/iqcSelect/single.vue";
 import {getTreeList} from "@/api/mes/wm/warehouse"
 export default {
   name: "Oursourcerecptline",
-  dicts: ['sys_yes_no'],
+  dicts: ['sys_yes_no','mes_quality_status'],
   components :{ItemSelect,IqcSelect},
   props:{
     recptId: null,
-    optType: null,
-    warehouseId: null,
-    locationId: null,
-    areaId: null
+    optType: null
   },
   data() {
     return {
-      warehouseInfo:[],
-      warehouseOptions:[],
-      warehouseProps:{
-        multiple: false,
-        value: 'pId',
-        label: 'pName',
-      },
       // 遮罩层
       loading: true,
       // 选中数组
@@ -241,15 +221,6 @@ export default {
         unitOfMeasure: null,
         quantityRecived: null,
         batchCode: null,
-        warehouseId: null,
-        warehouseCode: null,
-        warehouseName: null,
-        locationId: null,
-        locationCode: null,
-        locationName: null,
-        areaId: null,
-        areaCode: null,
-        areaName: null,
         expireDate: null,
       },
       // 表单参数
@@ -262,9 +233,6 @@ export default {
         quantityRecived: [
           { required: true, message: "入库数量不能为空", trigger: "blur" }
         ],
-        warehouseId:[
-          { required: true, message: "请选择入库的仓库" }
-        ],
         remark: [
           { max: 250, message: "字段过长", trigger: "blur" }
         ]
@@ -273,7 +241,6 @@ export default {
   },
   created() {
     this.getList();
-    this.getWarehouseList();
   },
   methods: {
     /** 查询外协入库单行列表 */
@@ -284,37 +251,6 @@ export default {
         this.total = response.total;
         this.loading = false;
       });
-    },
-    getWarehouseList(){
-      getTreeList().then( response =>{
-        if(response.data){
-          this.warehouseOptions = response.data.filter((el) =>{
-              return el.warehouseCode.indexOf('VIR') == -1;
-          });;
-        }
-        this.warehouseOptions.map(w =>{
-          debugger;
-          w.children.map(l =>{
-                  let lstr =JSON.stringify(l.children).replace(/locationId/g,'lId').replace(/areaId/g, 'pId').replace(/areaName/g,'pName');
-                  l.children = JSON.parse(lstr);
-          });
-
-          let wstr = JSON.stringify(w.children).replace(/warehouseId/g,'wId').replace(/locationId/g, 'pId').replace(/locationName/g,'pName');
-          w.children =  JSON.parse(wstr);
-
-        });
-        let ostr=JSON.stringify(this.warehouseOptions).replace(/warehouseId/g,'pId').replace(/warehouseName/g, 'pName');
-        this.warehouseOptions = JSON.parse(ostr);
-        debugger;
-      });
-    },
-    //选择仓库、库区、库位
-    handleWarehouseChanged(obj){
-      if(obj !=null){
-        this.form.warehouseId = obj[0];
-        this.form.locationId = obj[1];
-        this.form.areaId = obj[2];
-      }
     },
     // 取消按钮
     cancel() {
@@ -331,19 +267,14 @@ export default {
         itemName: null,
         specification: null,
         unitOfMeasure: null,
+        unitName: null,
         quantityRecived: null,
+        batchId: null,
         batchCode: null,
-        warehouseId: this.warehouseId,
-        warehouseCode: null,
-        warehouseName: null,
-        locationId: this.locationId,
-        locationCode: null,
-        locationName: null,
-        areaId: this.areaId,
-        areaCode: null,
-        areaName: null,
         expireDate: null,
-        iqcCheck: 'N',
+        produceDate: null,
+        lotNumber: null,
+        iqcCheck: 'Y',
         iqcId: null,
         iqcCode: null,
         remark: null,

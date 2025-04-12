@@ -17,6 +17,17 @@ export function getOursourcerecptline(lineId) {
   })
 }
 
+
+// 查询外协入库单行列表（带明细）
+export function listWithDetail(query) {
+  return request({
+    url: '/mes/wm/oursourcerecptline/listWithDetail',
+    method: 'get',
+    params: query
+  })
+}
+
+
 // 新增外协入库单行
 export function addOursourcerecptline(data) {
   return request({

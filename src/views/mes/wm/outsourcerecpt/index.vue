@@ -100,7 +100,7 @@
       </el-table-column>
       <el-table-column label="单据状态" align="center" prop="status">
         <template slot-scope="scope">
-          <dict-tag :options="dict.type.mes_order_status" :value="scope.row.status"/>
+          <dict-tag :options="dict.type.mes_outsource_recpt_status" :value="scope.row.status"/>
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
@@ -109,10 +109,18 @@
             size="mini"
             type="text"
             icon="el-icon-video-play"
-            v-if="scope.row.status =='PREPARE'"
+            v-if="scope.row.status =='UNEXECUTE'"
             @click="handleExecute(scope.row)"
             v-hasPermi="['mes:wm:outsourcerecpt:edit']"
-          >执行入库</el-button>
+          >执行退料</el-button>
+          <el-button
+            size="mini"
+            type="text"
+            icon="el-icon-shopping-cart-full"
+            v-if="scope.row.status =='UNSTOCK'"
+            @click="handleStocking(scope.row)"
+            v-hasPermi="['mes:wm:outsourcerecpt:edit']"
+          >执行上架</el-button>   
           <el-button
             size="mini"
             type="text"
@@ -167,16 +175,6 @@
         </el-row>
         <el-row>
           <el-col :span="8">
-            <el-form-item label="入库日期" prop="recptDate">
-              <el-date-picker clearable
-                v-model="form.recptDate"
-                type="date"
-                value-format="yyyy-MM-dd"
-                placeholder="请选择入库日期">
-              </el-date-picker>
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
             <el-form-item label="外协工单" prop="workorderCode">
               <el-input v-model="form.workorderCode" placeholder="请选择外协工单" >
                 <el-button slot="append" icon="el-icon-search" @click="handleWorkorderSelect"></el-button>
@@ -185,42 +183,20 @@
             <WorkorderSelect ref="woSelect" :workorder="workorder" @onSelected="onWorkorderSelected"></WorkorderSelect>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="单据状态" prop="status">
-              <el-select v-model="form.status" disabled placeholder="请选择单据状态">
-                <el-option
-                  v-for="dict in dict.type.mes_order_status"
-                  :key="dict.value"
-                  :label="dict.label"
-                  :value="dict.value"
-                ></el-option>
-              </el-select>
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row>
-          <el-col :span="8">
-            <el-form-item label="采购订单号" prop="poCode">
-              <el-input v-model="form.poCode" placeholder="请输入采购订单号" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
             <el-form-item label="供应商" prop="vendorName">
               <el-input v-model="form.vendorName" readonly="readonly">
               </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="入库仓库">
-              <el-cascader v-model="warehouseInfo"
-                :options="warehouseOptions"
-                :props="warehouseProps"
-                @change="handleWarehouseChanged"
-              >
-              </el-cascader>
+            <el-form-item label="入库日期" prop="recptDate">
+              <el-date-picker clearable
+                v-model="form.recptDate"
+                type="date"
+                value-format="yyyy-MM-dd"
+                placeholder="请选择入库日期">
+              </el-date-picker>
             </el-form-item>
-          </el-col>
-          <el-col :span="8">
-
           </el-col>
         </el-row>
         <el-row>
@@ -232,12 +208,18 @@
         </el-row>
       </el-form>
       <el-divider v-if="form.recptId !=null" content-position="center">物料信息</el-divider>
-        <el-card shadow="always" v-if="form.recptId !=null" class="box-card">
-          <Itemrecptline ref=line :recptId="form.recptId" :warehouseId="form.warehouseId" :locationId="form.locationId" :areaId="form.areaId" :optType="optType"></Itemrecptline>
+        <el-card shadow="always" v-if="form.recptId !=null && form.status == 'PREPARE'" class="box-card">
+          <Itemrecptline ref=line :recptId="form.recptId"  :optType="optType"></Itemrecptline>
+        </el-card>
+        <el-card shadow="always" v-if="form.recptId !=null && form.status != 'PREPARE'" class="box-card">
+          <ItemrecptDetail ref=line :recptId="form.recptId" :status="form.status"  :optType="optType"></ItemrecptDetail>
         </el-card>
       <div slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="submitForm" v-if="form.status =='PREPARE' && optType !='view' ">保 存</el-button>
-        <el-button @click="cancel">取 消</el-button>
+        <el-button type="primary" @click="saveForm" v-if="form.status =='PREPARE' && optType !='view' ">保 存</el-button>
+        <el-button type="warning" @click="submitToStock" v-if="form.status =='PREPARE' && form.recptId !=null && optType !='view' ">提 交</el-button>
+        <el-button type="warning" @click="submitToExecute" v-if="form.status =='UNSTOCK' && form.recptId !=null && optType !='view' ">提 交</el-button>        
+        <el-button type="danger" @click="cancel"  v-if="form.status !='PREPARE' && form.status !='FINISHED' && optType !='view' " >取 消</el-button>
+        <el-button @click="close">关 闭</el-button>
       </div>
     </el-dialog>
   </div>
@@ -245,27 +227,19 @@
 
 <script>
 import { listOutsourcerecpt, getOutsourcerecpt, delOutsourcerecpt, addOutsourcerecpt, updateOutsourcerecpt, execute } from "@/api/mes/wm/outsourcerecpt";
-import {getTreeList} from "@/api/mes/wm/warehouse"
 import {genCode} from "@/api/system/autocode/rule"
 import WorkorderSelect from "@/components/workorderSelect/single.vue"
-import IqcSelect from "@/components/iqcSelect/single.vue";
 import Itemrecptline from "./line.vue";
+import ItemrecptDetail from './detail.vue';
 export default {
   name: "Outsourcerecpt",
-  dicts:['mes_order_status'],
-  components :{WorkorderSelect,IqcSelect,Itemrecptline},
+  dicts:['mes_outsource_recpt_status'],
+  components :{WorkorderSelect,Itemrecptline,ItemrecptDetail},
   data() {
     return {
       //自动生成编码
       autoGenFlag:false,
       optType: undefined,
-      warehouseInfo:[],
-      warehouseOptions:[],
-      warehouseProps:{
-        multiple: false,
-        value: 'pId',
-        label: 'pName',
-      },
       // 遮罩层
       loading: true,
       // 选中数组
@@ -290,7 +264,7 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        recptCode: null,        recptName: null,        iqcId: null,        iqcCode: null,        workorderId: null,        workorderCode: null,        vendorId: null,        vendorCode: null,        vendorName: null,        vendorNick: null,        warehouseId: null,        warehouseCode: null,        warehouseName: null,        locationId: null,        locationCode: null,        locationName: null,        areaId: null,        areaCode: null,        areaName: null,        recptDate: null,        status: null,      },
+        recptCode: null,   recptName: null,   workorderId: null,        workorderCode: null,        vendorId: null,        vendorCode: null,        vendorName: null,        vendorNick: null,         recptDate: null,        status: null,      },
       // 表单参数
       form: {},
       // 表单校验
@@ -325,8 +299,8 @@ export default {
         this.loading = false;
       });
     },
-    // 取消按钮
-    cancel() {
+    // 关闭按钮
+    close() {
       this.open = false;
       this.reset();
     },
@@ -336,21 +310,13 @@ export default {
         recptId: null,
         recptCode: null,
         recptName: null,
-        iqcId: null,
-        iqcCode: null,
         workorderId: null,
         workorderCode: null,
         vendorId: null,
         vendorCode: null,
         vendorName: null,
         vendorNick: null,
-        warehouseId: null,
-        warehouseCode: null,
-        warehouseName: null,
-        locationId: null,
-        locationCode: null,
-        locationName: null,
-        areaId: null, areaCode: null, areaName: null, recptDate: new Date(),
+        recptDate: new Date(),
         status: "PREPARE", remark: null, attr1: null, attr2: null, attr3: null, attr4: null, createBy: null, createTime: null, updateBy: null, updateTime: null
       };
         this.autoGenFlag = false;
@@ -390,8 +356,21 @@ export default {
         this.optType = "edit";
       });
     },
-    /** 提交按钮 */
-    submitForm() {
+
+    handleStocking(row){
+      this.reset();
+      const recptId = row.recptId || this.ids
+      getOutsourcerecpt(recptId).then(response => {
+        this.form = response.data;
+        this.open = true;
+        this.title = "外协入库单上架";
+        this.optType = "edit";
+      });
+    },
+
+
+    /** 保存按钮 */
+    saveForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
           if (this.form.recptId != null) {
@@ -410,6 +389,70 @@ export default {
         }
       });
     },
+
+    //提交按钮(提交到待上架状态)
+    submitToStock(){
+      this.$refs["form"].validate(valid => {
+        if (valid) {
+          this.form.status = 'UNSTOCK';
+          updateOutsourcerecpt(this.form).then(response => {
+              this.$modal.msgSuccess("提交成功");
+              this.open = false;
+              this.getList();
+          } 
+         ).catch(() => {
+            this.form.status = 'PREPARE';
+         });;          
+        }
+      });
+    },
+
+       /**
+     * 提交到待执行退料状态
+     */
+    submitToExecute(){
+      let oldStatus = this.form.status;
+      this.form.status = 'UNEXECUTE';
+      updateOutsourcerecpt(this.form).then(response => {
+          this.$modal.msgSuccess("提交成功");
+          this.open = false;
+          this.getList();
+        } 
+        ).catch(() => {
+          this.form.status = oldStatus;
+        });;       
+    },
+
+    //执行入库
+    handleExecute(row){
+      const recptIds = row.recptId || this.ids;
+      this.$modal.confirm('确认执行入库？').then(function() {
+        return execute(recptIds)//执行入库
+      }).then(() => {
+        this.getList();
+        this.$modal.msgSuccess("入库成功");
+      }).catch(() => {});
+    },
+
+    //取消
+    cancel(){
+      let that = this;
+      this.$modal.confirm('确认撤销退料单？').then(function() {        
+        const oldStatus = that.form.status;
+        that.form.status = 'CANCELED';
+        updateOutsourcerecpt(that.form).then(response => {
+            that.$modal.msgSuccess("撤销成功");
+            that.open = false;
+            that.getList();
+          } 
+          ).catch(() => {
+            that.form.status = oldStatus;
+          });
+          return true;
+      }).catch(() => {});
+    },
+
+
     /** 删除按钮操作 */
     handleDelete(row) {
       const recptIds = row.recptId || this.ids;
@@ -426,24 +469,12 @@ export default {
       const recptIds = row.recptId
       getOutsourcerecpt(recptIds).then(response => {
         this.form = response.data;
-        this.warehouseInfo[0] = response.data.warehouseId;
-        this.warehouseInfo[1] = response.data.locationId;
-        this.warehouseInfo[2] = response.data.areaId;
         this.open = true;
         this.title = "查看外协入库单信息";
         this.optType = "view";
       });
     },
-    //执行入库
-    handleExecute(row){
-      const recptIds = row.recptId || this.ids;
-      this.$modal.confirm('确认执行入库？').then(function() {
-        return execute(recptIds)//执行入库
-      }).then(() => {
-        this.getList();
-        this.$modal.msgSuccess("入库成功");
-      }).catch(() => {});
-    },
+
     //选择生产工单
     handleWorkorderSelect(){
       this.$refs.woSelect.handleOpen(this.form.workorderId)
