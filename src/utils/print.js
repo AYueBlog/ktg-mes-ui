@@ -1,10 +1,6 @@
 import { Message } from "element-ui";
 import {getDefaultPrinter} from "../api/print/printerconfig";
 
-export const PRINT_DICT = {
-  PRINT_CLIENT_IP: "192.168.1.20:17521",
-  PRINT_CLIENT_TOKEN: "123456",
-}
 
 /**
  * 直接打印（使用Hiprint客户端打印）
@@ -22,12 +18,10 @@ export function print(printTemplate, printData, hiprintTemplate) {
         const client = JSON.parse(localStorage.getItem("defaultClient"))
         getDefaultPrinter(client.clientId).then(res => {
           if (res.code == 200) {
-            console.log(res.data)
-            // hiprintTemplate.print2(printData, {printer: res.data.printerName, title: 'hiprint测试打印'});
+            hiprintTemplate.print2(printData, {printer: res.data.printerName, title: 'hiprint测试打印'});
             Message.success("打印成功")
           }
         }).catch(err => {
-          Message.error("没有设置默认打印机")
         })
         return
       }

@@ -155,6 +155,14 @@ export default {
         const key = 'defaultClient'
         const value = JSON.stringify(this.client)
         localStorage.setItem(key, value)
+        if(!hiprint.hiwebSocket.opened){
+          hiprint.setConfig()
+          if (this.client.clientToken) {
+            hiprint.hiwebSocket.setHost(this.client.clientIp + ":" + this.client.clientPort, this.client.clientToken)
+          } else {
+            hiprint.hiwebSocket.setHost(this.client.clientIp + ":" + this.client.clientPort)
+          }
+        }
       }
       this.$refs.loginForm.validate(valid => {
         if (valid) {

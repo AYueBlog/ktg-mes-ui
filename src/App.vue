@@ -5,7 +5,6 @@
 </template>
 
 <script>
-import { PRINT_DICT } from '@/utils/print'
 export default  {
   name:  'App',
     metaInfo() {
@@ -16,11 +15,5 @@ export default  {
             }
         }
     },
-  async created() {
-    if(!hiprint.hiwebSocket.opened){
-      hiprint.setConfig()
-      hiprint.hiwebSocket.setHost(PRINT_DICT.PRINT_CLIENT_IP, PRINT_DICT.PRINT_CLIENT_TOKEN)
-    }
-  }
 }
 </script>
