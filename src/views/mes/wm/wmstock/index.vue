@@ -115,7 +115,14 @@
         <el-table-column label="批次号" width="150px" align="center" prop="batchCode" :show-overflow-tooltip="true"/>
         <el-table-column label="仓库" align="center" prop="warehouseName" />
         <el-table-column label="库区" align="center" prop="locationName" />
-        <el-table-column label="库位" align="center" prop="areaName" />
+        <el-table-column label="库位" align="center" prop="areaName" >
+          <template slot-scope="scope">
+          <el-button
+            type="text"
+            @click="handleAreaClick(scope.row)"
+          >{{scope.row.areaName}}</el-button>
+        </template>
+        </el-table-column>
         <el-table-column label="入库日期" align="center" prop="recptDate" width="120">
           <template slot-scope="scope">
             <span>{{ parseTime(scope.row.recptDate, '{y}-{m}-{d}') }}</span>
@@ -144,18 +151,114 @@
       />
       </el-col>
     </el-row>
+
+ <!-- 添加或修改库位设置对话框 -->
+ <el-dialog title="储位详情" :visible.sync="open" width="960px" append-to-body>
+      <el-form ref="form" :model="form" :rules="rules" label-width="120px">
+        <el-row>
+          <el-col :span="14">
+            <el-row>
+              <el-col :span="16">
+                <el-form-item label="库位编码" prop="areaCode">
+                  <el-input v-model="form.areaCode" readonly="readonly" maxlength="64"/>
+                </el-form-item>
+              </el-col>
+              <el-col :span="8">
+
+              </el-col>
+            </el-row>
+            <el-row>
+              <el-col :span="24">
+                <el-form-item label="库位名称" prop="areaName">
+                  <el-input v-model="form.areaName" readonly="readonly" maxlength="255"/>
+                </el-form-item>
+              </el-col>
+            </el-row>
+            <el-row>
+              <el-col :span="12">
+                <el-form-item label="面积" prop="area">
+                  <el-input-number :min="0" :max="99999999" :step="1" :percision="2" v-model="form.area" readonly="readonly" />
+                </el-form-item>
+              </el-col>
+              <el-col :span="12">
+                <el-form-item label="最大载重量" prop="maxLoa">
+                  <el-input-number v-model="form.maxLoa" :max="99999999" :step="1" :percision="2" readonly="readonly" />
+                </el-form-item>
+              </el-col>
+            </el-row>
+            <el-row>
+              <el-col :span="12">
+                <el-form-item label="允许产品混放" prop="productMixing">
+                  <el-radio-group v-model="form.productMixing">
+                    <el-radio
+                      v-for="dict in dict.type.sys_yes_no"
+                      :key="dict.value"
+                      :label="dict.value"
+                    >{{dict.label}}</el-radio>
+                  </el-radio-group>
+                </el-form-item>
+              </el-col>
+              <el-col :span="12">
+                <el-form-item label="允许批次混放" prop="batchMixing">
+                  <el-radio-group v-model="form.batchMixing">
+                    <el-radio
+                      v-for="dict in dict.type.sys_yes_no"
+                      :key="dict.value"
+                      :label="dict.value"
+                    >{{dict.label}}</el-radio>
+                  </el-radio-group>
+                </el-form-item>
+              </el-col>
+            </el-row>
+          </el-col>
+          <el-col :span="10">
+            <BarcodeImg :bussinessId="form.areaId" :bussinessCode="form.areaCode" barcodeType="AREA"></BarcodeImg>
+          </el-col>
+        </el-row>
+        <el-row>
+          <el-col :span="8">
+            <el-form-item label="库位位置X" prop="positionX">
+              <el-input-number :min="0" :max="99999999" :step="1" v-model="form.positionX" readonly="readonly" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="库位位置y" prop="positionY">
+              <el-input-number :min="0" :max="99999999" :step="1" v-model="form.positionY" readonly="readonly" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="库位位置z" prop="positionZ">
+              <el-input-number :min="0" :max="99999999" :step="1" v-model="form.positionZ" readonly="readonly" />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row>
+          <el-col :span="24">
+            <el-form-item label="备注" prop="remark">
+              <el-input v-model="form.remark" type="textarea" maxlength="500" readonly="readonly"/>
+            </el-form-item>
+          </el-col>
+        </el-row>
+      </el-form>
+      <div slot="footer" class="dialog-footer">
+        <el-button @click="closeArea">关 闭</el-button>
+      </div>
+    </el-dialog>
+
   </div>
 </template>
 
 <script>
-import { listWmstock, getWmstock, delWmstock, addWmstock, updateWmstock, changeFrozenState } from "@/api/mes/wm/wmstock";
+import { listWmstock, changeFrozenState } from "@/api/mes/wm/wmstock";
+import { getArea } from "@/api/mes/wm/area";
 import { treeselect } from "@/api/mes/md/itemtype";
+import BarcodeImg from "@/components/barcodeImg/index.vue"
 import Treeselect from "@riophae/vue-treeselect";
 import "@riophae/vue-treeselect/dist/vue-treeselect.css";
 export default {
   name: "Wmstock",
   dicts: ['sys_yes_no'],
-  components: { Treeselect },
+  components: { Treeselect, BarcodeImg },
   data() {
     return {
       // 遮罩层
@@ -265,6 +368,52 @@ export default {
     handleNodeClick(data) {
       this.queryParams.itemTypeId = data.id;
       this.handleQuery();
+    },
+    //批次点击事件
+    handleBatchClick(row){
+
+    },
+    // 表单重置
+    reset() {
+      this.form = {
+        areaId: null,
+        areaCode: null,
+        areaName: null,
+        locationId: null,
+        area: null,
+        maxLoa: null,
+        productMixing: 'N',
+        batchMixing: 'N',
+        positionX: null,
+        positionY: null,
+        positionZ: null,
+        enableFlag: 'Y',
+        remark: null,
+        attr1: null,
+        attr2: null,
+        attr3: null,
+        attr4: null,
+        createBy: null,
+        createTime: null,
+        updateBy: null,
+        updateTime: null
+      };
+      this.resetForm("form");
+    },
+    //库位点击事件
+    handleAreaClick(row){
+      this.reset();
+      const areaId = row.areaId || this.ids
+      getArea(areaId).then(response => {
+        this.form = response.data;
+        this.open = true;
+        this.$nextTick(()=>{
+          this.$refs.barcodeImg.getBarcode();
+        })
+      });
+    },
+    closeArea(){
+      this.open = false;
     },
     /** 搜索按钮操作 */
     handleQuery() {
