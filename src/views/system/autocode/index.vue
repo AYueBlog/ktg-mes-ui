@@ -1,19 +1,19 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="规则名称" prop="ruleName">
+      <el-form-item label="规则编码" prop="ruleCode">
         <el-input
-          v-model="queryParams.ruleName"
-          placeholder="请输入规则名称"
+          v-model="queryParams.ruleCode"
+          placeholder="请输入规则编码"
           clearable
           style="width: 240px"
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="规则编码" prop="ruleCode">
+      <el-form-item label="规则名称" prop="ruleName">
         <el-input
-          v-model="queryParams.ruleCode"
-          placeholder="请输入规则编码"
+          v-model="queryParams.ruleName"
+          placeholder="请输入规则名称"
           clearable
           style="width: 240px"
           @keyup.enter.native="handleQuery"
@@ -78,7 +78,7 @@
 
     <el-table v-loading="loading" :data="ruleList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="规则编号" align="center" width="210px" prop="ruleCode" >
+      <el-table-column label="规则编码" align="center" width="210px" prop="ruleCode" >
           <template slot-scope="scope">
           <router-link :to="'/system/autocodePart/index/' + scope.row.ruleId" class="link-type">
             <span>{{ scope.row.ruleCode }}</span>
