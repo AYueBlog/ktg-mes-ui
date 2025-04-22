@@ -149,7 +149,7 @@
       </el-form>
 
       <el-divider content-position="center" v-if="form.clientId !=null">打印机配置</el-divider>
-      <PrintConfig ref="printConfig" :optType="optType" :client="form"></PrintConfig>
+      <PrintConfig ref="printConfig" v-if="form.clientId !=null" :optType="optType" :client="form"></PrintConfig>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm" v-if="optType !='view'">确 定</el-button>
         <el-button @click="cancel">关 闭</el-button>
