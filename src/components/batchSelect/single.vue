@@ -270,6 +270,66 @@
         qualityStatus: null,
         lotNumber: null,
     },
+    watch:{
+        itemId(newVal){
+            this.queryParams.itemId = newVal;
+        },
+        itemCode(newVal){
+            this.queryParams.itemCode = newVal;
+        },
+        itemName(newVal){
+            this.queryParams.itemName = newVal;
+        },
+        vendorId(newVal){
+        this.queryParams.vendorId = newVal;
+        },
+        vendorCode(newVal){
+        this.queryParams.vendorCode = newVal;
+        },
+        vendorName(newVal){
+        this.queryParams.vendorName = newVal;
+        },
+        clientId(newVal){
+        this.queryParams.clientId = newVal;
+        },
+        clientCode(newVal){
+        this.queryParams.clientCode = newVal;
+        },
+        clientName(newVal){
+        this.queryParams.clientName = newVal;
+        },
+        poCode(newVal){
+        this.queryParams.poCode = newVal;
+        },
+        coCode(newVal){
+        this.queryParams.coCode = newVal;
+        },
+        workorderId(newVal){
+        this.queryParams.workorderId = newVal;
+        },
+        workorderCode(newVal){
+        this.queryParams.workorderCode = newVal;
+        },
+        taskId(newVal){
+        this.queryParams.taskId = newVal;
+        },
+        taskCode(newVal){
+        this.queryParams.taskCode = newVal;
+        },
+        workstationId(newVal){
+        this.queryParams.workstationId = newVal;
+        },
+        workstationCode(newVal){
+        this.queryParams.workstationCode = newVal;
+        },
+        toolId(newVal){
+        this.queryParams.toolId = newVal;
+        },
+        toolCode(newVal){
+        this.queryParams.toolCode = newVal;
+        },
+        
+    },
     data() {
       return {
         showFlag:false,
