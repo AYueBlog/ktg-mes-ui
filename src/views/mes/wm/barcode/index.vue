@@ -215,9 +215,8 @@
             </el-form-item>
           </el-col>
         </el-row>
-
-        <!--箱条码-->
-        <el-row v-if="form.barcodeType=='BOX'">
+        <!--包装码-->
+        <el-row v-if="form.barcodeType=='PACKAGE'">
           <el-col :span="12">
             <el-form-item label="装箱单号"  prop="packageCode">
               <el-input v-model="form.bussinessCode" readonly="readonly" placeholder="请选择装箱单" >
@@ -298,6 +297,58 @@
             </el-form-item>
           </el-col>
         </el-row>
+        <!-- 车间 -->
+        <el-row v-else-if="form.barcodeType=='WORKSHOP'">
+          <el-col :span="8">
+            <el-form-item label="车间编号" prop="bussinessId">
+              <el-select v-model="form.workshopId" @change="changeWorkshop" placeholder="请选择车间">
+                    <el-option
+                        v-for="item in workshopOptions"
+                        :key="item.workshopId"
+                        :label="item.workshopName"
+                        :value="item.workshopId"
+                    ></el-option>
+                  </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="16">
+            <el-form-item label="车间名称" prop="bussinessName">
+              <el-input v-model="form.bussinessName" readonly="readonly" ></el-input>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <!-- 设备 -->
+        <el-row v-else-if="form.barcodeType=='MACHINERY'">
+          <el-col :span="8">
+            <el-form-item label="设备编号" prop="bussinessCode">
+              <el-input v-model="form.bussinessCode" placeholder="请选择设备" >
+                <el-button slot="append" icon="el-icon-search" @click="handleMachinerySelect"></el-button>
+              </el-input>
+            </el-form-item>
+            <MachinerySelect ref="machinerySelect" @onSelected="onMachinerySelect"></MachinerySelect>
+          </el-col>
+          <el-col :span="16">
+            <el-form-item label="设备名称" prop="bussinessName">
+              <el-input v-model="form.bussinessName" readonly="readonly" ></el-input>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <!-- 流转卡 -->
+        <el-row v-else-if="form.barcodeType=='PROCARD'">
+          <el-col :span="8">
+            <el-form-item label="流转卡编号" prop="bussinessCode">
+              <el-input v-model="form.bussinessCode" placeholder="请选择流转卡" >
+                <el-button slot="append" icon="el-icon-search" @click="handleProcardSelect"></el-button>
+              </el-input>
+            </el-form-item>
+            <ProcardSelect ref="procardSelect" @onSelected="onProcardSelected"></ProcardSelect>
+          </el-col>
+          <el-col :span="16">
+            <el-form-item label="工单号" prop="bussinessName">
+              <el-input v-model="form.bussinessName" readonly="readonly" ></el-input>
+            </el-form-item>
+          </el-col>
+        </el-row>
         <!--根据不同的条码类型展示不同的业务内容选择 end-->
         <el-row>
           <el-col :span="24">
@@ -336,21 +387,23 @@
 
 <script>
 import { listBarcode, getBarcode, delBarcode, addBarcode, updateBarcode } from "@/api/mes/wm/barcode";
+import { listAllWorkshop } from "@/api/mes/md/workshop";
 import ItemSelect  from "@/components/itemSelect/single.vue";
 import VendorSelect from "@/components/vendorSelect/single.vue";
 import PackageSelectSingle from "@/components/package/single.vue";
 import WorkstationSelect from "@/components/workstationSelect/simpletableSingle.vue"
 import StockSelect from "@/components/stockSelect/single.vue"
 import BatchSelect from "@/components/batchSelect/single.vue";
+import MachinerySelect from "@/components/machinerySelect/single.vue";
+import ProcardSelect from "@/components/procardSelect/single.vue";
 import Barcodeconfig from "./config.vue"
 import BarcodeBatchPrint from "./batchprint.vue"
 import {getTreeList} from "@/api/mes/wm/warehouse"
-import { checkPermi } from "@/utils/permission.js";
 export default {
   name: "Barcode",
   dicts: ['mes_barcode_type','mes_barcode_formart','sys_yes_no'],
   components: {
-    ItemSelect,VendorSelect,PackageSelectSingle,Barcodeconfig,WorkstationSelect,StockSelect,BatchSelect,BarcodeBatchPrint
+    ItemSelect,VendorSelect,PackageSelectSingle,Barcodeconfig,WorkstationSelect,StockSelect,BatchSelect,MachinerySelect,ProcardSelect,BarcodeBatchPrint
   },
   data() {
     return {
@@ -361,6 +414,8 @@ export default {
         value: 'pId',
         label: 'pName',
       },
+      //车间选项
+      workshopOptions:[],
       optType: null,
       // 遮罩层
       loading: true,
@@ -416,6 +471,7 @@ export default {
   created() {
     this.getList();
     this.getWarehouseList();
+    this.getWorkshops();
   },
   methods: {
     /** 查询条码清单列表 */
@@ -436,7 +492,7 @@ export default {
     reset() {
       this.form = {
         barcodeId: null,
-        barcodeFormart: null,
+        barcodeFormart: 'QR_CODE',
         barcodeType: null,
         barcodeContent: null,
         bussinessId: null,
@@ -607,6 +663,7 @@ export default {
           this.form.barcodeContent= "".concat(this.form.barcodeType,'-',this.form.bussinessCode);
         }
     },
+
     /**
      * 选择库存
      */
@@ -623,7 +680,17 @@ export default {
           this.form.barcodeContent= "".concat(this.form.barcodeType,'-',this.form.bussinessId);
         }
      },
-
+     handleProcardSelect(){
+       this.$refs.procardSelect.showFlag = true;
+     },
+     onProcardSelected(obj){
+        if(obj != undefined && obj != null){
+          this.form.bussinessId = obj.cardId;
+          this.form.bussinessCode = obj.cardCode;
+          this.form.bussinessName = obj.workorderName;
+          this.form.barcodeContent= "".concat(this.form.barcodeType,'-',this.form.bussinessCode);
+        }
+      },
      /**批次选择  */
      handleBatchSelect(){
        this.$refs.batchSelect.showFlag = true;
@@ -633,6 +700,30 @@ export default {
           this.form.bussinessId = obj.batchId;
           this.form.bussinessCode = obj.batchCode;
           this.form.bussinessName = "".concat(obj.itemName,'|',obj.batchCode);
+          this.form.barcodeContent= "".concat(this.form.barcodeType,'-',this.form.bussinessCode);
+        }
+    },
+    getWorkshops(){
+      listAllWorkshop().then( response => {
+        this.workshopOptions =response.data;
+      });
+    },
+    //车间选择
+    changeWorkshop(val) {
+      const workshop = this.workshopOptions.filter(item => item.workshopId == val)
+      this.form.bussinessId = workshop[0].workshopId
+      this.form.bussinessName = workshop[0].workshopName
+      this.form.bussinessCode = workshop[0].workshopCode
+      this.form.barcodeContent = "".concat(this.form.barcodeType,'-',this.form.bussinessCode);
+    },
+    handleMachinerySelect(){
+      this.$refs.machinerySelect.showFlag = true;
+    },
+    onMachinerySelect(obj){
+      if(obj != undefined && obj != null){
+          this.form.bussinessId = obj.machineryId;
+          this.form.bussinessCode = obj.machineryCode;
+          this.form.bussinessName = obj.machineryName;
           this.form.barcodeContent= "".concat(this.form.barcodeType,'-',this.form.bussinessCode);
         }
     },
