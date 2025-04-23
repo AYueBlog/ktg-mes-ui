@@ -201,16 +201,10 @@
             </el-form-item>
           </el-col>
         </el-row>
-        <!--仓库-->
-        <el-row v-if="form.barcodeType=='WAREHOUSE'">
+        <!--储位-->
+        <el-row v-if="form.barcodeType=='AREA'">
           <el-col :span="24">
             <el-form-item label="储位" prop="warehouseId">
-              <!-- <el-cascader v-model="warehouseInfo"
-                :options="warehouseOptions"
-                :props="warehouseProps"
-                @change="handleWarehouseChanged"
-              >
-              </el-cascader> -->
               <el-cascader v-model="warehouseInfo"
                 ref="warehouseRef"
                 :options="warehouseOptions"
@@ -288,7 +282,22 @@
             </el-form-item>
           </el-col>
         </el-row>
-
+        <!-- 批次 -->
+        <el-row v-else-if="form.barcodeType=='BATCH'">
+          <el-col :span="8">
+            <el-form-item label="批次编号" prop="bussinessCode">
+              <el-input v-model="form.bussinessCode" placeholder="请选择批次" >
+                <el-button slot="append" icon="el-icon-search" @click="handleBatchSelect"></el-button>
+              </el-input>
+            </el-form-item>
+            <BatchSelect ref="batchSelect" @onSelected="onBatchSelected" ></BatchSelect>
+          </el-col>
+          <el-col :span="16">
+            <el-form-item label="批次内容" prop="bussinessName">
+              <el-input v-model="form.bussinessName" readonly="readonly" ></el-input>
+            </el-form-item>
+          </el-col>
+        </el-row>
         <!--根据不同的条码类型展示不同的业务内容选择 end-->
         <el-row>
           <el-col :span="24">
@@ -332,6 +341,7 @@ import VendorSelect from "@/components/vendorSelect/single.vue";
 import PackageSelectSingle from "@/components/package/single.vue";
 import WorkstationSelect from "@/components/workstationSelect/simpletableSingle.vue"
 import StockSelect from "@/components/stockSelect/single.vue"
+import BatchSelect from "@/components/batchSelect/single.vue";
 import Barcodeconfig from "./config.vue"
 import BarcodeBatchPrint from "./batchprint.vue"
 import {getTreeList} from "@/api/mes/wm/warehouse"
@@ -340,7 +350,7 @@ export default {
   name: "Barcode",
   dicts: ['mes_barcode_type','mes_barcode_formart','sys_yes_no'],
   components: {
-    ItemSelect,VendorSelect,PackageSelectSingle,Barcodeconfig,WorkstationSelect,StockSelect,BarcodeBatchPrint
+    ItemSelect,VendorSelect,PackageSelectSingle,Barcodeconfig,WorkstationSelect,StockSelect,BatchSelect,BarcodeBatchPrint
   },
   data() {
     return {
@@ -560,11 +570,9 @@ export default {
         });
         let ostr=JSON.stringify(this.warehouseOptions).replace(/warehouseId/g,'pId').replace(/warehouseName/g, 'pName');
         this.warehouseOptions = JSON.parse(ostr);
-        debugger;
       });
     },
     handleWarehouseChanged(obj){
-      debugger;
       const checkedNode = this.$refs['warehouseRef'].getCheckedNodes();
       if(obj !=null){
         this.form.bussinessId = checkedNode[0].data.pId;
@@ -615,6 +623,19 @@ export default {
           this.form.barcodeContent= "".concat(this.form.barcodeType,'-',this.form.bussinessId);
         }
      },
+
+     /**批次选择  */
+     handleBatchSelect(){
+       this.$refs.batchSelect.showFlag = true;
+     },
+     onBatchSelected(obj){
+        if(obj != undefined && obj != null){
+          this.form.bussinessId = obj.batchId;
+          this.form.bussinessCode = obj.batchCode;
+          this.form.bussinessName = "".concat(obj.itemName,'|',obj.batchCode);
+          this.form.barcodeContent= "".concat(this.form.barcodeType,'-',this.form.bussinessCode);
+        }
+    },
     handleConfig(){
       this.$refs.barcodeconfig.showFlag = true;
     },
