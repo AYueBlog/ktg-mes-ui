@@ -104,6 +104,7 @@
             size="mini"
             type="text"
             icon="el-icon-edit"
+            v-if="isEditable(scope.row)"
             @click="handleUpdate(scope.row)"
             v-hasPermi="['mes:wm:warehouse:edit']"
           >修改</el-button>
@@ -111,6 +112,7 @@
             size="mini"
             type="text"
             icon="el-icon-delete"
+            v-if="isEditable(scope.row)"
             @click="handleDelete(scope.row)"
             v-hasPermi="['mes:wm:warehouse:remove']"
           >删除</el-button>
@@ -320,6 +322,13 @@ export default {
       if (templateStatus) {
         print(printTemplate, printData, this.hiprintTemplate)
       }
+    },
+    isEditable(row){
+      //虚拟仓库不允许编辑和删除
+      if(row.warehouseCode.indexOf("VIRTUAL") > 0){
+        return false;
+      }
+      return true;
     },
     /** 查询仓库设置列表 */
     getList() {
