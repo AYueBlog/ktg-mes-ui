@@ -333,6 +333,22 @@
             </el-form-item>
           </el-col>
         </el-row>
+        <!-- 人员 -->
+        <el-row v-else-if="form.barcodeType=='USER'">
+          <el-col :span="8">
+            <el-form-item label="人员编号" prop="bussinessCode">
+              <el-input v-model="form.bussinessCode" placeholder="请选择人员" >
+                <el-button slot="append" icon="el-icon-search" @click="handleUserSelect"></el-button>
+              </el-input>
+            </el-form-item>
+            <UserSingleSelect ref="userSelect" @onSelected="onUserSelected"></UserSingleSelect>
+          </el-col>
+          <el-col :span="16">
+            <el-form-item label="人员名称" prop="bussinessName">
+              <el-input v-model="form.bussinessName" readonly="readonly" ></el-input>
+            </el-form-item>
+          </el-col>
+        </el-row>
         <!-- 流转卡 -->
         <el-row v-else-if="form.barcodeType=='PROCARD'">
           <el-col :span="8">
@@ -395,6 +411,7 @@ import WorkstationSelect from "@/components/workstationSelect/simpletableSingle.
 import StockSelect from "@/components/stockSelect/single.vue"
 import BatchSelect from "@/components/batchSelect/single.vue";
 import MachinerySelect from "@/components/machinerySelect/single.vue";
+import UserSingleSelect from "@/components/userSelect/single.vue"
 import ProcardSelect from "@/components/procardSelect/single.vue";
 import Barcodeconfig from "./config.vue"
 import BarcodeBatchPrint from "./batchprint.vue"
@@ -403,7 +420,8 @@ export default {
   name: "Barcode",
   dicts: ['mes_barcode_type','mes_barcode_formart','sys_yes_no'],
   components: {
-    ItemSelect,VendorSelect,PackageSelectSingle,Barcodeconfig,WorkstationSelect,StockSelect,BatchSelect,MachinerySelect,ProcardSelect,BarcodeBatchPrint
+    ItemSelect,VendorSelect,PackageSelectSingle,Barcodeconfig,WorkstationSelect,StockSelect,BatchSelect,MachinerySelect,
+    UserSingleSelect,ProcardSelect,BarcodeBatchPrint
   },
   data() {
     return {
@@ -724,6 +742,19 @@ export default {
           this.form.bussinessId = obj.machineryId;
           this.form.bussinessCode = obj.machineryCode;
           this.form.bussinessName = obj.machineryName;
+          this.form.barcodeContent= "".concat(this.form.barcodeType,'-',this.form.bussinessCode);
+        }
+    },
+    //点击人员选择按钮
+    handleUserSelect(){
+      this.$refs.userSelect.showFlag = true;
+    },
+    //人员选择返回
+    onUserSelected(obj){
+      if(obj != undefined && obj != null){
+          this.form.bussinessId = obj.userId;
+          this.form.bussinessCode = obj.userName;
+          this.form.bussinessName = obj.nickName;
           this.form.barcodeContent= "".concat(this.form.barcodeType,'-',this.form.bussinessCode);
         }
     },

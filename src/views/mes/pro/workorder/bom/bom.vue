@@ -32,7 +32,7 @@
             size="mini"
             type="text"
             icon="el-icon-edit"
-            v-if="scope.row.status == 'PREPARE'"
+            v-if="workorder.status == 'PREPARE'"
             @click="handleUpdate(scope.row)"
             v-hasPermi="['mes:pro:workorder:edit']"
           >修改</el-button>
@@ -57,8 +57,8 @@
     />
 
     <!-- 添加或修改生产工单BOM组成对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="80px">
+    <el-dialog :title="title" :visible.sync="open" width="960px" append-to-body>
+      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-form-item label="预计使用量" prop="quantity">
           <el-input v-model="form.quantity" placeholder="请输入预计使用量" />
         </el-form-item>
