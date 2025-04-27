@@ -528,7 +528,7 @@ export default {
     //自动生成编码
     handleAutoGenChange(autoGenFlag){
       if(autoGenFlag){
-        genCode('OUTSOURCE_ISSUE_CODE').then(response =>{
+        genCode('WM_OUTSOURCE_ISSUE_CODE').then(response =>{
           this.form.issueCode = response;
         });
       }else{

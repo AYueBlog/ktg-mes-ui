@@ -493,7 +493,7 @@ export default {
     //自动生成编码
     handleAutoGenChange(autoGenFlag){
       if(autoGenFlag){
-        genCode('OUTSOURCE_RECPT_CODE').then(response =>{
+        genCode('WM_OUTSOURCE_RECPT_CODE').then(response =>{
           this.form.recptCode = response;
         });
       }else{

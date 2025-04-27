@@ -36,7 +36,7 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="oursourcerecptlineList" @selection-change="handleSelectionChange">
+    <el-table v-loading="loading" :data="outsourcerecptlineList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="产品物料编码" width="120" align="center" prop="itemCode" />
       <el-table-column label="产品物料名称" width="150" align="center" prop="itemName" />
@@ -177,12 +177,12 @@
 </template>
 
 <script>
-import { listOursourcerecptline, getOursourcerecptline, delOursourcerecptline, addOursourcerecptline, updateOursourcerecptline } from "@/api/mes/wm/outsourcerecptline";
+import { listOutsourcerecptline, getOutsourcerecptline, delOutsourcerecptline, addOutsourcerecptline, updateOutsourcerecptline } from "@/api/mes/wm/outsourcerecptline";
 import ItemSelect  from "@/components/itemSelect/single.vue";
 import IqcSelect from "@/components/iqcSelect/single.vue";
 import {getTreeList} from "@/api/mes/wm/warehouse"
 export default {
-  name: "Oursourcerecptline",
+  name: "Outsourcerecptline",
   dicts: ['sys_yes_no','mes_quality_status'],
   components :{ItemSelect,IqcSelect},
   props:{
@@ -204,7 +204,7 @@ export default {
       // 总条数
       total: 0,
       // 外协入库单行表格数据
-      oursourcerecptlineList: [],
+      outsourcerecptlineList: [],
       // 弹出层标题
       title: "",
       // 是否显示弹出层
@@ -246,8 +246,8 @@ export default {
     /** 查询外协入库单行列表 */
     getList() {
       this.loading = true;
-      listOursourcerecptline(this.queryParams).then(response => {
-        this.oursourcerecptlineList = response.rows;
+      listOutsourcerecptline(this.queryParams).then(response => {
+        this.outsourcerecptlineList = response.rows;
         this.total = response.total;
         this.loading = false;
       });
@@ -310,7 +310,7 @@ export default {
     handleUpdate(row) {
       this.reset();
       const lineId = row.lineId || this.ids
-      getOursourcerecptline(lineId).then(response => {
+      getOutsourcerecptline(lineId).then(response => {
         this.form = response.data;
         this.open = true;
         this.title = "修改外协入库单行";
@@ -321,13 +321,13 @@ export default {
       this.$refs["form"].validate(valid => {
         if (valid) {
           if (this.form.lineId != null) {
-            updateOursourcerecptline(this.form).then(response => {
+            updateOutsourcerecptline(this.form).then(response => {
               this.$modal.msgSuccess("修改成功");
               this.open = false;
               this.getList();
             });
           } else {
-            addOursourcerecptline(this.form).then(response => {
+            addOutsourcerecptline(this.form).then(response => {
               this.$modal.msgSuccess("新增成功");
               this.open = false;
               this.getList();
@@ -340,7 +340,7 @@ export default {
     handleDelete(row) {
       const lineIds = row.lineId || this.ids;
       this.$modal.confirm('是否确认删除外协入库单行编号为"' + lineIds + '"的数据项？').then(function() {
-        return delOursourcerecptline(lineIds);
+        return delOutsourcerecptline(lineIds);
       }).then(() => {
         this.getList();
         this.$modal.msgSuccess("删除成功");
