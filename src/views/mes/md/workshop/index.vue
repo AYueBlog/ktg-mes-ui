@@ -146,7 +146,9 @@
             <el-row>
               <el-col :span="24">
                 <el-form-item label="负责人" prop="charge">
-                  <el-input v-model="form.charge" readonly @click.native="handleCharge" placeholder="请输入负责人" />
+                  <el-input v-model="form.charge" readonly placeholder="请选择负责人" >
+                    <el-button slot="append" @click="handleCharge" icon="el-icon-search"></el-button>
+                  </el-input>
                 </el-form-item>
                 <UserSingleSelect ref="userSelect" @onSelected="onUserSelected"></UserSingleSelect>
               </el-col>
