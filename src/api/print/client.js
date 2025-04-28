@@ -52,9 +52,9 @@ export function getWorkshopAndWorkstation() {
 }
 
 // 查询所有客户端配置列表
-export function gatAll() {
+export function getAll() {
   return request({
-    url: '/print/client/gatAll',
+    url: '/print/client/getAll',
     method: 'get'
   })
 }

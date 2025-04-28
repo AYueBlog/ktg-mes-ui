@@ -75,7 +75,7 @@
 import { getCodeImg } from "@/api/login";
 import Cookies from "js-cookie";
 import { encrypt, decrypt } from '@/utils/jsencrypt'
-import {gatAll} from "../api/print/client";
+import {getAll} from "../api/print/client";
 
 export default {
   name: "Login",
@@ -119,7 +119,7 @@ export default {
   created() {
     this.getCode();
     this.getCookie();
-    gatAll().then(res => {
+    getAll().then(res => {
       this.clientList = res.data
     })
   },
