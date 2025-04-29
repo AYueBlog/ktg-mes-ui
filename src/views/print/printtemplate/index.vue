@@ -326,6 +326,8 @@ import scale from "./scale.js";
 import html2canvas from "html2canvas";
 import provider from "@/views/print/printtemplate/ProviderData"
 import {PRINT_DICT} from "@/utils/print";
+import {getDefaultPrinter} from "../../../api/print/printerconfig";
+import {Message} from "element-ui";
 // disAutoConnect();
 
 let hiprintTemplate;
@@ -741,8 +743,14 @@ export default {
     },
     print() {
         if (window.hiwebSocket.opened) {
-          hiprintTemplate.print2(printData, {printer: PRINT_DICT.PRINT_NAME, title: 'hiprint测试打印'});
-          this.$message.success("打印成功")
+          // 根据配置好的客户端查询相应的打印机
+          const client = JSON.parse(localStorage.getItem("defaultClient"))
+          getDefaultPrinter(client.clientId).then(res => {
+            if (res.code == 200) {
+              hiprintTemplate.print2(printData, {printer: res.data.printerName, title: 'hiprint测试打印'});
+              this.$message.success("打印成功")
+            }
+          })
           return
         }
         this.$message.error('客户端未连接,无法直接打印')
