@@ -12,7 +12,7 @@
       <el-form-item label="检验类型" prop="ipqcType">
         <el-select v-model="queryParams.ipqcType" placeholder="请选择检验类型" clearable>
           <el-option
-            v-for="dict in dict.type.mes_ipqc_type"
+            v-for="dict in dict.type.mes_qc_detail_type"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
@@ -118,7 +118,7 @@
       </el-table-column>
       <el-table-column label="检验类型" align="center" prop="ipqcType">
         <template slot-scope="scope">
-          <dict-tag :options="dict.type.mes_ipqc_type" :value="scope.row.ipqcType"/>
+          <dict-tag :options="dict.type.mes_pqc_type" :value="scope.row.ipqcType"/>
         </template>
       </el-table-column>
       <el-table-column label="工单编号" width="150px" align="center" prop="workorderCode" />
@@ -203,7 +203,7 @@
             <el-form-item label="检验类型" prop="ipqcType">
               <el-select v-model="form.ipqcType" placeholder="请选择检验类型">
                 <el-option
-                  v-for="dict in dict.type.mes_ipqc_type"
+                  v-for="dict in dict.type.mes_pqc_type"
                   :key="dict.value"
                   :label="dict.label"
                   :value="dict.value"
@@ -395,7 +395,7 @@ import QCResutl from "../qcresult/index.vue";
 export default {
   name: "Ipqc",
   components: {WorkorderSelect,WorkstationSelect,Ipqcline,QCResutl},
-  dicts: ['mes_ipqc_type','mes_qc_result','mes_order_status'],
+  dicts: ['mes_pqc_type','mes_qc_result','mes_order_status'],
   data() {
     return {
       autoGenFlag:false,

@@ -97,7 +97,7 @@
       <el-table-column label="方案名称" align="center" prop="templateName" />
       <el-table-column label="业务类型" align="center" prop="qcTypesParam" >
         <template slot-scope="scope">
-          <dict-tag :options="dict.type.mes_qc_type" :value="scope.row.qcTypesParam"/>
+          <dict-tag :options="dict.type.mes_qc_detail_type" :value="scope.row.qcTypesParam"/>
         </template>
       </el-table-column>
       <el-table-column label="是否启用" align="center" prop="enableFlag">
