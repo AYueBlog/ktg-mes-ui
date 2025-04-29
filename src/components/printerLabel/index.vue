@@ -15,6 +15,8 @@ import {getMdItem} from "../../api/mes/md/mdItem";
 import {getByTemplateType, getTemplate} from "@/api/print/template";
 import {getBatchconfig} from "@/api/mes/md/batchconfig";
 import {getItemrecptline} from "../../api/mes/wm/itemrecptline";
+import {getDefaultPrinter} from "../../api/print/printerconfig";
+import {Message} from "element-ui";
 
 let hiprintTemplate
 export default {
@@ -95,8 +97,14 @@ export default {
               // 将打印模板封装
               hiprintTemplate.update(JSON.parse(data.templateJson));
               if (window.hiwebSocket.opened) {
-                hiprintTemplate.print2(printData, {printer: PRINT_DICT.PRINT_NAME, title: 'hiprint测试打印'});
-                this.$message.success("打印成功")
+                // 根据配置好的客户端查询相应的打印机
+                const client = JSON.parse(localStorage.getItem("defaultClient"))
+                getDefaultPrinter(client.clientId).then(res => {
+                  if (res.code == 200) {
+                    hiprintTemplate.print2(printData, {printer: res.data.printerName, title: 'hiprint测试打印'});
+                    this.$message.success("打印成功")
+                  }
+                })
                 return
               }
               this.$message.error('客户端未连接,无法直接打印')
