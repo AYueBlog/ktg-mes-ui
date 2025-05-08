@@ -204,6 +204,14 @@
           <el-button
             size="mini"
             type="text"
+            icon="el-icon-circle-close"
+            v-if="scope.row.status =='CONFIRMED'"
+            @click="handleCancel(scope.row)"
+            v-hasPermi="['mes:pro:workorder:update']"
+          >取消</el-button>
+          <el-button
+            size="mini"
+            type="text"
             icon="el-icon-delete"
             v-if="scope.row.status =='PREPARE'"
             @click="handleDelete(scope.row)"
@@ -407,7 +415,7 @@
 </template>
 
 <script>
-import { listWorkorder, getWorkorder, delWorkorder, addWorkorder, updateWorkorder ,dofinish} from "@/api/mes/pro/workorder";
+import { listWorkorder, getWorkorder, delWorkorder, addWorkorder, updateWorkorder ,dofinish ,doCancel} from "@/api/mes/pro/workorder";
 import Workorderbom from "./bom/bom.vue";
 import WorkorderItemList from "./items/item.vue";
 import ItemSelect  from "@/components/itemSelect/single.vue";
@@ -759,6 +767,15 @@ export default {
       const workorderIds = row.workorderId || this.ids;
       this.$modal.confirm('确认完成工单？一旦完成，此工单将无法继续报工').then(function() {
         return dofinish(workorderIds) //完成工单
+      }).then(() => {
+        this.getList();
+        this.$modal.msgSuccess("更改成功");
+      }).catch(() => {});
+    },
+    handleCancel(row){
+      const workorderIds = row.workorderId || this.ids;
+      this.$modal.confirm('确认取消工单？一旦完成，此工单将无法继续报工').then(function() {
+        return doCancel(workorderIds) //取消工单
       }).then(() => {
         this.getList();
         this.$modal.msgSuccess("更改成功");

@@ -63,10 +63,18 @@ export function listItems(query) {
 
 export function dofinish(workorderId){
   return request({
-    url: '/mes/pro/workorder/'+workorderId,
+    url: '/mes/pro/workorder/finish/'+workorderId,
     method: 'put'
   })
 }
+
+export function doCancel(workorderId){
+  return request({
+    url: '/mes/pro/workorder/cancel/'+workorderId,
+    method: 'put'
+  })
+}
+
 
 // 首页查询生产工单列表
 export function getHomeList(query) {
