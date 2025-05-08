@@ -244,8 +244,8 @@ export default {
     getList() {
       this.loading = true;
       getclientList(this.queryParams).then(response => {
-        this.clientList = response.rows;
-        this.total = response.total;
+        this.clientList = response.data;
+        this.total = response.data.length;
         this.loading = false;
       });
     },
