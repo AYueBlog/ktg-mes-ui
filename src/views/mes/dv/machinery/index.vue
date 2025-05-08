@@ -253,6 +253,28 @@
             <BarcodeImg ref="barcodeImg" :bussinessId="form.machineryId" :bussinessCode="form.machineryCode" barcodeType="MACHINERY"></BarcodeImg>
           </el-col>
         </el-row>
+        <el-row v-if="form.machineryId !=null">
+          <el-col :span="12">
+            <el-form-item label="最近点检时间" prop="lastCheckTime">
+              <el-date-picker clearable
+                v-model="form.lastCheckTime"
+                readonly
+                type="datetime"
+                value-format="yyyy-MM-dd HH:mm:ss">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="最近保养时间" prop="lastMaintenTime">
+              <el-date-picker clearable
+                v-model="form.lastMaintenTime"
+                readonly
+                type="datetime"
+                value-format="yyyy-MM-dd HH:mm:ss">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
+        </el-row>
         <el-row>
           <el-col :span="24">
             <el-form-item label="规格型号" prop="machinerySpec">
@@ -563,6 +585,8 @@ export default {
         workshopId: null,
         workshopCode: null,
         workshopName: null,
+        lastMaintenTime: null,
+        lastCheckTime: null,
         status: "STOP",
         remark: null,
         createBy: null,

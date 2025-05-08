@@ -1,23 +1,23 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="计划编号" prop="planCode">
+      <el-form-item label="方案编号" prop="planCode">
         <el-input
           v-model="queryParams.planCode"
-          placeholder="请输入计划编号"
+          placeholder="请输入方案编号"
           clearable
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="计划名称" prop="planName">
+      <el-form-item label="方案名称" prop="planName">
         <el-input
           v-model="queryParams.planName"
-          placeholder="请输入计划名称"
+          placeholder="请输入方案名称"
           clearable
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="计划类型" prop="planType">
+      <el-form-item label="方案类型" prop="planType">
         <el-select v-model="queryParams.planType" placeholder="请选择类型" clearable>
           <el-option
             v-for="dict in dict.type.dv_plan_type"
@@ -91,7 +91,7 @@
 
     <el-table v-loading="loading" :data="checkplanList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="计划编码" align="center" prop="planCode" >
+      <el-table-column label="方案编号" align="center" prop="planCode" >
         <template slot-scope="scope">
           <el-button
             type="text"
@@ -100,8 +100,8 @@
           >{{scope.row.planCode}}</el-button>
         </template>
       </el-table-column>
-      <el-table-column label="计划名称" align="center" width="200px" prop="planName" />
-      <el-table-column label="计划类型" align="center" width="120px" prop="planType">
+      <el-table-column label="方案名称" align="center" prop="planName" />
+      <el-table-column label="方案类型" align="center" width="120px" prop="planType">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.dv_plan_type" :value="scope.row.planType"/>
         </template>
@@ -116,10 +116,12 @@
           <span>{{ parseTime(scope.row.endDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="频率" align="center" prop="cycleType">
+      <el-table-column label="频率" width="100px" align="center" prop="cycleType">
         <template slot-scope="scope">
-          {{scope.row.cycleCount}}
-          <dict-tag :options="dict.type.mes_cycle_type" :value="scope.row.cycleType"/>
+          <span style="display: inline-flex;">
+            {{scope.row.cycleCount}}
+            <dict-tag :options="dict.type.mes_cycle_type" :value="scope.row.cycleType"/>
+          </span>
         </template>
       </el-table-column>
       <el-table-column label="状态" align="center" prop="status">
@@ -148,7 +150,7 @@
           <el-button
             size="mini"
             type="text"
-            icon="el-icon-delete"
+            icon="el-icon-video-pause"
             @click="handleUpdate(scope.row)"
             v-if="scope.row.status =='FINISHED'"
             v-hasPermi="['mes:dv:checkplan:edit']"
@@ -165,13 +167,13 @@
       @pagination="getList"
     />
 
-    <!-- 添加或修改设备点检计划头对话框 -->
+    <!-- 添加或修改设备点检方案头对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="960px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row>
           <el-col :span="8">
-            <el-form-item label="计划编码" prop="planCode">
-              <el-input v-model="form.planCode" placeholder="请输入计划编码" />
+            <el-form-item label="方案编码" prop="planCode">
+              <el-input v-model="form.planCode" placeholder="请输入方案编码" />
             </el-form-item>
           </el-col>
           <el-col :span="4">
@@ -184,15 +186,15 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="计划名称" prop="planName">
-              <el-input v-model="form.planName" placeholder="请输入计划名称" />
+            <el-form-item label="方案名称" prop="planName">
+              <el-input v-model="form.planName" placeholder="请输入方案名称" />
             </el-form-item>
           </el-col>
         </el-row>
         <el-row>
           <el-col :span="12">
-            <el-form-item label="计划类型"  prop="planType" >
-                <el-select v-model="form.planType" placeholder="请选择计划类型">
+            <el-form-item label="方案类型"  prop="planType" >
+                <el-select v-model="form.planType" placeholder="请选择方案类型">
                   <el-option
                     v-for="dict in dict.type.dv_plan_type"
                     :key="dict.value"
@@ -204,7 +206,9 @@
           </el-col>
           <el-col :span="8">
             <el-form-item label="频率" prop="cycleCount">
-              <el-input-number :min="1" :max="99999999" :step="1" v-model="form.cycleCount" placeholder="请输入次数" />
+              <el-tooltip content="这里的频率指的是每隔多长周期进行一次点检或保养，例如每隔1个月进行一次点检，则频率为1 月。">
+                <el-input-number :min="1" :max="99999999" :step="1" v-model="form.cycleCount" placeholder="请输入次数" />
+              </el-tooltip>              
             </el-form-item>
           </el-col>
           <el-col :span="4" >
@@ -242,16 +246,7 @@
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="状态" prop="status">
-              <el-select v-model="form.status" disabled>
-                <el-option
-                  v-for="dict in dict.type.mes_order_status"
-                  :key="dict.value"
-                  :label="dict.label"
-                  :value="dict.value"
-                ></el-option>
-              </el-select>
-            </el-form-item>
+
           </el-col>
         </el-row>
         <el-row>
@@ -305,7 +300,7 @@ export default {
       showSearch: true,
       // 总条数
       total: 0,
-      // 设备点检计划头表格数据
+      // 设备点检方案头表格数据
       checkplanList: [],
       // 弹出层标题
       title: "",
@@ -328,15 +323,15 @@ export default {
       // 表单校验
       rules: {
         planCode: [
-          { required: true, message: "计划编码不能为空", trigger: "blur" },
+          { required: true, message: "方案编码不能为空", trigger: "blur" },
           { max: 64, message: "字段过长", trigger: "blur" }
         ],
         planName: [
-          { required: true, message: "计划名称不能为空", trigger: "blur" },
+          { required: true, message: "方案名称不能为空", trigger: "blur" },
           { max: 100, message: "字段过长", trigger: "blur" }
         ],
         planType:[
-          { required: true, message: "计划类型不能为空", trigger: "blur" }
+          { required: true, message: "方案类型不能为空", trigger: "blur" }
         ],
         cycleType: [
           { required: true, message: "请选择点检频率", trigger: "blur" }
@@ -354,7 +349,7 @@ export default {
     this.getList();
   },
   methods: {
-    /** 查询设备点检计划头列表 */
+    /** 查询设备点检方案头列表 */
     getList() {
       this.loading = true;
       listCheckplan(this.queryParams).then(response => {
@@ -413,7 +408,7 @@ export default {
     handleAdd() {
       this.reset();
       this.open = true;
-      this.title = "添加计划";
+      this.title = "添加方案";
       this.optType = "add";
     },
     // 查询明细按钮操作
@@ -423,7 +418,7 @@ export default {
       getCheckplan(planId).then(response => {
         this.form = response.data;
         this.open = true;
-        this.title = "查看计划信息";
+        this.title = "查看方案信息";
         this.optType = "view";
       });
     },
@@ -434,7 +429,7 @@ export default {
       getCheckplan(planId).then(response => {
         this.form = response.data;
         this.open = true;
-        this.title = "修改计划";
+        this.title = "修改方案";
         this.optType = "edit";
       });
     },
@@ -485,7 +480,7 @@ export default {
     /** 删除按钮操作 */
     handleDelete(row) {
       const planIds = row.planId || this.ids;
-      this.$modal.confirm('是否确认删除计划编号为"' + planIds + '"的数据项？').then(function() {
+      this.$modal.confirm('是否确认删除方案编号为"' + planIds + '"的数据项？').then(function() {
         return delCheckplan(planIds);
       }).then(() => {
         this.getList();
