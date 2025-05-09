@@ -304,13 +304,28 @@ export default {
   },
   methods: {
     filterClient() {
-      const clients = Object.entries(this.hiprintThis.hiwebSocket.clients)
-      clients.forEach(item => {
-        const parts = item[1].clientUrl.split(item[1].ip + ":")
-        if (item[1].ip == this.client.clientIp && parts[1] == this.client.clientPort) {
-          this.printerList = item[1].printerList
+      if (this.hiprintThis.hiwebSocket.clients != null && this.hiprintThis.hiwebSocket.clients != undefined) {
+        const clients = Object.entries(this.hiprintThis.hiwebSocket.clients)
+        let clientStatus = false
+        clients.forEach(item => {
+          const parts = item[1].clientUrl.split(item[1].ip + ":")
+          if (item[1].ip == this.client.clientIp && parts[1] == this.client.clientPort) {
+            this.printerList = item[1].printerList
+            clientStatus = true
+          }
+        })
+        if (clientStatus) {
+          return true
+        } else {
+          this.printerList = []
+          this.$message.warning("客户端未连接")
+          return false
         }
-      })
+      } else {
+        this.printerList = []
+        this.$message.warning("中转站服务未启动")
+        return false
+      }
     },
     //图片上传成功
     handleImgUplaoded(imgUrl){
@@ -374,35 +389,38 @@ export default {
     },
     /** 新增按钮操作 */
     handleAdd() {
-      this.filterClient()
-      this.reset();
-      this.open = true;
-      this.title = "添加打印机配置";
-      this.optType = 'add';
+      if (this.filterClient()) {
+        this.reset();
+        this.open = true;
+        this.title = "添加打印机配置";
+        this.optType = 'add';
+      }
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
-      this.filterClient()
-      this.reset();
-      const printerId = row.printerId || this.ids
-      getPrinterconfig(printerId).then(response => {
-        this.form = response.data;
-        this.open = true;
-        this.title = "修改打印机配置";
-        this.optType = 'edit';
-      });
+      if (this.filterClient()) {
+        this.reset();
+        const printerId = row.printerId || this.ids
+        getPrinterconfig(printerId).then(response => {
+          this.form = response.data;
+          this.open = true;
+          this.title = "修改打印机配置";
+          this.optType = 'edit';
+        });
+      }
     },
     /** 修改按钮操作 */
     handleView(row) {
-      this.filterClient()
-      this.reset();
-      const printerId = row.printerId || this.ids
-      getPrinterconfig(printerId).then(response => {
-        this.form = response.data;
-        this.open = true;
-        this.title = "查看打印机配置";
-        this.optType = 'view';
-      });
+      if (this.filterClient()) {
+        this.reset();
+        const printerId = row.printerId || this.ids
+        getPrinterconfig(printerId).then(response => {
+          this.form = response.data;
+          this.open = true;
+          this.title = "查看打印机配置";
+          this.optType = 'view';
+        });
+      }
     },
     /** 提交按钮 */
     submitForm() {
