@@ -87,6 +87,7 @@
           <dict-tag :options="dict.type.mes_dvsubject_type" :value="scope.row.subjectType"/>
         </template>
       </el-table-column>
+      <el-table-column label="项目名称" align="center" prop="subjectName" />
       <el-table-column label="项目内容" align="center" prop="subjectContent" :show-overflow-tooltip="true"/>
       <el-table-column label="标准" align="center" prop="subjectStandard" :show-overflow-tooltip="true"/>
       <el-table-column label="是否启用" align="center" prop="enableFlag">
