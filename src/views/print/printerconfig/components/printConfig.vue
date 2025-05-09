@@ -102,8 +102,7 @@
       @pagination="getList"
     />
 
-    <!-- 添加或修改产品BOM关系对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="70%" append-to-body>
+    <el-dialog :title="title" :visible.sync="open" width="50%" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row>
           <el-col :span="16">
@@ -235,14 +234,21 @@
 </template>
 
 <script>
-import { listPrinterconfig, getPrinterconfig, delPrinterconfig, addPrinterconfig, updatePrinterconfig, setDefaultPrinter } from "@/api/print/printerconfig";
+import {
+  addPrinterconfig,
+  delPrinterconfig,
+  getPrinterconfig,
+  listPrinterconfig,
+  setDefaultPrinter,
+  updatePrinterconfig
+} from "@/api/print/printerconfig";
 import {genCode} from "@/api/system/autocode/rule"
-import printLabel from "@/components/printerLabel/index.vue"
-import {hiprint} from 'vue-plugin-hiprint'
+import {hiprintMixin} from "../../../../mixins/hiprintMixin";
 
 export default {
   name: "PrintConfig",
   dicts: ['mes_printer_status', 'mes_printer_type', 'mes_conn_type','sys_yes_no'],
+  mixins: [hiprintMixin],
   data() {
     return {
       //自动生成编码
@@ -279,16 +285,8 @@ export default {
         printerCode: [
           { required: true, message: "打印机编号不能为空", trigger: "blur" }
         ],
-
         printerName: [
           { required: true, message: "打印机名称不能为空", trigger: "blur" }
-        ],
-
-        printerIp: [
-          { required: true, message: "打印机IP地址不能为空", trigger: "blur" }
-        ],
-        printerPort: [
-          { required: true, message: "打印机端口地址不能为空", trigger: "blur" }
         ],
         remark: [
           { max: 250, message: '长度必须小于250个字符', trigger: 'blur' }
@@ -303,9 +301,17 @@ export default {
   mounted() {
     this.queryParams.clientId = this.client.clientId;
     this.getList()
-
   },
   methods: {
+    filterClient() {
+      const clients = Object.entries(this.hiprintThis.hiwebSocket.clients)
+      clients.forEach(item => {
+        const parts = item[1].clientUrl.split(item[1].ip + ":")
+        if (item[1].ip == this.client.clientIp && parts[1] == this.client.clientPort) {
+          this.printerList = item[1].printerList
+        }
+      })
+    },
     //图片上传成功
     handleImgUplaoded(imgUrl){
       this.form.printerUrl = imgUrl;
@@ -368,6 +374,7 @@ export default {
     },
     /** 新增按钮操作 */
     handleAdd() {
+      this.filterClient()
       this.reset();
       this.open = true;
       this.title = "添加打印机配置";
@@ -375,6 +382,7 @@ export default {
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
+      this.filterClient()
       this.reset();
       const printerId = row.printerId || this.ids
       getPrinterconfig(printerId).then(response => {
@@ -386,6 +394,7 @@ export default {
     },
     /** 修改按钮操作 */
     handleView(row) {
+      this.filterClient()
       this.reset();
       const printerId = row.printerId || this.ids
       getPrinterconfig(printerId).then(response => {

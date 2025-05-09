@@ -82,7 +82,7 @@
     />
 
     <!-- 添加或修改打印机配置对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="1000px" append-to-body>
+    <el-dialog :title="title" :visible.sync="open" width="70%" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" :disabled="optType == 'view'" label-width="110px">
         <el-row>
           <el-col :span="12">
