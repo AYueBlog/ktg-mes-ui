@@ -1,9 +1,18 @@
 import request from '@/utils/request'
 
 // 查询打印机客户端配置列表
-export function getclientList(query) {
+export function getClientList(query) {
   return request({
     url: '/print/client/list',
+    method: 'get',
+    params: query
+  })
+}
+
+// 查询打印机客户端配置列表
+export function getClientPage(query) {
+  return request({
+    url: '/print/client/page',
     method: 'get',
     params: query
   })

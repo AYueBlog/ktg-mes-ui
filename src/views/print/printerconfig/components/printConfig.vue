@@ -66,7 +66,7 @@
           <dict-tag :options="dict.type.mes_printer_status" :value="scope.row.status"/>
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" v-if="optType !='view'">
+      <el-table-column label="操作" align="center" width="200px" class-name="small-padding fixed-width" v-if="optType !='view'">
         <template slot-scope="scope">
           <el-button
             size="mini"
@@ -194,17 +194,17 @@
           </el-col>
         </el-row>
         <el-row>
-          <el-col :span="12">
-            <el-form-item label="连接类型">
-              <el-radio-group v-model="form.connectionType">
-                <el-radio
-                  v-for="dict in dict.type.mes_conn_type"
-                  :key="dict.value"
-                  :label="dict.value"
-                >{{dict.label}}</el-radio>
-              </el-radio-group>
-            </el-form-item>
-          </el-col>
+<!--          <el-col :span="12">-->
+<!--            <el-form-item label="连接类型">-->
+<!--              <el-radio-group v-model="form.connectionType">-->
+<!--                <el-radio-->
+<!--                  v-for="dict in dict.type.mes_conn_type"-->
+<!--                  :key="dict.value"-->
+<!--                  :label="dict.value"-->
+<!--                >{{dict.label}}</el-radio>-->
+<!--              </el-radio-group>-->
+<!--            </el-form-item>-->
+<!--          </el-col>-->
           <el-col :span="12">
             <el-form-item label="打印机状态">
               <el-radio-group v-model="form.status">
@@ -303,13 +303,7 @@ export default {
   mounted() {
     this.queryParams.clientId = this.client.clientId;
     this.getList()
-    // 获取打印机列表
-    const printIP = this.client.clientIp + ":" + this.client.clientPort
-    if (this.client.clientToken) {
-      hiprint.hiwebSocket.setHost(printIP, this.client.clientToken)
-    } else {
-      hiprint.hiwebSocket.setHost(printIP)
-    }
+
   },
   methods: {
     //图片上传成功
@@ -374,7 +368,6 @@ export default {
     },
     /** 新增按钮操作 */
     handleAdd() {
-      this.printerList = hiprint.hiwebSocket.printerList
       this.reset();
       this.open = true;
       this.title = "添加打印机配置";
@@ -393,7 +386,6 @@ export default {
     },
     /** 修改按钮操作 */
     handleView(row) {
-      this.printerList = hiprint.hiwebSocket.printerList
       this.reset();
       const printerId = row.printerId || this.ids
       getPrinterconfig(printerId).then(response => {

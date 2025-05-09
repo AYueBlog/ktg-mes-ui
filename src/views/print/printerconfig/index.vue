@@ -82,7 +82,7 @@
     />
 
     <!-- 添加或修改打印机配置对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="960px" append-to-body>
+    <el-dialog :title="title" :visible.sync="open" width="1000px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" :disabled="optType == 'view'" label-width="110px">
         <el-row>
           <el-col :span="12">
@@ -160,7 +160,7 @@
 
 <script>
 import {genCode} from "@/api/system/autocode/rule"
-import { addClient, delClient, getClient, getclientList, getWorkshopAndWorkstation, updateClient } from "../../../api/print/client";
+import { addClient, delClient, getClient, getClientList, getClientPage, getWorkshopAndWorkstation, updateClient } from "../../../api/print/client";
 import PrintConfig from "./components/printConfig.vue";
 
 export default {
@@ -243,7 +243,7 @@ export default {
     /** 查询打印机配置列表 */
     getList() {
       this.loading = true;
-      getclientList(this.queryParams).then(response => {
+      getClientPage(this.queryParams).then(response => {
         this.clientList = response.rows;
         this.total = response.total;
         this.loading = false;
