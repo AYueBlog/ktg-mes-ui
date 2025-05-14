@@ -66,7 +66,7 @@
           <dict-tag :options="dict.type.mes_printer_status" :value="scope.row.status"/>
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" v-if="optType !='view'">
+      <el-table-column label="操作" align="center" width="200px" class-name="small-padding fixed-width" v-if="optType !='view'">
         <template slot-scope="scope">
           <el-button
             size="mini"
@@ -102,8 +102,7 @@
       @pagination="getList"
     />
 
-    <!-- 添加或修改产品BOM关系对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="70%" append-to-body>
+    <el-dialog :title="title" :visible.sync="open" width="50%" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row>
           <el-col :span="16">
@@ -194,17 +193,17 @@
           </el-col>
         </el-row>
         <el-row>
-          <el-col :span="12">
-            <el-form-item label="连接类型">
-              <el-radio-group v-model="form.connectionType">
-                <el-radio
-                  v-for="dict in dict.type.mes_conn_type"
-                  :key="dict.value"
-                  :label="dict.value"
-                >{{dict.label}}</el-radio>
-              </el-radio-group>
-            </el-form-item>
-          </el-col>
+<!--          <el-col :span="12">-->
+<!--            <el-form-item label="连接类型">-->
+<!--              <el-radio-group v-model="form.connectionType">-->
+<!--                <el-radio-->
+<!--                  v-for="dict in dict.type.mes_conn_type"-->
+<!--                  :key="dict.value"-->
+<!--                  :label="dict.value"-->
+<!--                >{{dict.label}}</el-radio>-->
+<!--              </el-radio-group>-->
+<!--            </el-form-item>-->
+<!--          </el-col>-->
           <el-col :span="12">
             <el-form-item label="打印机状态">
               <el-radio-group v-model="form.status">
@@ -235,14 +234,21 @@
 </template>
 
 <script>
-import { listPrinterconfig, getPrinterconfig, delPrinterconfig, addPrinterconfig, updatePrinterconfig, setDefaultPrinter } from "@/api/print/printerconfig";
+import {
+  addPrinterconfig,
+  delPrinterconfig,
+  getPrinterconfig,
+  listPrinterconfig,
+  setDefaultPrinter,
+  updatePrinterconfig
+} from "@/api/print/printerconfig";
 import {genCode} from "@/api/system/autocode/rule"
-import printLabel from "@/components/printerLabel/index.vue"
-import {hiprint} from 'vue-plugin-hiprint'
+import {hiprintMixin} from "../../../../mixins/hiprintMixin";
 
 export default {
   name: "PrintConfig",
   dicts: ['mes_printer_status', 'mes_printer_type', 'mes_conn_type','sys_yes_no'],
+  mixins: [hiprintMixin],
   data() {
     return {
       //自动生成编码
@@ -279,16 +285,8 @@ export default {
         printerCode: [
           { required: true, message: "打印机编号不能为空", trigger: "blur" }
         ],
-
         printerName: [
           { required: true, message: "打印机名称不能为空", trigger: "blur" }
-        ],
-
-        printerIp: [
-          { required: true, message: "打印机IP地址不能为空", trigger: "blur" }
-        ],
-        printerPort: [
-          { required: true, message: "打印机端口地址不能为空", trigger: "blur" }
         ],
         remark: [
           { max: 250, message: '长度必须小于250个字符', trigger: 'blur' }
@@ -303,15 +301,32 @@ export default {
   mounted() {
     this.queryParams.clientId = this.client.clientId;
     this.getList()
-    // 获取打印机列表
-    const printIP = this.client.clientIp + ":" + this.client.clientPort
-    if (this.client.clientToken) {
-      hiprint.hiwebSocket.setHost(printIP, this.client.clientToken)
-    } else {
-      hiprint.hiwebSocket.setHost(printIP)
-    }
   },
   methods: {
+    filterClient() {
+      if (this.hiprintThis.hiwebSocket.clients != null && this.hiprintThis.hiwebSocket.clients != undefined) {
+        const clients = Object.entries(this.hiprintThis.hiwebSocket.clients)
+        let clientStatus = false
+        clients.forEach(item => {
+          const parts = item[1].clientUrl.split(item[1].ip + ":")
+          if (item[1].ip == this.client.clientIp && parts[1] == this.client.clientPort) {
+            this.printerList = item[1].printerList
+            clientStatus = true
+          }
+        })
+        if (clientStatus) {
+          return true
+        } else {
+          this.printerList = []
+          this.$message.warning("客户端未连接")
+          return false
+        }
+      } else {
+        this.printerList = []
+        this.$message.warning("中转站服务未启动")
+        return false
+      }
+    },
     //图片上传成功
     handleImgUplaoded(imgUrl){
       this.form.printerUrl = imgUrl;
@@ -374,34 +389,38 @@ export default {
     },
     /** 新增按钮操作 */
     handleAdd() {
-      this.printerList = hiprint.hiwebSocket.printerList
-      this.reset();
-      this.open = true;
-      this.title = "添加打印机配置";
-      this.optType = 'add';
+      if (this.filterClient()) {
+        this.reset();
+        this.open = true;
+        this.title = "添加打印机配置";
+        this.optType = 'add';
+      }
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
-      this.reset();
-      const printerId = row.printerId || this.ids
-      getPrinterconfig(printerId).then(response => {
-        this.form = response.data;
-        this.open = true;
-        this.title = "修改打印机配置";
-        this.optType = 'edit';
-      });
+      if (this.filterClient()) {
+        this.reset();
+        const printerId = row.printerId || this.ids
+        getPrinterconfig(printerId).then(response => {
+          this.form = response.data;
+          this.open = true;
+          this.title = "修改打印机配置";
+          this.optType = 'edit';
+        });
+      }
     },
     /** 修改按钮操作 */
     handleView(row) {
-      this.printerList = hiprint.hiwebSocket.printerList
-      this.reset();
-      const printerId = row.printerId || this.ids
-      getPrinterconfig(printerId).then(response => {
-        this.form = response.data;
-        this.open = true;
-        this.title = "查看打印机配置";
-        this.optType = 'view';
-      });
+      if (this.filterClient()) {
+        this.reset();
+        const printerId = row.printerId || this.ids
+        getPrinterconfig(printerId).then(response => {
+          this.form = response.data;
+          this.open = true;
+          this.title = "查看打印机配置";
+          this.optType = 'view';
+        });
+      }
     },
     /** 提交按钮 */
     submitForm() {

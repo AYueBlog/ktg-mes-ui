@@ -404,7 +404,7 @@ export default {
         templateStatus = false
       })
       if (templateStatus) {
-        print(printTemplate, printData, this.hiprintTemplate)
+        print(printTemplate, printData, this.hiprintTemplate, this.hiprintThis)
       }
     },
     /** 查询库位设置列表 */

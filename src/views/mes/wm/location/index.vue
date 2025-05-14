@@ -323,10 +323,14 @@ export default {
         bussinessId: row.locationId,
         bussinessCode: row.locationCode,
         barcodeFormart: "QR_CODE",
-        barcodeType: "AREA"
+        barcodeType: "LOCATION"
       };
       await getBarcodeUrl(barcodeParams).then(res => {
-        printData.barcodeContent = res.data.barcodeContent
+        if (res.data) {
+          printData.barcodeContent = res.data.barcodeContent
+        } else {
+          printData.barcodeContent = ''
+        }
       })
       // 获取打印模板
       let templateStatus = true
@@ -337,7 +341,7 @@ export default {
         templateStatus = false
       })
       if (templateStatus) {
-        print(printTemplate, printData, this.hiprintTemplate)
+        print(printTemplate, printData, this.hiprintTemplate, this.hiprintThis)
       }
     },
     /** 查询库区设置列表 */

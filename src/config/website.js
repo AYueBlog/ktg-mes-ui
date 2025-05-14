@@ -5,5 +5,6 @@
  */
 export default {
   reportUrl: 'http://localhost:8080/ureport',
-
+  print_transfer_url: "http://111.21.251.50:17522",
+  print_transfer_token: "123456",
 }
