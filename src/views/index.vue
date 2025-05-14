@@ -57,25 +57,15 @@
           </el-table>
         </el-card>
     </el-row>
-
-    <el-row style="background:#fff;padding:16px 16px 0; margin-bottom:32px;">
-      <line-chart :chart-data="lineChartData" />
-    </el-row>
-
-    <el-row :gutter="32">
-      <el-col :xs="24" :sm="24" :lg="8">
-        <div class="chart-wrapper">
-          <raddar-chart />
-        </div>
-      </el-col>
-      <el-col :xs="24" :sm="24" :lg="8">
-        <div class="chart-wrapper">
-          <pie-chart />
-        </div>
-      </el-col>
-      <el-col :xs="24" :sm="24" :lg="8">
-        <div class="chart-wrapper">
-          <bar-chart />
+    <el-row :gutter="16" style="display: flex; flex-wrap: wrap;">
+      <el-col :span="24" style="display: flex; flex-wrap: wrap;">
+        <div v-for="(item, index) in chartList" :key="index" style="margin-bottom: 32px; padding: 0 8px;">
+          <el-card style="width: calc(33.333% - 16px); min-width: 400px; box-sizing: border-box;">
+            <div slot="header" class="clearfix"> {{ item.chartName }}</div>
+            <div style="padding: 16px;">
+              <Chart :chartOptions="item.options" :api="item.api"></Chart>
+            </div>
+          </el-card>
         </div>
       </el-col>
     </el-row>
@@ -86,6 +76,8 @@
 
 <script>
 import {getHomeList} from "@/api/mes/pro/workorder";
+import {getMyCharts} from "@/api/mes/report/chart";
+import Chart from "./mes/report/chart/chart.vue"
 import PanelGroup from './dashboard/PanelGroup'
 import LineChart from './dashboard/LineChart'
 import RaddarChart from './dashboard/RaddarChart'
@@ -114,6 +106,7 @@ const lineChartData = {
 export default {
   name: 'Index',
   components: {
+    Chart,
     PanelGroup,
     LineChart,
     RaddarChart,
@@ -125,6 +118,7 @@ export default {
         loading: true,
         queryParams: {status:'CONFIRMED'},
         workorderList: [],
+        chartList: [],
         lineChartData: lineChartData.newVisitis,
       colors: [
         {color: '#f56c6c', percentage: 20},
@@ -137,6 +131,7 @@ export default {
   },
   created(){
       this.getList();
+      this.getCharts();
   },
   methods: {
     getList() {
@@ -144,6 +139,21 @@ export default {
       getHomeList(this.queryParams).then(response => {
         this.workorderList = response.data;
         this.loading = false;
+      });
+    },
+    getCharts(){
+      getMyCharts().then(response => {
+        this.chartList = response.data.map(item => {
+            if(typeof item.options === 'string'){
+              try{
+                item.options = JSON.parse(item.options);
+              } catch(e) {
+                console.log(e);
+                item.options = {};
+              }
+            }
+            return item;
+          });;
       });
     },
     handleSetLineChartData(type) {
@@ -165,6 +175,26 @@ export default {
     margin-bottom: 32px;
   }
 }
+
+.el-card {
+  flex: 1 1 calc(33.333% - 16px); /* 每个卡片占据三分之一的宽度 */
+  margin-bottom: 32px;
+  box-sizing: border-box;
+  min-width: 400px;
+}
+
+@media (max-width: 1200px) {
+  .el-card {
+    flex: 1 1 calc(50% - 16px); /* 在较小的屏幕上每个卡片占据一半的宽度 */
+  }
+}
+
+@media (max-width: 768px) {
+  .el-card {
+    flex: 1 1 100%; /* 在更小的屏幕上每个卡片占据整行的宽度 */
+  }
+}
+
 
 @media (max-width:1024px) {
   .chart-wrapper {

@@ -9,6 +9,15 @@ export function listChart(query) {
   })
 }
 
+
+// 查询当前登录人全下下的图形报组件列表
+export function getMyCharts() {
+  return request({
+    url: '/mes/report/chart/getMyCharts',
+    method: 'get'
+  })
+}
+
 // 查询图形报组件详细
 export function getChart(chartId) {
   return request({
@@ -16,6 +25,8 @@ export function getChart(chartId) {
     method: 'get'
   })
 }
+
+
 
 // 新增图形报组件
 export function addChart(data) {
