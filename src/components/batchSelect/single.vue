@@ -367,6 +367,11 @@
       this.getList();
     },
     methods: {
+        handleOpen(id) {
+            this.showFlag = true
+            this.selectedId = id
+            this.getList();
+        },
         /** 查询批次记录列表 */
         getList() {
             this.loading = true;
