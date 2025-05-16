@@ -92,7 +92,14 @@
       <el-table-column label="工艺路线说明" align="center" prop="routeDesc" />
       <el-table-column label="是否启用" align="center" prop="enableFlag">
         <template slot-scope="scope">
-          <dict-tag :options="dict.type.sys_yes_no" :value="scope.row.enableFlag"/>
+          <el-switch
+            v-model="scope.row.enableFlag"
+            active-text="是"
+            inactive-text="否"
+            active-value="Y"
+            inactive-value="N"
+            @change="handleEnableFlagChange(scope.row)"
+          ></el-switch>
         </template>
       </el-table-column>
       <el-table-column label="备注" align="center" prop="remark" />
@@ -102,6 +109,7 @@
             size="mini"
             type="text"
             icon="el-icon-edit"
+            v-if="scope.row.enableFlag == 'N'"
             @click="handleUpdate(scope.row)"
             v-hasPermi="['mes:pro:proroute:edit']"
           >修改</el-button>
@@ -109,6 +117,7 @@
             size="mini"
             type="text"
             icon="el-icon-delete"
+            v-if="scope.row.enableFlag == 'N'"
             @click="handleDelete(scope.row)"
             v-hasPermi="['mes:pro:proroute:remove']"
           >删除</el-button>
@@ -133,7 +142,7 @@
               <el-input v-model="form.routeCode" placeholder="请输入工艺路线编号" />
             </el-form-item>
           </el-col>
-          <el-col :span="3">
+          <el-col :span="4">
             <el-form-item  label-width="80">
               <el-switch v-model="autoGenFlag"
                   active-color="#13ce66"
@@ -142,27 +151,9 @@
               </el-switch>
             </el-form-item>
           </el-col>
-          <el-col :span="7">
+          <el-col :span="12">
             <el-form-item label="名称" prop="routeName">
               <el-input v-model="form.routeName" placeholder="请输入工艺路线名称" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="是否启用" prop="enableFlag">
-              <el-radio-group v-model="form.enableFlag" disabled v-if="optType=='view'">
-                <el-radio
-                  v-for="dict in dict.type.sys_yes_no"
-                  :key="dict.value"
-                  :label="dict.value"
-                >{{dict.label}}</el-radio>
-              </el-radio-group>
-              <el-radio-group v-model="form.enableFlag" v-else>
-                <el-radio
-                  v-for="dict in dict.type.sys_yes_no"
-                  :key="dict.value"
-                  :label="dict.value"
-                >{{dict.label}}</el-radio>
-              </el-radio-group>
             </el-form-item>
           </el-col>
         </el-row>
@@ -190,8 +181,8 @@
         </el-tab-pane>
       </el-tabs>
       <div slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="submitForm" v-if="optType !='view'">确 定</el-button>
-        <el-button @click="cancel">取 消</el-button>
+        <el-button type="primary" @click="submitForm" v-if="optType !='view'">保 存</el-button>
+        <el-button @click="cancel">关 闭</el-button>
       </div>
     </el-dialog>
   </div>
@@ -287,7 +278,7 @@ export default {
         routeCode: null,
         routeName: null,
         routeDesc: null,
-        enableFlag: 'Y',
+        enableFlag: 'N',
         remark: null,
         createBy: null,
         createTime: null,
@@ -349,13 +340,12 @@ export default {
           if (this.form.routeId != null) {
             updateProroute(this.form).then(response => {
               this.$modal.msgSuccess("修改成功");
-              this.open = false;
               this.getList();
             });
           } else {
             addProroute(this.form).then(response => {
+              this.form.routeId = response.data.routeId;
               this.$modal.msgSuccess("新增成功");
-              this.open = false;
               this.getList();
             });
           }
@@ -371,6 +361,20 @@ export default {
         this.getList();
         this.$modal.msgSuccess("删除成功");
       }).catch(() => {});
+    },
+    /**
+     * 启用状态变更
+     * @param row
+     */
+     handleEnableFlagChange(row){
+      let text = row.enableFlag === "N" ? "停用" : "启用";
+      this.$modal.confirm('确认要"' + text + '""' + row.routeName + '"工艺吗？').then(function() {
+        return updateProroute(row);
+      }).then(() => {
+        this.$modal.msgSuccess(text + "成功");
+      }).catch(function() {
+        row.enableFlag = row.enableFlag === "N" ? "Y" : "N";
+      });
     },
     /** 导出按钮操作 */
     handleExport() {
