@@ -504,13 +504,12 @@ export default {
           if (this.form.recptId != null) {
             updateItemrecpt(this.form).then(response => {
               this.$modal.msgSuccess("修改成功");
-              this.open = false;
               this.getList();
             });
           } else {
             addItemrecpt(this.form).then(response => {
               this.$modal.msgSuccess("新增成功");
-              this.open = false;
+              this.form.recptId = response.data.recptId;
               this.getList();
             });
           }
