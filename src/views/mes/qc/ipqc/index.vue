@@ -311,6 +311,23 @@
                 </el-form-item>
               </el-col>
             </el-row>
+            <el-row v-if="form.quantityUnqualified >0">
+              <el-col :span="8">
+                <el-form-item label="工废" prop="quantityLaborScrap">
+                  <el-input-number :min="0" @change="handleScrapChanged" v-model="form.quantityLaborScrap" placeholder="请输入工废数量" />
+                </el-form-item>
+              </el-col>
+              <el-col :span="8">
+                <el-form-item label="料废" prop="quantityMaterialScrap">
+                  <el-input-number :min="0" @change="handleScrapChanged" v-model="form.quantityMaterialScrap" placeholder="请输入料废数量" />
+                </el-form-item>
+              </el-col>
+              <el-col :span="8">
+                <el-form-item label="其他" prop="quantityOtherScrap">
+                  <el-input-number :min="0" @change="handleScrapChanged" v-model="form.quantityOtherScrap" placeholder="请输入其他原因废品数量" />
+                </el-form-item>
+              </el-col>
+            </el-row>
             <el-row>
               <el-col :span="8">
                 <el-form-item label="致命缺陷数量" prop="crQuantity">
@@ -539,6 +556,9 @@ export default {
         quantityCheck: null,
         quantityUnqualified: null,
         quantityQualified: null,
+        quantityLaborScrap: 0,
+        quantityMaterialScrap: 0,
+        quantityOtherScrap: 0,
         crRate: null,
         majRate: null,
         minRate: null,
@@ -690,6 +710,9 @@ export default {
         this.form.workstationCode = row.workstationCode;
         this.form.workstationName = row.workstationName;
       }
+    },
+    handleScrapChanged(){
+      this.form.quantityUnqualified = this.form.quantityLaborScrap + this.form.quantityMaterialScrap + this.form.quantityOtherScrap;
     },
     //自动生成编码
     handleAutoGenChange(autoGenFlag){

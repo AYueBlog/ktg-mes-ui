@@ -275,11 +275,25 @@
         </el-row>
         <el-row v-else>
           <el-col :span="8">
-            <el-form-item label="报工数量" v-if="form.isCheck == 'N'" prop="quantityFeedback">
-              <el-input readonly="readonly" v-model="form.quantityFeedback" />
-            </el-form-item>
-            <el-form-item label="报工数量" v-else="form.isCheck == 'N'" prop="quantityFeedback">
+            <el-form-item label="报工数量" prop="quantityFeedback">
               <el-input-number :min="0" :max="99999" v-model="form.quantityFeedback" />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row v-if="form.isCheck == 'N' && form.quantityUnquanlified >0">
+          <el-col :span="8">
+            <el-form-item label="工废" prop="quantityLaborScrap">
+              <el-input-number :min="0" @change="handleScrapChanged" v-model="form.quantityLaborScrap" placeholder="请输入工废数量" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="料废" prop="quantityMaterialScrap">
+              <el-input-number :min="0" @change="handleScrapChanged" v-model="form.quantityMaterialScrap" placeholder="请输入料废数量" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="其他" prop="quantityOtherScrap">
+              <el-input-number :min="0" @change="handleScrapChanged" v-model="form.quantityOtherScrap" placeholder="请输入其他原因废品数量" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -482,6 +496,9 @@ export default {
         quantityFeedback: 0,
         quantityQualified: 0,
         quantityUnquanlified: 0,
+        quantityLaborScrap: 0,
+        quantityMaterialScrap: 0,
+        quantityOtherScrap: 0,
         userName: null,
         nickName: null,
         feedbackChannel: null,
@@ -506,6 +523,9 @@ export default {
     },
     handleQuantityChanged(){
       this.form.quantityFeedback = this.form.quantityQualified + this.form.quantityUnquanlified;
+    },
+    handleScrapChanged(){
+      this.form.quantityUnquanlified = this.form.quantityLaborScrap + this.form.quantityMaterialScrap + this.form.quantityOtherScrap;
     },
     /** 搜索按钮操作 */
     handleQuery() {

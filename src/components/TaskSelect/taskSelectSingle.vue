@@ -76,27 +76,9 @@
             <span>{{ parseTime(scope.row.endTime,'{y}-{m}-{d} {h}') }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="显示颜色" align="center" prop="colorCode" >
+        <el-table-column label="是否质检" align="center" prop="isCheck" >
           <template slot-scope="scope">
-            <el-color-picker v-model="scope.row.colorCode" disabled></el-color-picker>
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" align="center" width="100px" class-name="small-padding fixed-width">
-          <template slot-scope="scope">
-            <el-button
-              size="mini"
-              type="text"
-              icon="el-icon-edit"
-              @click="handleUpdate(scope.row)"
-              v-hasPermi="['mes:pro:protask:edit']"
-            >修改</el-button>
-            <el-button
-              size="mini"
-              type="text"
-              icon="el-icon-delete"
-              @click="handleDelete(scope.row)"
-              v-hasPermi="['mes:pro:protask:remove']"
-            >删除</el-button>
+          <dict-tag :options="dict.type.sys_yes_no" :value="scope.row.isCheck"/>
           </template>
         </el-table-column>
       </el-table>
@@ -115,12 +97,13 @@
   </template>
 
   <script>
-  import { listProtask, getProtask, delProtask, addProtask, updateProtask } from "@/api/mes/pro/protask";
+  import { listProtask} from "@/api/mes/pro/protask";
   import {listAllProcess} from "@/api/mes/pro/process";
   import WorkstationSelect from "@/components/workstationSelect/simpletableSingle.vue"
   export default {
     name: "ProtaskSelect",
     components: {WorkstationSelect},
+    dicts: ['sys_yes_no'],
     props: {
       workorderId: null,
       workorderCode: null,
@@ -231,7 +214,7 @@
       getList() {
         this.loading = true;
         listProtask(this.queryParams).then(response => {
-          this.protaskList = response.rows;
+          this.protaskList = response.rows.filter(item => item.status !== 'FINISHED' && item.status !== 'CANCELED' );
           this.total = response.total;
           this.loading = false;
         });
