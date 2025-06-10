@@ -327,6 +327,8 @@ import html2canvas from "html2canvas";
 import provider from "@/views/print/printtemplate/ProviderData"
 import {PRINT_DICT} from "@/utils/print";
 import {getDefaultPrinter} from "../../../api/print/printerconfig";
+import {print} from "../../../utils/print"
+import webSite from "@/config/website";
 import {Message} from "element-ui";
 // disAutoConnect();
 
@@ -343,6 +345,7 @@ export default {
       title: "",
       // 是否显示弹出层
       open: false,
+      hiprintThis: null,
       // 表单参数
       form: {
         templateId: this.$route.query.templateId,
@@ -453,8 +456,11 @@ export default {
   methods: {
     init() {
       hiprint.init({
-        providers: [provider]
+        providers: [provider],
+        host: webSite.print_transfer_url,
+        token: webSite.print_transfer_token
       });
+      this.hiprintThis = hiprint
       // 还原配置
       hiprint.setConfig()
       // 替换配置
@@ -742,18 +748,26 @@ export default {
       this.$message.error('客户端未连接,无法直接打印')
     },
     print() {
-        if (window.hiwebSocket.opened) {
           // 根据配置好的客户端查询相应的打印机
           const client = JSON.parse(localStorage.getItem("defaultClient"))
-          getDefaultPrinter(client.clientId).then(res => {
-            if (res.code == 200) {
-              hiprintTemplate.print2(printData, {printer: res.data.printerName, title: 'hiprint测试打印'});
-              this.$message.success("打印成功")
+          const clients = Object.entries(this.hiprintThis.hiwebSocket.clients)
+          let clientName = ""
+          clients.forEach(item => {
+            if (client.clientIp == item[1].ip) {
+              clientName = item[0]
             }
           })
-          return
-        }
-        this.$message.error('客户端未连接,无法直接打印')
+          if (clientName) {
+            getDefaultPrinter(client.clientId).then(res => {
+              if (res.code == 200) {
+                hiprintTemplate.print2({}, {client: clientName, printer: res.data.printerName, title: 'hiprint测试打印'});
+                Message.success("打印成功")
+              }
+            }).catch(err => {
+            })
+          } else {
+            Message.error('客户端未连接,无法直接打印')
+          }
     },
     clearPaper() {
       try {
