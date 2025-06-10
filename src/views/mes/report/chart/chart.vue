@@ -60,15 +60,16 @@ export default {
       this.chart = echarts.init(this.$refs.chart, 'macarons');
       this.chart.setOption(this.chartOptions);
     },
-    async getData() {
+    getData() {
         try{
-            const response = await axios.get(this.api);
+            axios.get(this.api).then(response =>{
             const option = {
                 series: [{
                     data: response.data
                 }]
             };
             this.chart.setOption(option);
+            });
         } catch (error) {
             console.log(error);
         }
