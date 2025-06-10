@@ -60,20 +60,30 @@ export default {
       this.chart = echarts.init(this.$refs.chart, 'macarons');
       this.chart.setOption(this.chartOptions);
     },
+    isValidUrl(url) {
+      try {
+        new URL(url);
+        return true;
+      } catch (error) {
+        return false;
+      }
+    },
     getData() {
-        try{
-            axios.get(this.api).then(response =>{
+      if(this.isValidUrl(this.api)) {
+        axios.get(this.api)
+          .then(response => {
             const option = {
-                series: [{
-                    data: response.data
-                }]
+              series: [{
+                data: response.data
+              }]
             };
             this.chart.setOption(option);
-            });
-        } catch (error) {
+          })
+          .catch(error => {
             console.log(error);
-        }
-    } 
+          });
+      }
+    }
   }
 }
 </script>
