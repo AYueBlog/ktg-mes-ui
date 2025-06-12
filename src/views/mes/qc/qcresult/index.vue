@@ -148,6 +148,7 @@ export default {
   props:{
     qcId: null,
     qcType: null,
+    qcDetailType: null,
     optType: null,
   },
   components: { DictDataSelect },

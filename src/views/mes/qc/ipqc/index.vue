@@ -390,7 +390,7 @@
             <Ipqcline ref=line :ipqcId="form.ipqcId" :optType="optType"></Ipqcline>
           </el-tab-pane>
           <el-tab-pane label="检测结果">
-            <QCResutl ref="qcResult" :qcId="form.ipqcId" :qcType="'IPQC'" :optType="optType"></QCResutl>
+            <QCResutl ref="qcResult" :qcId="form.ipqcId" :qcType="'PQC'" :qcDetailType="form.qcDetailType" :optType="optType"></QCResutl>
           </el-tab-pane>
       </el-tabs>
       <div slot="footer" class="dialog-footer">
